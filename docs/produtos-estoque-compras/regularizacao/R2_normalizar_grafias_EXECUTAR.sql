@@ -17,6 +17,18 @@
 -- Rode antes o R1 (caso 1) e compare a lista.
 -- =====================================================================
 
+-- Quem executa (a auditoria exige um usuário; o SQL Editor não tem sessão):
+--   select id, nome from public.usuarios where perfil = 'proprietario_admin' and ativo;
+DO $$
+declare
+  v_admin uuid := null;   -- <<< PREENCHER
+begin
+  if v_admin is null then
+    raise exception 'R2: preencha v_admin com o id de um proprietario_admin ativo (a auditoria registra quem alterou).';
+  end if;
+  perform set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role', 'authenticated')::text, true);
+end $$;
+
 create temp table _grafia(g text primary key, padrao text not null) on commit drop;
 insert into _grafia values
   ('UN','UN'),('UND','UN'),('UNID','UN'),('UNIDADE','UN'),('UNIDADES','UN'),('U','UN'),

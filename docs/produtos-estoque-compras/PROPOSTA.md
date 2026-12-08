@@ -1,6 +1,7 @@
 # Produtos, Ficha Técnica, Estoque e Inteligência de Compras — Diagnóstico e Proposta
 
-- **Versão:** 3.8, de 2026-12-07.
+- **Versão:** 3.9, de 2026-12-08.
+  - **3.9:** Bloco 4 em andamento: ciclo 0 publicado (commit `01449a4`, deploy Vercel conferido); rodada pós-publicação preparada (§28).
   - **3.8:** **Bloco 3 encerrado** (§27): 0085 e 0086 aplicadas, R3 gravado (9 compras), validação final 18/18. Pendências consolidadas e checklist do Bloco 4 (§27.6). Referências antigas às consultas 10–15 e às autorizações corrigidas.
   - **3.7:** Bloco 2 encerrado e Bloco 3 em execução. 0085 e 0086 aplicadas em produção pelos proprietários (07/12), com PRE/POS OK. Definições de 07/12: a Scala continua ativa com o 130; o EAN do Passatempo será trocado pela tela depois da publicação; os ovos ficam como estão; o R3 só marca com indício concreto (9 das 25 candidatas). Detalhes em REGULARIZACAO v1.7. A consolidação completa do Bloco 3 virá no relatório final.
   - **3.6:** rodada final de homologação (§26): apontamentos 31–37 (histórico de compras em Solicitações sem quebras, "Participa de" sem traço redundante, botão de conferência alinhado, exemplos obrigatórios de apresentação e de lançamento), validação funcional integrada, permissões na interface e no banco, PRE/POS revalidadas e sequência do Bloco 3 confirmada. Sem migration nova.
@@ -16,7 +17,7 @@
   - Bloco 1 aprovado (todas as telas, inclusive o Planejamento de Compras);
   - **Bloco 2 aprovado e encerrado (06/12/2026):** código, migrations, testes, regressão e homologação local (§23 a §26);
   - **Bloco 3 encerrado (07/12/2026):** migrations e regularização executadas pelos proprietários; nenhuma alteração direta pelo Claude (§27);
-  - **Bloco 4 (publicação, R2 e ajustes pelas telas)** aguarda autorização expressa. Até lá: sem commit, push ou deploy.
+  - **Bloco 4 autorizado (08/12/2026) e em andamento:** publicado em `01449a4`; falta a conferência operacional, o R2 e os ajustes pelas telas (§28).
 - **Entregáveis desta pasta:**
   - `PROPOSTA.md`: este documento.
   - `consultas/`:
@@ -1372,3 +1373,32 @@ Os proprietários executaram tudo no SQL Editor do Supabase, em 07/12/2026. O Cl
     - BACKLOG: itens do ciclo 0 para "Concluídas", com data e commit;
     - PROPOSTA e REGULARIZACAO encerradas; cópias do Plano Diretor e memória do projeto atualizadas;
     - limpeza: servidor de homologação 3920, cópia temporária e worktree, se autorizada.
+
+---
+
+## 28. Bloco 4 — publicação e encerramento (v3.9, em andamento)
+
+### 28.1 Publicação
+
+- **Base:** `origin/main` = `e40db85`, igual à versão publicada antes; nenhuma alteração concorrente.
+- **Componente removido:** `ResumoPrecos.js` (sem nenhuma referência no código).
+- **Build de produção:** OK.
+- **Testes de regras:** 792 no total: 762 aprovados, 28 ignorados por desenho e 2 falhas antigas, fora da frente (tabela de acentos da 0077; pacote `xlsx` ausente na pasta de trabalho).
+- **Testes de banco:** 0085/0086 e regularização 19/19.
+- **Commit seletivo `01449a4`:** 97 arquivos (65 novos, 31 alterados, 1 removido).
+  - Entraram código, migrations, testes, documentação, consultas, scripts R1–R5 e a pasta de homologação (sem imagens).
+  - Ficaram fora as capturas e mockups, os `_EXECUTAR` da raiz e os arquivos de outras frentes.
+- **Push:** `e40db85..01449a4` para `main`, avanço direto, sem force.
+- **Deploy da Vercel:** conferido pelo manifesto publicado (buildId `TgA2Rfe4yhrhZCvPkuSP5`). As rotas novas e as antigas respondem; `/producao/produtos` redireciona.
+
+### 28.2 Rodada pós-publicação (proprietários)
+
+Pasta `G:\Meu Drive\Sistema\Bloco 3 - Banco de Dados\Rodada 3 - Pos-publicacao (Bloco 4)\`, com `LEIA-ME.md`:
+- A. conferência operacional (roteiro completo);
+- B. permissões, com as novas só no admin e nada concedido automaticamente;
+- C. R2 (3 produtos GR → G), simulação e gravação;
+- D. ajustes pelas telas: EAN do Passatempo, bobina, palito, saco de lixo, revisão de coxinha e manteiga, apresentações habituais e primeira configuração e conferência do Estoque;
+- E. R1 e validação final.
+
+- **R2 corrigido antes da entrega:** passou a preencher o usuário da auditoria (REGULARIZACAO v1.9).
+- **Validação com usuário logado:** feita pelos proprietários. A extensão do navegador não está conectada, e o Claude não digita senhas.

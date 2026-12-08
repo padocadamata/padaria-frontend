@@ -1,6 +1,10 @@
 # Regularização cadastral e histórica — sequência definitiva e execução (Blocos 2, 3 e 4)
 
-- **Versão:** 1.8, de 2026-12-07 (**Bloco 3 encerrado**). Documento local, sem commit.
+- **Versão:** 1.9, de 2026-12-08 (Bloco 4 em andamento).
+  - **1.9:** ciclo 0 publicado (commit `01449a4`).
+    - **Correção do R2:** a auditoria (`logs_auditoria`) exige um usuário autenticado, e o SQL Editor não tem sessão, então o R2 abortaria sem gravar nada (falha segura). Ele passou a preencher `v_admin` como o R3. Validado num banco local com o `auth.uid()` igual ao do Supabase; teste 19/19.
+    - O R5 tem a mesma limitação (anotada para uma revisão futura; não é executado).
+    - Rodada única pós-publicação preparada em `Bloco 3 - Banco de Dados\Rodada 3 - Pos-publicacao (Bloco 4)`: conferência operacional, permissões, R2 (3 produtos), ajustes pelas telas, R1 e validação final.
   - **1.8:** encerramento do Bloco 3 (§4).
     - Rodada 2 executada pelos proprietários: simulação do R3 = 9; gravação: 1.148 registradas e 9 inconsistentes.
     - O R1 posterior difere do anterior **só** pela saída das 9 compras (BDJ ALUM 5, R$ 789,49; CREME CONFEITEIRO 4, R$ 536,43).

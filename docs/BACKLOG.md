@@ -10,10 +10,10 @@
 | Campo | Valor |
 |---|---|
 | Sistema | Padoca da Mata — gestão interna (Next.js 14 + Supabase, publicado na Vercel) |
-| Produção | commit `e40db85` (main), domínio padaria-frontend-mauve.vercel.app. As telas do ciclo 0 ainda não foram publicadas (Bloco 4) |
+| Produção | commit `01449a4` (main, 08/12/2026: ciclo 0 publicado), domínio padaria-frontend-mauve.vercel.app |
 | Banco | migrations `0001`–`0086` aplicadas (`0085` e `0086` do ciclo 0 em 07/12/2026, pelos proprietários, com PRE/POS OK); próxima livre: `0087` |
-| Versão deste documento | **1.8** — ciclo 0: **Bloco 3 encerrado** (0085/0086 aplicadas, R3 com 9 compras, validação final 18/18; PROPOSTA §27); aguarda autorização do Bloco 4 · 1.7 — rodada final de homologação (PROPOSTA §26) · 1.6 — ajustes consolidados da 1ª rodada de homologação (PROPOSTA §25) · 1.5 — ciclo 0 em homologação operacional (Scala: 130 liberado; EANs inativos de OVO/PASSATEMPO no R5; consultas 10–15 sem transferência de arquivos) · 1.4 — conclusão do Bloco 2 (conversão comprovada só com evidência; roteiro de homologação operacional) · 1.3 — validação final do Bloco 2 · 1.2 — ciclo 0 (Produtos, Ficha Técnica, Estoque, Unidades e Compras) **desenvolvido e homologado localmente (Bloco 2)**; aguarda Bloco 3 (migrations manuais, scripts de dados e publicação) |
-| Atualizado em | 07/12/2026 (v1.8) · 06/12/2026 (v1.7 e v1.6) · 05/12/2026 (v1.5) · 04/12/2026 (v1.4 e v1.3) · 03/12/2026 (v1.2 e v1.1) · 25/11/2026 (v1.0) |
+| Versão deste documento | **1.9** — ciclo 0 publicado (`01449a4`); Bloco 4 em andamento (conferência operacional, R2 e ajustes pelas telas) · 1.8 — ciclo 0: **Bloco 3 encerrado** (0085/0086 aplicadas, R3 com 9 compras, validação final 18/18; PROPOSTA §27); aguarda autorização do Bloco 4 · 1.7 — rodada final de homologação (PROPOSTA §26) · 1.6 — ajustes consolidados da 1ª rodada de homologação (PROPOSTA §25) · 1.5 — ciclo 0 em homologação operacional (Scala: 130 liberado; EANs inativos de OVO/PASSATEMPO no R5; consultas 10–15 sem transferência de arquivos) · 1.4 — conclusão do Bloco 2 (conversão comprovada só com evidência; roteiro de homologação operacional) · 1.3 — validação final do Bloco 2 · 1.2 — ciclo 0 (Produtos, Ficha Técnica, Estoque, Unidades e Compras) **desenvolvido e homologado localmente (Bloco 2)**; aguarda Bloco 3 (migrations manuais, scripts de dados e publicação) |
+| Atualizado em | 08/12/2026 (v1.9) · 07/12/2026 (v1.8) · 06/12/2026 (v1.7 e v1.6) · 05/12/2026 (v1.5) · 04/12/2026 (v1.4 e v1.3) · 03/12/2026 (v1.2 e v1.1) · 25/11/2026 (v1.0) |
 | Base do levantamento | memória do projeto (40 registros), código-fonte, 84 migrations, 148 commits, documentação em `docs/` e `homologacao/`, relatórios de homologação |
 
 ## 2. Diretriz permanente: simplicidade, desempenho e eficiência
@@ -400,13 +400,13 @@ Módulos inteiros concluídos e estáveis: ver seção 3.
 | INF-01 | C | P2 | a conferir (usuária) | 1 | | |
 | INF-02 | C | P3 | aberto | 1 | | |
 | INF-04 | C | P3 | aberto | 1 | | |
-| PRO-01, PRO-02, PRO-03, EST-02, PED-04 | ciclo 0 | P2 | banco aplicado (Bloco 3); aguarda publicação (Bloco 4) | 0 | | |
-| PED-03 | D | P2 | absorvido pelo ciclo 0; aguarda publicação | 0 | | |
-| SAC-01 | D | P2 | absorvido pelo ciclo 0; aguarda publicação | 0 | | |
+| PRO-01, PRO-02, PRO-03, EST-02, PED-04 | ciclo 0 | P2 | publicado em `01449a4`; aguarda a conferência operacional do Bloco 4 | 0 | | |
+| PED-03 | D | P2 | absorvido pelo ciclo 0; publicado em `01449a4`, em conferência | 0 | | |
+| SAC-01 | D | P2 | absorvido pelo ciclo 0; publicado em `01449a4`, em conferência | 0 | | |
 | SAC-02 | D | P3 | aberto | 2 | | |
 | SAC-03 | D | P3 | depende de confirmação | 2 | | |
 | REL-01 | D | P3 | aberto (reorganizado pelo ciclo 0: faltam Fornecedores, Histórico e Planejamento) | 3 | | |
-| PRD-01 | D | P3 | absorvido pelo ciclo 0; aguarda publicação | 0 | | |
+| PRD-01 | D | P3 | absorvido pelo ciclo 0; publicado em `01449a4`, em conferência | 0 | | |
 | FOL-01 | D | P2/P4 | depende de confirmação | 4 | | |
 | FOL-02 | D | P3 | depende de confirmação | 4 | | |
 | DOC-02 | D | P3 | depende de confirmação | 4 | | |

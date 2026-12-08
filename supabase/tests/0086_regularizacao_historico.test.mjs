@@ -153,7 +153,7 @@ test('R3: só tira compras ambíguas da comparação -- nunca atribui fator nem 
   assert.equal(await valor(db, "select count(*)::int from public.logs_auditoria where acao = 'regularizou'"), logs);
 
   // R2 depois do R3 (ordem do Bloco 4) e R3 de novo: nada muda nas classificações
-  await db.exec(comCommit(script('R2_normalizar_grafias_EXECUTAR.sql')));
+  await db.exec(comCommit(soAdmin(script('R2_normalizar_grafias_EXECUTAR.sql'))));
   assert.equal(await valor(db, `select unidade_medida from public.produtos where id = '${P.farinha}'`), 'G');
   await db.exec(comCommit(comAdmin(script(R3))));
   assert.equal(await valor(db, "select count(*)::int from public.logs_auditoria where acao = 'regularizou'"), logs, 'R3 após R2: sem novas marcações');
@@ -176,6 +176,8 @@ test('R3 sem v_admin aborta; scripts de escrita são SIMULAÇÃO por padrão (ab
   const { db } = await bancoComHistorico();
   await assert.rejects(db.exec(comCommit(script(R3))), /preencha v_admin/);
   await db.exec('rollback');
+  await assert.rejects(db.exec(comCommit(script('R2_normalizar_grafias_EXECUTAR.sql'))), /R2: preencha v_admin/);
+  await db.exec('rollback');
   for (const nome of ['R2_normalizar_grafias_EXECUTAR.sql', R3, 'R4_grupos_confirmados_EXECUTAR.sql', 'R5_g3_vinculos_e_cadastros_confirmados_EXECUTAR.sql']) {
     const sql = script(nome).replace(/--[^\n]*/g, '');
     assert.match(sql, /v_gravar\s+boolean := false;/, `${nome}: trava de gravação desligada por padrão`);
@@ -183,7 +185,7 @@ test('R3 sem v_admin aborta; scripts de escrita são SIMULAÇÃO por padrão (ab
   }
   const retrato = `select (select count(*) from public.logs_auditoria) || '/' || (select string_agg(coalesce(conversao_status,'-') || coalesce(fator_conversao_base::text,'-'), ',' order by id) from public.produtos_historico_compras) || '/' || (select string_agg(coalesce(unidade_medida,'-') || coalesce(codigo_g3,'-') || ativo::text, ',' order by id) from public.produtos)`;
   const antes = await valor(db, retrato);
-  for (const sql of [script('R4_grupos_confirmados_EXECUTAR.sql'), script('R5_g3_vinculos_e_cadastros_confirmados_EXECUTAR.sql'), comAdmin(script(R3)), script('R2_normalizar_grafias_EXECUTAR.sql')]) {
+  for (const sql of [script('R4_grupos_confirmados_EXECUTAR.sql'), script('R5_g3_vinculos_e_cadastros_confirmados_EXECUTAR.sql'), comAdmin(script(R3)), soAdmin(script('R2_normalizar_grafias_EXECUTAR.sql'))]) {
     await assert.rejects(db.exec(sql), /SIMULACAO -- nada foi gravado/);
     await db.exec('rollback');
   }
