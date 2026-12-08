@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import ConfiguracaoComercialForm from './ConfiguracaoComercialForm';
+import { formulaComposicao } from '../../lib/produtos/apresentacoes';
 import ConfirmarAcaoModal from '../admin/ConfirmarAcaoModal';
 import Alert from '../ui/Alert';
 import Badge from '../ui/Badge';
@@ -45,7 +46,7 @@ export default function FornecedoresDoProduto({ produtoId, produtoUnidadeMedida,
   function aoSalvar() {
     const estaEditando = configEmEdicao != null;
     fecharModal();
-    setMensagemSucesso(estaEditando ? 'Configuração atualizada com sucesso.' : 'Configuração cadastrada com sucesso.');
+    setMensagemSucesso(estaEditando ? 'Apresentação atualizada com sucesso.' : 'Apresentação cadastrada com sucesso.');
     setTimeout(() => setMensagemSucesso(''), 4000);
     onRecarregar();
   }
@@ -76,12 +77,12 @@ export default function FornecedoresDoProduto({ produtoId, produtoUnidadeMedida,
 
     if (error) {
       console.error('Erro ao excluir configuração comercial:', error);
-      setErroExclusao('Não foi possível excluir esta configuração. Tente novamente ou avise um administrador.');
+      setErroExclusao('Não foi possível excluir esta apresentação. Tente novamente ou avise um administrador.');
       return;
     }
 
     setConfigParaExcluir(null);
-    setMensagemSucesso('Configuração excluída com sucesso.');
+    setMensagemSucesso('Apresentação excluída com sucesso.');
     setTimeout(() => setMensagemSucesso(''), 4000);
     onRecarregar();
   }
@@ -91,12 +92,12 @@ export default function FornecedoresDoProduto({ produtoId, produtoUnidadeMedida,
   return (
     <div>
       <SectionHeader
-        titulo="Fornecedores"
-        acao={podeEditar && <Button tamanho="sm" icone="plus" onClick={abrirNovaConfiguracao}>Nova configuração</Button>}
+        titulo="Apresentações de compra por fornecedor"
+        acao={podeEditar && <Button tamanho="sm" icone="plus" onClick={abrirNovaConfiguracao}>Nova apresentação</Button>}
       />
 
       <Checkbox
-        rotulo="Mostrar configurações inativas"
+        rotulo="Mostrar apresentações inativas"
         checked={mostrarInativas}
         onChange={(e) => setMostrarInativas(e.target.checked)}
         className={estilos.mostrarInativas}
@@ -114,13 +115,22 @@ export default function FornecedoresDoProduto({ produtoId, produtoUnidadeMedida,
                 <div className={estilos.itemConfigTitulo}>
                   {config.fornecedorNome} — {config.unidade_comercial}
                   {config.apresentacao ? ` (${config.apresentacao})` : ''}
+                  {config.habitual && config.ativo && <Badge tom="info">Habitual</Badge>}
                   {!config.ativo && <Badge tom="neutral">Inativa</Badge>}
                 </div>
 
-                {config.quantidade_embalagem != null && (
+                {config.composicao_qtd != null && (
                   <div className={estilos.itemConfigDetalhe}>
-                    1 {config.unidade_comercial} = {config.quantidade_embalagem} unidade(s)-base
+                    {formulaComposicao({ nome: config.apresentacao || config.unidade_comercial, qtd: config.composicao_qtd, conteudo: config.composicao_conteudo, unidade: config.composicao_unidade }, produtoUnidadeMedida)}
                   </div>
+                )}
+                {config.quantidade_embalagem != null && config.composicao_qtd == null && (
+                  <div className={estilos.itemConfigDetalhe}>
+                    1 {config.unidade_comercial} = {Number(config.quantidade_embalagem).toLocaleString('pt-BR')} {produtoUnidadeMedida || 'unidade(s)-base'}
+                  </div>
+                )}
+                {config.quantidade_embalagem == null && (
+                  <div className={estilos.itemConfigDetalhe}>Sem fator para a unidade-base: compras desta apresentação ficam fora da comparação de preços.</div>
                 )}
 
                 {config.controla_sacos_fechados && (
@@ -142,8 +152,8 @@ export default function FornecedoresDoProduto({ produtoId, produtoUnidadeMedida,
 
               {podeEditar && (
                 <div className={estilos.itemConfigAcoes}>
-                  <IconButton rotulo="Editar configuração" icone="pencil" tamanho="sm" onClick={() => abrirEdicaoConfiguracao(config)} />
-                  <IconButton rotulo="Excluir configuração" icone="trash" tom="danger" tamanho="sm" onClick={() => pedirExclusao(config)} />
+                  <IconButton rotulo="Editar apresentação" icone="pencil" tamanho="sm" onClick={() => abrirEdicaoConfiguracao(config)} />
+                  <IconButton rotulo="Excluir apresentação" icone="trash" tom="danger" tamanho="sm" onClick={() => pedirExclusao(config)} />
                 </div>
               )}
             </div>
@@ -164,10 +174,10 @@ export default function FornecedoresDoProduto({ produtoId, produtoUnidadeMedida,
 
       {configParaExcluir && (
         <ConfirmarAcaoModal
-          titulo="Excluir configuração comercial"
+          titulo="Excluir apresentação comercial"
           mensagem={
             <>
-              Tem certeza que deseja excluir a configuração <strong>{configParaExcluir.fornecedorNome} — {configParaExcluir.unidade_comercial}
+              Tem certeza que deseja excluir a apresentação <strong>{configParaExcluir.fornecedorNome} — {configParaExcluir.unidade_comercial}
               {configParaExcluir.apresentacao ? ` (${configParaExcluir.apresentacao})` : ''}</strong>?
               <br />
               Esta ação é definitiva e não pode ser desfeita.

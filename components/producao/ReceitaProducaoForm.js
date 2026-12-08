@@ -3,7 +3,16 @@ import { createClient } from '../../lib/supabase/client';
 import { useAuth } from '../../hooks/useAuth';
 import { PERMISSOES, hasPermissao } from '../../lib/auth/permissoes';
 import Modal from '../ui/Modal';
+import Alert from '../ui/Alert';
+import Button from '../ui/Button';
+import Checkbox from '../ui/Checkbox';
+import Field from '../ui/Field';
+import Input from '../ui/Input';
+import Select from '../ui/Select';
+import Textarea from '../ui/Textarea';
 import { ordenarOpcoes } from '../../lib/ordenacao/opcoes';
+import { normalizarCodigoUnidade } from '../../lib/produtos/apresentacoes';
+import estilos from './fichaTecnica.module.css';
 
 // Formulário SOMENTE da extensão operacional de Produção (public.receitas).
 // Desde a unificação Catálogo x Produção (receitas.catalogo_produto_id,
@@ -32,7 +41,7 @@ function estadoInicial(receita) {
     tempo_fermentacao_natural_horas: receita?.tempo_fermentacao_natural_horas ?? '',
     tempo_fermentacao_climatica_horas: receita?.tempo_fermentacao_climatica_horas ?? '',
     rendimento_quantidade: receita?.rendimento_quantidade ?? '',
-    unidade_medida_saida: receita?.unidade_medida_saida || '',
+    unidade_medida_saida: normalizarCodigoUnidade(receita?.unidade_medida_saida),
     controlado_producao: receita ? !!receita.controlado_producao : false,
     // Controle de Expositores (migration 0030).
     controlar_expositor: receita ? !!receita.controlar_expositor : false,
@@ -87,7 +96,7 @@ function montarPayload(dados) {
     tempo_fermentacao_natural_horas: paraNumeroOuNull(dados.tempo_fermentacao_natural_horas),
     tempo_fermentacao_climatica_horas: paraNumeroOuNull(dados.tempo_fermentacao_climatica_horas),
     rendimento_quantidade: paraNumeroOuNull(dados.rendimento_quantidade),
-    unidade_medida_saida: dados.unidade_medida_saida || null,
+    unidade_medida_saida: normalizarCodigoUnidade(dados.unidade_medida_saida) || null,
     controlado_producao: dados.controlado_producao,
     // Controle de Expositores (0030): se desativado, prazo sempre null
     // (nunca confia só no onChange do checkbox); o CHECK
@@ -101,29 +110,9 @@ function montarPayload(dados) {
   };
 }
 
-const rotuloEstilo = {
-  fontWeight: 'bold',
-  display: 'block',
-  marginBottom: '5px',
-  fontSize: '14px',
-};
-
-const campoEstilo = {
-  width: '100%',
-  padding: '8px',
-  border: '1px solid #ddd',
-  borderRadius: '5px',
-  boxSizing: 'border-box',
-};
-
-const tituloBlocoEstilo = {
-  margin: '20px 0 10px 0',
-  paddingTop: '15px',
-  borderTop: '1px solid #eee',
-  fontSize: '15px',
-};
-
-const UNIDADES_SAIDA = ['g', 'kg', 'ml', 'L', 'un', 'dz'];
+// Padrão único de unidades (maiúsculas). Valores antigos em minúsculas
+// ("kg", "un") aparecem já no padrão e são gravados assim ao salvar.
+const UNIDADES_SAIDA = ['UN', 'KG', 'G', 'L', 'ML', 'DZ'];
 
 // Gerenciar Classificações (migration 0036): oferece só classificações
 // ativas para escolhas novas -- mas se a receita já está com um valor que
@@ -137,7 +126,11 @@ function opcoesClassificacaoProducao(itens, valorAtual) {
   return ordenarOpcoes(lista, (item) => item.valor);
 }
 
-export default function ReceitaProducaoForm({ receita, tiposProducao = [], gruposProducao = [], onFechar, onSalvo }) {
+// embutido (frente Produtos/Estoque/Compras): a MESMA ficha, com os mesmos
+// campos e validações, renderizada como seção da subaba "Ficha Técnica" do
+// cadastro do produto em vez de modal. "Cancelar" então desfaz as
+// alterações não salvas.
+export default function ReceitaProducaoForm({ receita, tiposProducao = [], gruposProducao = [], onFechar, onSalvo, embutido = false }) {
   const [dados, setDados] = useState(() => estadoInicial(receita));
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState('');
@@ -205,50 +198,27 @@ export default function ReceitaProducaoForm({ receita, tiposProducao = [], grupo
   const opcoesTipo = opcoesClassificacaoProducao(tiposProducao, dados.tipo);
   const opcoesGrupo = opcoesClassificacaoProducao(gruposProducao, dados.grupo);
 
-  return (
-    <Modal onFechar={onFechar} largura="lg" legado>
-        <h3 style={{ marginTop: 0 }}>Editar extensão de Produção</h3>
+  const unidadesSaida = dados.unidade_medida_saida && !UNIDADES_SAIDA.includes(dados.unidade_medida_saida)
+    ? [...UNIDADES_SAIDA, dados.unidade_medida_saida]
+    : UNIDADES_SAIDA;
+  const cancelar = embutido ? () => { setDados(estadoInicial(receita)); setErro(''); } : onFechar;
 
-        <h4 style={{ ...tituloBlocoEstilo, borderTop: 'none', paddingTop: 0, marginTop: 0 }}>
-          Identidade (Catálogo)
-        </h4>
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-            gap: '15px',
-            marginBottom: '15px',
-          }}
-        >
-          <div>
-            <div style={{ fontWeight: 'bold', fontSize: '12px', color: '#666', marginBottom: '2px' }}>Nome</div>
-            <div>{nomeProduto}</div>
-          </div>
-          <div>
-            <div style={{ fontWeight: 'bold', fontSize: '12px', color: '#666', marginBottom: '2px' }}>Código G3</div>
-            <div>{codigoG3Produto}</div>
-          </div>
+  const conteudo = (
+    <div className={estilos.ficha}>
+      {/* No cadastro do produto (embutido) nome e código G3 já estão no
+          cabeçalho -- inclusive para quem só tem acesso à Produção. */}
+      {!embutido && (
+        <div className={estilos.identidade}>
+          <span><span className={estilos.rotuloLeitura}>Produto</span> {nomeProduto}</span>
+          <span><span className={estilos.rotuloLeitura}>Código G3</span> {codigoG3Produto}</span>
         </div>
-        <p style={{ fontSize: '12px', color: '#666', margin: '-10px 0 15px 0' }}>
-          Nome e Código G3 pertencem ao cadastro mestre do Catálogo — edite-os em Catálogo de Produtos.
-        </p>
+      )}
 
-        <h4 style={tituloBlocoEstilo}>Dados gerais</h4>
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-            gap: '15px',
-            marginBottom: '15px',
-          }}
-        >
-          <div>
-            <label style={rotuloEstilo}>Tipo</label>
-            <select
-              value={dados.tipo}
-              onChange={(e) => atualizarCampo('tipo', e.target.value)}
-              style={campoEstilo}
-            >
+      <section className={estilos.bloco}>
+        <h4 className={estilos.tituloBloco}>Dados gerais</h4>
+        <div className={estilos.grade}>
+          <Field label="Tipo">
+            <Select value={dados.tipo} onChange={(e) => atualizarCampo('tipo', e.target.value)}>
               <option value="">Selecione</option>
               {opcoesTipo.map((item) => (
                 <option key={item.valor} value={item.valor}>
@@ -256,16 +226,10 @@ export default function ReceitaProducaoForm({ receita, tiposProducao = [], grupo
                   {!item.ativo ? ' (inativo)' : ''}
                 </option>
               ))}
-            </select>
-          </div>
-
-          <div>
-            <label style={rotuloEstilo}>Grupo</label>
-            <select
-              value={dados.grupo}
-              onChange={(e) => atualizarCampo('grupo', e.target.value)}
-              style={campoEstilo}
-            >
+            </Select>
+          </Field>
+          <Field label="Grupo" dica="Receitas com parâmetros compatíveis, que podem dividir o forno.">
+            <Select value={dados.grupo} onChange={(e) => atualizarCampo('grupo', e.target.value)}>
               <option value="">Sem grupo</option>
               {opcoesGrupo.map((item) => (
                 <option key={item.valor} value={item.valor}>
@@ -273,196 +237,99 @@ export default function ReceitaProducaoForm({ receita, tiposProducao = [], grupo
                   {!item.ativo ? ' (inativo)' : ''}
                 </option>
               ))}
-            </select>
-            <p style={{ fontSize: '12px', color: '#666', margin: '5px 0 0 0' }}>
-              Grupo de produção: receitas que podem compartilhar forno por terem parâmetros
-              compatíveis.
-            </p>
-          </div>
-
-          <div style={{ gridColumn: '1 / -1' }}>
-            <label style={rotuloEstilo}>Descrição</label>
-            <textarea
-              value={dados.descricao}
-              onChange={(e) => atualizarCampo('descricao', e.target.value)}
-              style={{ ...campoEstilo, minHeight: '70px', fontFamily: 'Arial' }}
-            />
-          </div>
+            </Select>
+          </Field>
+          <Field label="Descrição" className={estilos.dupla}>
+            <Textarea value={dados.descricao} onChange={(e) => atualizarCampo('descricao', e.target.value)} rows={2} />
+          </Field>
         </div>
+      </section>
 
-        <h4 style={tituloBlocoEstilo}>Parâmetros de produção</h4>
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-            gap: '15px',
-            marginBottom: '15px',
-          }}
-        >
-          <div>
-            <label style={rotuloEstilo}>Temperatura do forno (°C)</label>
-            <input
-              type="number"
-              value={dados.temp_forno_celsius}
-              onChange={(e) => atualizarCampo('temp_forno_celsius', e.target.value)}
-              style={campoEstilo}
-            />
-          </div>
-
-          <div>
-            <label style={rotuloEstilo}>Tempo de cocção (min)</label>
-            <input
-              type="number"
-              value={dados.tempo_coccao_minutos}
-              onChange={(e) => atualizarCampo('tempo_coccao_minutos', e.target.value)}
-              style={campoEstilo}
-            />
-          </div>
-
-          <div>
-            <label style={rotuloEstilo}>Fermentação natural (h)</label>
-            <input
-              type="number"
-              value={dados.tempo_fermentacao_natural_horas}
-              onChange={(e) => atualizarCampo('tempo_fermentacao_natural_horas', e.target.value)}
-              style={campoEstilo}
-            />
-          </div>
-
-          <div>
-            <label style={rotuloEstilo}>Fermentação climática (h)</label>
-            <input
-              type="number"
-              value={dados.tempo_fermentacao_climatica_horas}
-              onChange={(e) => atualizarCampo('tempo_fermentacao_climatica_horas', e.target.value)}
-              style={campoEstilo}
-            />
-          </div>
-        </div>
-
-        <h4 style={tituloBlocoEstilo}>Rendimento</h4>
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-            gap: '15px',
-            marginBottom: '15px',
-          }}
-        >
-          <div>
-            <label style={rotuloEstilo}>Quantidade</label>
-            <input
-              type="number"
-              value={dados.rendimento_quantidade}
-              onChange={(e) => atualizarCampo('rendimento_quantidade', e.target.value)}
-              style={campoEstilo}
-            />
-          </div>
-
-          <div>
-            <label style={rotuloEstilo}>Unidade de saída</label>
-            <select
-              value={dados.unidade_medida_saida}
-              onChange={(e) => atualizarCampo('unidade_medida_saida', e.target.value)}
-              style={campoEstilo}
-            >
+      <section className={estilos.bloco}>
+        <h4 className={estilos.tituloBloco}>Parâmetros de produção e rendimento</h4>
+        <div className={estilos.gradeNumeros}>
+          <Field label="Forno (°C)">
+            <Input type="number" value={dados.temp_forno_celsius} onChange={(e) => atualizarCampo('temp_forno_celsius', e.target.value)} />
+          </Field>
+          <Field label="Cocção (min)">
+            <Input type="number" value={dados.tempo_coccao_minutos} onChange={(e) => atualizarCampo('tempo_coccao_minutos', e.target.value)} />
+          </Field>
+          <Field label="Ferment. natural (h)">
+            <Input type="number" value={dados.tempo_fermentacao_natural_horas} onChange={(e) => atualizarCampo('tempo_fermentacao_natural_horas', e.target.value)} />
+          </Field>
+          <Field label="Ferment. climática (h)">
+            <Input type="number" value={dados.tempo_fermentacao_climatica_horas} onChange={(e) => atualizarCampo('tempo_fermentacao_climatica_horas', e.target.value)} />
+          </Field>
+          <Field label="Rendimento">
+            <Input type="number" value={dados.rendimento_quantidade} onChange={(e) => atualizarCampo('rendimento_quantidade', e.target.value)} />
+          </Field>
+          <Field label="Unidade de saída">
+            <Select value={dados.unidade_medida_saida} onChange={(e) => atualizarCampo('unidade_medida_saida', e.target.value)}>
               <option value="">Selecione</option>
-              {UNIDADES_SAIDA.map((unidade) => (
+              {unidadesSaida.map((unidade) => (
                 <option key={unidade} value={unidade}>
                   {unidade}
                 </option>
               ))}
-            </select>
-          </div>
+            </Select>
+          </Field>
         </div>
+      </section>
 
-        <h4 style={tituloBlocoEstilo}>Tela Hoje</h4>
-        <div style={{ marginBottom: '15px' }}>
-          <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 'bold', marginBottom: '10px' }}>
-            <input
-              type="checkbox"
+      <section className={estilos.bloco}>
+        <h4 className={estilos.tituloBloco}>Tela Hoje e Expositores</h4>
+        <div className={estilos.opcoes}>
+          <div>
+            <Checkbox
+              rotulo="Exibir na Tela Hoje"
               checked={dados.controlado_producao}
               onChange={(e) => atualizarCampo('controlado_producao', e.target.checked)}
             />
-            Exibir na Tela Hoje
-          </label>
-          <p style={{ fontSize: '12px', color: '#666', margin: '5px 0 0 26px' }}>
-            Quando habilitado, o produto fica disponível no controle diário de Produção.
-          </p>
-        </div>
-
-        <h4 style={tituloBlocoEstilo}>Controle de Expositores</h4>
-        <div style={{ marginBottom: '15px' }}>
-          <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 'bold', marginBottom: '10px' }}>
-            <input
-              type="checkbox"
+            <p className={estilos.ajuda}>Disponível no controle diário de Produção.</p>
+          </div>
+          <div>
+            <Checkbox
+              rotulo="Controlar no expositor"
               checked={dados.controlar_expositor}
               onChange={(e) => atualizarControlarExpositor(e.target.checked)}
             />
-            Controlar no expositor
-          </label>
-
-          {dados.controlar_expositor && (
-            <div style={{ maxWidth: '220px' }}>
-              <label style={rotuloEstilo}>Prazo no expositor (dias) *</label>
-              <input
-                type="number"
-                min="1"
-                step="1"
-                value={dados.prazo_expositor_dias}
-                onChange={(e) => atualizarCampo('prazo_expositor_dias', e.target.value)}
-                style={campoEstilo}
-              />
-            </div>
-          )}
-
-          <p style={{ fontSize: '12px', color: '#666', margin: '5px 0 0 26px' }}>
-            {dados.controlar_expositor
-              ? 'Ao lançar produção deste produto, será possível registrar envio ao expositor e acompanhar a retirada em Produção > Expositores.'
-              : 'Desabilitado -- este produto não aparece na tela de Expositores.'}
-          </p>
+            <p className={estilos.ajuda}>
+              {dados.controlar_expositor
+                ? 'Envio ao expositor e retirada acompanhados em Produção > Expositores.'
+                : 'Não aparece na tela de Expositores.'}
+            </p>
+            {dados.controlar_expositor && (
+              <Field label="Prazo no expositor (dias) *" className={estilos.prazo}>
+                <Input
+                  type="number"
+                  min="1"
+                  step="1"
+                  value={dados.prazo_expositor_dias}
+                  onChange={(e) => atualizarCampo('prazo_expositor_dias', e.target.value)}
+                />
+              </Field>
+            )}
+          </div>
         </div>
+      </section>
 
-        {/* Etapa 3: bloco "Ficha técnica" entra aqui (usa receita.id, que
-            este formulário sempre tem, já que nunca cria uma receita nova). */}
+      {erro && <Alert tom="danger">{erro}</Alert>}
 
-        {erro && (
-          <p style={{ color: '#f44336', fontWeight: 'bold', marginBottom: '15px' }}>{erro}</p>
-        )}
+      <div className={estilos.rodape}>
+        <Button variante="secondary" onClick={cancelar} disabled={salvando}>
+          Cancelar
+        </Button>
+        <Button onClick={salvar} disabled={salvando || !podeEscrever}>
+          {salvando ? 'Salvando...' : 'Salvar'}
+        </Button>
+      </div>
+    </div>
+  );
 
-        <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
-          <button
-            type="button"
-            onClick={onFechar}
-            disabled={salvando}
-            style={{
-              padding: '10px 20px',
-              backgroundColor: '#999',
-              color: 'white',
-              border: 'none',
-              borderRadius: '5px',
-              cursor: salvando ? 'not-allowed' : 'pointer',
-            }}
-          >
-            Cancelar
-          </button>
-          <button
-            type="button"
-            onClick={salvar}
-            disabled={salvando || !podeEscrever}
-            style={{
-              padding: '10px 20px',
-              backgroundColor: '#8B4513',
-              color: 'white',
-              border: 'none',
-              borderRadius: '5px',
-              cursor: salvando || !podeEscrever ? 'not-allowed' : 'pointer',
-              fontWeight: 'bold',
-            }}
-          >
-            {salvando ? 'Salvando...' : 'Salvar'}
-          </button>
-        </div>
+  if (embutido) return conteudo;
+  return (
+    <Modal titulo="Editar extensão de Produção" onFechar={onFechar} largura="lg">
+      {conteudo}
     </Modal>
   );
 }

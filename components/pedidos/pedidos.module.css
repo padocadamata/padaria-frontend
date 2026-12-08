@@ -154,6 +154,12 @@
    largura da coluna; texto completo no tooltip (title) e na edição. Bloco
    (não inline) para o corte valer -- um <span> inline ignorava max-width e
    o texto longo esticava a coluna, deslocando todas as outras. */
+.obsProduto {
+  margin-top: 2px;
+  font-size: var(--ds-fs-label);
+  color: var(--ds-text-muted);
+}
+
 .observacaoCelula {
   display: -webkit-box;
   -webkit-box-orient: vertical;

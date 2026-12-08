@@ -1,0 +1,193 @@
+/* Produtos > Estoque e Pedidos > Planejamento (frente Produtos/Estoque/Compras). */
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: var(--ds-sp-2);
+  margin-bottom: var(--ds-sp-3);
+}
+
+.kpi {
+  background: var(--ds-surface);
+  border: var(--ds-border-w) solid var(--ds-border);
+  border-radius: var(--ds-radius-md);
+  padding: var(--ds-sp-2) var(--ds-sp-3);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.kpi span {
+  font-size: var(--ds-fs-label);
+  font-weight: var(--ds-fw-semibold);
+  color: var(--ds-text-muted);
+}
+
+.kpi strong {
+  font-size: var(--ds-fs-section);
+  line-height: 1.25;
+}
+
+.kpi small {
+  font-size: var(--ds-fs-aux);
+  color: var(--ds-text-muted);
+}
+
+.perigo {
+  color: var(--ds-danger);
+}
+
+.aviso {
+  color: var(--ds-warning);
+}
+
+.produto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nomeLink {
+  font-weight: var(--ds-fw-semibold);
+  color: var(--ds-text);
+  text-decoration: none;
+}
+
+.nomeLink:hover {
+  text-decoration: underline;
+}
+
+.secundario {
+  font-size: var(--ds-fs-label);
+  color: var(--ds-text-muted);
+}
+
+.pendente {
+  font-size: var(--ds-fs-label);
+  color: var(--ds-warning);
+  font-weight: var(--ds-fw-semibold);
+}
+
+.celula {
+  width: 66px;
+  text-align: right;
+}
+
+.celulaAlterada {
+  background: var(--ds-warning-soft);
+  border-color: var(--ds-warning);
+}
+
+.somenteLeitura {
+  display: inline-block;
+  min-width: 64px;
+  padding: 6px 8px;
+  border: 1px dashed var(--ds-border-strong);
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-neutral-soft);
+  text-align: right;
+}
+
+.conferido {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--ds-sp-2);
+}
+
+.conferido > button {
+  min-width: 32px;
+  padding-inline: 0;
+}
+
+.acoesLote {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-sp-2);
+}
+
+.rodape {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--ds-sp-3);
+  margin-top: var(--ds-sp-2);
+}
+
+.paginacao {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-sp-3);
+  flex-wrap: wrap;
+}
+
+.paginacao select {
+  width: auto;
+  min-width: 72px;
+}
+
+.barraSalvar {
+  position: sticky;
+  bottom: var(--ds-sp-3);
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--ds-sp-3);
+  margin-top: var(--ds-sp-3);
+  padding: var(--ds-sp-3);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-primary);
+  color: var(--ds-on-primary);
+  box-shadow: var(--ds-shadow-md);
+  font-size: var(--ds-fs-label);
+}
+
+.erroLinha {
+  margin: 0;
+  color: var(--ds-danger);
+  font-size: var(--ds-fs-label);
+}
+
+.notas {
+  margin: var(--ds-sp-4) 0 0;
+  padding-left: var(--ds-sp-5);
+  font-size: var(--ds-fs-label);
+  color: var(--ds-text-muted);
+}
+
+.dias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-sp-2);
+  margin: var(--ds-sp-3) 0;
+}
+
+.dia {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-sp-1);
+  min-height: var(--ds-touch-min);
+  padding: 0 var(--ds-sp-3);
+  border: var(--ds-border-w) solid var(--ds-border);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-surface-muted);
+  cursor: pointer;
+}
+
+.rodapeModal {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--ds-sp-2);
+}
+
+@media (max-width: 1100px) {
+  .celula {
+    width: 100%;
+  }
+  .barraSalvar {
+    bottom: calc(var(--ds-bottomnav-h) + var(--ds-sp-2));
+  }
+}

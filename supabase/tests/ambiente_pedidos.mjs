@@ -149,7 +149,17 @@ export async function como(db, uid, { hoje } = {}) {
 
 // Banco com as migrations até a 0072 (+ dados mínimos) e, opcionalmente, a
 // 0073 (ou qualquer lista extra de arquivos).
-export async function novoBanco({ extras = ['0073_contas_pagar.sql'], dados = true } = {}) {
+// PADOCA_EXTRAS_DEPOIS (opcional, só regressão local): migrations extras
+// aplicadas DEPOIS das de cada teste, separadas por vírgula -- ex.: rodar as
+// suítes da 0073/0074 com a 0085/0086 por cima, para provar que os fluxos
+// antigos continuam iguais. Sem a variável nada muda.
+function extrasDepois(extras) {
+  const lista = (process.env.PADOCA_EXTRAS_DEPOIS || '').split(',').map((a) => a.trim()).filter(Boolean);
+  return [...extras, ...lista.filter((a) => !extras.includes(a))];
+}
+
+export async function novoBanco({ extras: extrasTeste = ['0073_contas_pagar.sql'], dados = true } = {}) {
+  const extras = extrasDepois(extrasTeste);
   const db = registrar(new PGlite());
   await db.exec(STUBS);
   for (const arquivo of arquivosDe(ATE_0072)) await aplicarMigration(db, arquivo);

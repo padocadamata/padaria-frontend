@@ -7,6 +7,13 @@ import { diaSemanaISO, calcularDataEntrega } from '../../lib/fornecedores/regras
 import { buscarProdutosPorRelevancia } from '../../lib/pedidos/buscaProduto';
 import Modal from '../ui/Modal';
 import Button from '../ui/Button';
+import CalculoCompra from './CalculoCompra';
+import IndicadoresCompra from './IndicadoresCompra';
+import { buscarIndicadoresCompra } from '../../lib/pedidos/indicadoresCompra';
+import { PERMISSOES, hasPermissao } from '../../lib/auth/permissoes';
+import { useAuth } from '../../hooks/useAuth';
+import { descricaoConfiguracao, digitarUnidade, normalizarCodigoUnidade, textoUnidade, unidadeParaGravar } from '../../lib/produtos/apresentacoes';
+import { normalizarUnidade as normalizarUnidadeComparacao } from '../../lib/pedidos/menorPreco';
 import SecaoPagamento from '../financeiro/SecaoPagamento';
 import { estadoPagamentoInicial, montarPagamento, totalDosItens } from '../../lib/financeiro/contasPagarRegras';
 import { argumentosFinanceiros, mensagemErroFinanceiro } from '../../lib/financeiro/contasPagar';
@@ -51,8 +58,16 @@ function descreverRegra(regra) {
   return `Pedido ${pedido} → ${entrega}${horario}`;
 }
 
+// Grafias equivalentes contam como a mesma unidade (GR = G, kg = KG).
 function normalizarUnidade(texto) {
-  return (texto || '').trim().toLowerCase();
+  return normalizarUnidadeComparacao(texto);
+}
+
+// Unidade gravada: padrão único (KG, G, CX...); se a configuração
+// comercial do item usa uma grafia equivalente antiga, o texto dela (o banco
+// confere a unidade com a configuração pelo texto).
+function unidadeDoItem(item, configsPorProduto) {
+  return unidadeParaGravar(item.unidade, ((configsPorProduto || {})[item.produtoId] || []).map((c) => c.unidade_comercial));
 }
 
 // `id`: id real de pedido_itens quando o item já existe (edição) -- null
@@ -164,7 +179,7 @@ function montarPayloadCriacaoEntrega(dados) {
     p_observacoes: dados.observacoes.trim() || null,
     p_itens: dados.itens.map((item) => ({
       descricao: item.descricao.trim(),
-      unidade: item.unidade.trim(),
+      unidade: normalizarCodigoUnidade(item.unidade),
       quantidade_pedida: Number(item.quantidade),
       valor_unitario: item.valorUnitario === '' ? null : Number(item.valorUnitario),
       produto_id: item.produtoId,
@@ -179,7 +194,7 @@ function montarPayloadItemEntrega(item, pedidoId) {
     produto_id: item.produtoId,
     descricao: item.descricao.trim(),
     quantidade_pedida: Number(item.quantidade),
-    unidade: item.unidade.trim(),
+    unidade: normalizarCodigoUnidade(item.unidade),
     valor_unitario: item.valorUnitario === '' ? null : Number(item.valorUnitario),
   };
 }
@@ -248,7 +263,7 @@ function montarPayloadItensRetirada(itens, configsPorProduto) {
     const payloadItem = {
       produto_id: item.produtoId,
       descricao: item.descricao.trim() || item.produtoNome,
-      unidade: item.unidade.trim(),
+      unidade: unidadeDoItem(item, configsPorProduto),
       quantidade_pedida: Number(item.quantidade),
       valor_unitario: Number(item.valorUnitario),
     };
@@ -443,6 +458,7 @@ function SeletorProduto({ item, produtos, corPrimaria, onAlterarItem, ocultarUni
                     descricao: produto.nome,
                     unidade: produto.unidade_medida || '',
                     buscaProduto: '',
+                    habitualAplicada: false,
                   })
                 }
                 style={{ padding: '8px 10px', fontSize: '13px', cursor: 'pointer' }}
@@ -500,6 +516,11 @@ export default function PedidoForm({
 }) {
   const estaEditando = pedido != null;
   const hoje = dataLocalHoje();
+  const { permissoes } = useAuth();
+  // Mesmo gate de RLS do histórico de compras (0023): sem a permissão do
+  // cadastro, os indicadores simplesmente não aparecem.
+  const podeVerPrecos = hasPermissao(permissoes, PERMISSOES.CATALOGO_PRODUTOS_VISUALIZAR);
+  const [indicadoresPorProduto, setIndicadoresPorProduto] = useState(new Map());
 
   // Modalidade -- escolhida pelo usuário só na criação (radio no topo);
   // na edição vem fixa do próprio pedido carregado e nunca muda de
@@ -668,7 +689,7 @@ export default function PedidoForm({
       const supabase = createClient();
       const { data, error } = await supabase
         .from('produto_fornecedores')
-        .select('id, produto_id, unidade_comercial, quantidade_embalagem')
+        .select('id, produto_id, unidade_comercial, quantidade_embalagem, apresentacao, composicao_qtd, composicao_conteudo, composicao_unidade, habitual')
         .eq('fornecedor_id', fornecedorId)
         .eq('ativo', true)
         .in('produto_id', produtoIds);
@@ -686,6 +707,16 @@ export default function PedidoForm({
         mapa[c.produto_id].push(c);
       }
       setConfigsPorProduto(mapa);
+      // Apresentação HABITUAL do fornecedor vem selecionada nos itens novos
+      // cuja unidade ainda é a sugerida (unidade-base): nada que o usuário
+      // já tenha digitado é trocado. Pode ser trocada no seletor.
+      setItens((atuais) => atuais.map((i) => {
+        if (i.id || i.habitualAplicada || !i.produtoId) return i;
+        const habitual = (mapa[i.produtoId] || []).find((c) => c.habitual);
+        const base = (produtos.find((p) => p.id === i.produtoId) || {}).unidade_medida || '';
+        if (!habitual || (i.unidade && textoUnidade(i.unidade) !== textoUnidade(base))) return i;
+        return { ...i, unidade: habitual.unidade_comercial, fatorConversaoBase: '', habitualAplicada: true };
+      }));
     }
 
     carregarConfigs();
@@ -694,6 +725,30 @@ export default function PedidoForm({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ehRetirada, fornecedorId, itens.map((i) => i.produtoId).join(',')]);
+
+  // Indicadores de compra (regra única, lib/pedidos/indicadoresCompra.js):
+  // última compra, último comparável e menor preço do histórico inteiro,
+  // lidos EM LOTE para os produtos do pedido (uma leitura por mudança na
+  // lista de produtos, nunca por item digitado).
+  const chaveProdutosItens = Array.from(new Set(itens.map((i) => i.produtoId).filter(Boolean))).sort().join(',');
+  useEffect(() => {
+    let efeitoAtivo = true;
+    const produtoIds = chaveProdutosItens ? chaveProdutosItens.split(',') : [];
+    if (!podeVerPrecos || produtoIds.length === 0) {
+      setIndicadoresPorProduto(new Map());
+      return undefined;
+    }
+    const unidadesPorProduto = new Map(produtoIds.map((id) => [id, (produtos.find((p) => p.id === id) || {}).unidade_medida || null]));
+    buscarIndicadoresCompra(createClient(), { produtoIds, unidadesPorProduto }).then(({ mapa, error }) => {
+      if (!efeitoAtivo) return;
+      if (error) console.error('Erro ao carregar indicadores de compra:', error);
+      setIndicadoresPorProduto(mapa || new Map());
+    });
+    return () => {
+      efeitoAtivo = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chaveProdutosItens, podeVerPrecos, produtos.length]);
 
   // Regras aplicáveis + sugestão automática de previsão -- só faz
   // sentido criando uma Entrega (fornecedor/data mutáveis e a UI de
@@ -1227,7 +1282,7 @@ export default function PedidoForm({
                             <input
                               type="text"
                               value={item.unidade}
-                              onChange={(e) => atualizarItem(chave, { unidade: e.target.value })}
+                              onChange={(e) => atualizarItem(chave, { unidade: digitarUnidade(e.target.value) })}
                               placeholder="UN, KG, CX..."
                               style={{ ...campoEstilo, fontSize: '13px' }}
                             />
@@ -1246,7 +1301,7 @@ export default function PedidoForm({
                           </div>
 
                           <div>
-                            <label style={{ ...rotuloEstilo, fontSize: '12px' }}>Preço unitário pago *</label>
+                            <label style={{ ...rotuloEstilo, fontSize: '12px' }}>Preço pago por {item.unidade || 'unidade comercial'} *</label>
                             <input
                               type="number"
                               min="0"
@@ -1297,6 +1352,54 @@ export default function PedidoForm({
                               style={{ ...campoEstilo, fontSize: '13px' }}
                             />
                           </div>
+                        </div>
+                      )}
+
+                      {podeVerPrecos && item.produtoId && indicadoresPorProduto.has(item.produtoId) && (
+                        <div style={{ marginBottom: '8px', fontSize: '12px' }}>
+                          <IndicadoresCompra
+                            indicadores={indicadoresPorProduto.get(item.produtoId)}
+                            unidadeBase={(produtos.find((p) => p.id === item.produtoId) || {}).unidade_medida}
+                          />
+                        </div>
+                      )}
+
+                      {/* Apresentação (0086): escolher uma apresentação cadastrada
+                          deste fornecedor preenche a unidade comercial -- a
+                          resolução da configuração/fator continua a mesma
+                          (resolverConfigComercial + validação do banco). */}
+                      {ehRetirada && item.produtoId && (configsPorProduto[item.produtoId] || []).length > 0 && (
+                        <div style={{ marginBottom: '8px', maxWidth: '420px' }}>
+                          <label style={{ ...rotuloEstilo, fontSize: '12px' }}>Apresentação</label>
+                          <select
+                            value={configResolvida.produtoFornecedorId || ''}
+                            onChange={(e) => {
+                              const c = (configsPorProduto[item.produtoId] || []).find((x) => x.id === e.target.value);
+                              if (c) atualizarItem(chave, { unidade: c.unidade_comercial, fatorConversaoBase: '' });
+                            }}
+                            style={{ ...campoEstilo, fontSize: '13px' }}
+                          >
+                            <option value="">Outra / não sei a composição</option>
+                            {(configsPorProduto[item.produtoId] || []).map((c) => (
+                              <option key={c.id} value={c.id}>
+                                {descricaoConfiguracao(c, (produtos.find((p) => p.id === item.produtoId) || {}).unidade_medida)}
+                                {c.habitual ? ' (habitual)' : ''}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      )}
+
+                      {ehRetirada && item.produtoId && (
+                        <div style={{ marginBottom: '8px' }}>
+                          <CalculoCompra
+                            compacto
+                            quantidade={item.quantidade}
+                            preco={item.valorUnitario}
+                            fator={configResolvida.fatorConfig ?? (item.fatorConversaoBase || null)}
+                            unidadeComercial={item.unidade}
+                            unidadeBase={(produtos.find((p) => p.id === item.produtoId) || {}).unidade_medida}
+                          />
                         </div>
                       )}
 

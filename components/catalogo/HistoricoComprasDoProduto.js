@@ -2,12 +2,14 @@ import { useState } from 'react';
 import LancarCompraForm from './LancarCompraForm';
 import ConfirmarAcaoModal from '../admin/ConfirmarAcaoModal';
 import Alert from '../ui/Alert';
+import Badge from '../ui/Badge';
 import Button from '../ui/Button';
 import DataTable from '../ui/DataTable';
 import EmptyState from '../ui/EmptyState';
 import IconButton from '../ui/IconButton';
 import SectionHeader from '../ui/SectionHeader';
 import { createClient } from '../../lib/supabase/client';
+import { comparabilidade } from '../../lib/pedidos/indicadoresCompra';
 import estilos from './catalogo.module.css';
 import { useOrdenacao } from '../../lib/ordenacao/useOrdenacao';
 
@@ -39,7 +41,7 @@ const ORIGEM_LABEL = {
 // produtos_historico_compras_protecao) -- a segunda é corrigida
 // exclusivamente via "Editar compra presencial" em /pedidos, nunca por
 // aqui.
-export default function HistoricoComprasDoProduto({ produtoId, lancamentos, configuracoesComerciais, fornecedoresAtivos, podeEditar, onRecarregar }) {
+export default function HistoricoComprasDoProduto({ produtoId, unidadeBase, lancamentos, configuracoesComerciais, fornecedoresAtivos, podeEditar, onRecarregar }) {
   const [modalAberto, setModalAberto] = useState(false);
   const [lancamentoEmEdicao, setLancamentoEmEdicao] = useState(null);
   const [mensagemSucesso, setMensagemSucesso] = useState('');
@@ -115,13 +117,73 @@ export default function HistoricoComprasDoProduto({ produtoId, lancamentos, conf
   }
 
   const colunas = [
-    { chave: 'data', rotulo: 'Data', mobile: 'titulo', ordenavel: { tipo: 'data', valor: (l) => l.data_compra }, render: (l) => formatarData(l.data_compra) },
+    // Origem vai junto da data (linha secundária): a tabela cabe em 1280 px sem rolagem.
+    {
+      chave: 'data',
+      rotulo: 'Data / origem',
+      mobile: 'titulo',
+      ordenavel: { tipo: 'data', valor: (l) => l.data_compra },
+      render: (l) => (
+        <span className={estilos.empilhado}>
+          {formatarData(l.data_compra)}
+          <span className={estilos.discreto}>{ORIGEM_LABEL[l.origem] || l.origem}</span>
+        </span>
+      ),
+    },
     { chave: 'fornecedor', rotulo: 'Fornecedor', mobile: 'titulo', ordenavel: { valor: (l) => l.fornecedorNome }, render: (l) => l.fornecedorNome },
-    { chave: 'unidade', rotulo: 'Unidade', ordenavel: { valor: (l) => l.unidade_comercial }, render: (l) => l.unidade_comercial },
-    { chave: 'quantidade', rotulo: 'Quantidade', ordenavel: { tipo: 'numero', valor: (l) => l.quantidade_comercial }, render: (l) => l.quantidade_comercial },
-    { chave: 'precoUnitario', rotulo: 'Preço unitário', ordenavel: { tipo: 'moeda', valor: (l) => l.preco_unitario_comercial }, render: (l) => formatarMoeda(l.preco_unitario_comercial) },
-    { chave: 'precoBase', rotulo: 'Preço-base', ordenavel: { tipo: 'moeda', valor: (l) => l.preco_unitario_base }, render: (l) => (l.preco_unitario_base != null ? formatarMoeda(l.preco_unitario_base) : '—') },
-    { chave: 'origem', rotulo: 'Origem', ordenavel: { valor: (l) => ORIGEM_LABEL[l.origem] || l.origem }, render: (l) => ORIGEM_LABEL[l.origem] || l.origem },
+    // Apresentação = FOTOGRAFIA gravada na compra (0086); compras antigas
+    // mostram a unidade comercial registrada. Nunca o cadastro atual.
+    {
+      chave: 'unidade',
+      rotulo: 'Apresentação (na compra)',
+      ordenavel: { valor: (l) => l.apresentacao_descricao || l.unidade_comercial },
+      minLargura: 150,
+      render: (l) => (
+        <span>
+          {l.apresentacao_descricao || l.unidade_comercial}
+          {l.regularizado_em && l.conversao_status !== 'inconsistente' && (
+            <>
+              {' '}
+              <span title={`${l.conversao_status === 'comprovada' ? 'Conversão comprovada com evidência' : 'Regularizado'} (${l.regularizacao_motivo || 'regularização'}); valor pago inalterado. Original: ${l.fator_original ?? 'sem fator'} ${l.unidade_comercial_original || ''}`}><Badge tom="info">
+                {l.conversao_status === 'comprovada' ? 'comprovada' : 'regularizado'}
+              </Badge></span>
+            </>
+          )}
+        </span>
+      ),
+    },
+    { chave: 'quantidade', rotulo: 'Qtd.', ordenavel: { tipo: 'numero', valor: (l) => l.quantidade_comercial }, render: (l) => Number(l.quantidade_comercial).toLocaleString('pt-BR') },
+    { chave: 'precoUnitario', rotulo: 'Preço/apres.', ordenavel: { tipo: 'moeda', valor: (l) => l.preco_unitario_comercial }, render: (l) => formatarMoeda(l.preco_unitario_comercial) },
+    { chave: 'total', rotulo: 'Total', ordenavel: { tipo: 'moeda', valor: (l) => Number(l.quantidade_comercial) * Number(l.preco_unitario_comercial) }, render: (l) => formatarMoeda(Number(l.quantidade_comercial) * Number(l.preco_unitario_comercial)) },
+    {
+      chave: 'equivale',
+      rotulo: 'Equivale',
+      ordenavel: { tipo: 'numero', valor: (l) => (l.fator_conversao_base != null ? Number(l.quantidade_comercial) * Number(l.fator_conversao_base) : null) },
+      render: (l) => {
+        if (l.fator_conversao_base == null) return '—';
+        const presumida = !l.unidade_base_regularizada && !l.unidade_base_no_momento && l.unidade_base_presumida;
+        const base = l.unidade_base_regularizada || l.unidade_base_no_momento || l.unidade_base_presumida || unidadeBase || '';
+        const texto = `${(Number(l.quantidade_comercial) * Number(l.fator_conversao_base)).toLocaleString('pt-BR', { maximumFractionDigits: 3 })} ${base}`;
+        return presumida ? <span title="Compra antiga sem unidade-base anotada: unidade presumida (a do produto quando a 0086 foi aplicada)">{texto} (presumida)</span> : texto;
+      },
+    },
+    {
+      chave: 'precoBase',
+      rotulo: `Custo/${unidadeBase || 'base'}`,
+      ordenavel: { tipo: 'moeda', valor: (l) => l.preco_unitario_base },
+      render: (l) => {
+        const base = l.unidade_base_regularizada || l.unidade_base_no_momento || l.unidade_base_presumida;
+        const situacao = comparabilidade(l, unidadeBase);
+        if (situacao === 'inconsistente') {
+          return <span title={`Compra ambígua (${l.regularizacao_motivo || 'regularização'}). Valores preservados; fora do menor preço e do último comparável.`}><Badge tom="warning">ambígua</Badge></span>;
+        }
+        if (situacao === 'sem_conversao') return <span title="Sem fator de conversão (ou preço zero): fora das comparações de preço"><Badge tom="warning">não comparável</Badge></span>;
+        if (situacao === 'outra_unidade') {
+          return <span title={`Fator referente à unidade-base ${base}, diferente da atual (${unidadeBase})`}><Badge tom="warning">outra unidade ({base})</Badge></span>;
+        }
+        return <strong>{Number(l.preco_unitario_base).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2, maximumFractionDigits: 4 })}</strong>;
+      },
+    },
   ];
 
   return (
@@ -160,6 +222,7 @@ export default function HistoricoComprasDoProduto({ produtoId, lancamentos, conf
       {modalAberto && (
         <LancarCompraForm
           produtoId={produtoId}
+          unidadeBase={unidadeBase}
           fornecedoresAtivos={fornecedoresAtivos}
           configuracoesComerciais={configuracoesComerciais}
           lancamento={lancamentoEmEdicao}

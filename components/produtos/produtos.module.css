@@ -1,0 +1,145 @@
+/* Módulo Produtos (frente Produtos/Estoque/Compras). Só tokens oficiais. */
+
+.abasProduto {
+  margin-bottom: var(--ds-sp-4);
+}
+
+.estoqueProduto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-sp-3);
+}
+
+.estoqueCabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-sp-4);
+  align-items: center;
+  font-size: var(--ds-fs-label);
+}
+
+.grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--ds-sp-3);
+  align-items: start;
+}
+
+.ajuda {
+  margin: var(--ds-sp-1) 0 0;
+  font-size: var(--ds-fs-label);
+  color: var(--ds-text-muted);
+}
+
+.conferencia {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-sp-3);
+  align-items: center;
+  font-size: var(--ds-fs-label);
+  padding: var(--ds-sp-2) var(--ds-sp-3);
+  border: var(--ds-border-w) solid var(--ds-border);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-surface-muted);
+}
+
+.dias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-sp-2);
+}
+
+.dia {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-sp-1);
+  min-height: var(--ds-touch-min);
+  padding: 0 var(--ds-sp-3);
+  border: var(--ds-border-w) solid var(--ds-border);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-surface-muted);
+  font-size: var(--ds-fs-label);
+  cursor: pointer;
+}
+
+.dia input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--ds-primary);
+}
+
+.mensagem {
+  margin: 0;
+}
+
+.rodape {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--ds-sp-2);
+}
+
+.vazio {
+  color: var(--ds-text-muted);
+}
+
+.leitura {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--ds-sp-3);
+}
+
+.leituraRotulo {
+  font-size: var(--ds-fs-label);
+  font-weight: var(--ds-fw-semibold);
+  color: var(--ds-text-muted);
+}
+
+/* Classificações: dois cards de mesma altura, botões alinhados embaixo. */
+.gradeClassificacoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: var(--ds-sp-4);
+  align-items: stretch;
+}
+
+.cardClassificacao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-sp-3);
+  height: 100%;
+  min-width: 0;
+}
+
+.cardClassificacao > header {
+  margin-bottom: 0;
+}
+
+.cardClassificacao > p {
+  margin: 0;
+}
+
+.etiquetasClassificacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: var(--ds-sp-2);
+  flex: 1;
+  max-height: 160px;
+  overflow-y: auto;
+}
+
+.rodapeClassificacao {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--ds-sp-2);
+  margin-top: auto;
+  padding-top: var(--ds-sp-2);
+  border-top: var(--ds-border-w) solid var(--ds-border);
+}
+
+@media (max-width: 480px) {
+  .rodapeClassificacao > * {
+    width: 100%;
+  }
+}

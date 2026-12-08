@@ -11,6 +11,8 @@ import Input from '../ui/Input';
 import Select from '../ui/Select';
 import { cx } from '../../lib/design/cx';
 import estilos from './catalogo.module.css';
+import { UNIDADES_BASE, situacaoUnidadeBase, unidadePadrao } from '../../lib/produtos/apresentacoes';
+import { dataLocalHoje } from '../../lib/data/dataLocal';
 
 // Mesmo componente para /catalogo/novo (produto=null) e para o Card
 // "Dados do produto" de /catalogo/[id] (produto preenchido) — mesmo
@@ -169,21 +171,23 @@ export function mensagemErroProducao(error) {
 // da leitura inicial), nunca um valor otimista não confirmado.
 function ControleProducao({ checked, disabled, processando, motivoDesabilitado, onChange }) {
   return (
-    <div className={estilos.producaoControle}>
-      <label className={cx(estilos.producaoLabel, disabled && estilos.producaoLabelDesabilitado)}>
-        <input
-          type="checkbox"
-          checked={checked}
-          disabled={disabled || processando}
-          onChange={(e) => onChange(e.target.checked)}
-        />
-        Produto de Produção
-        {processando && <span className={estilos.producaoAtualizando}>Atualizando...</span>}
-      </label>
+    <div>
+      <Checkbox
+        rotulo={
+          <>
+            Em produção
+            {processando && <span className={estilos.producaoAtualizando}> Atualizando...</span>}
+          </>
+        }
+        checked={checked}
+        disabled={disabled || processando}
+        onChange={(e) => onChange(e.target.checked)}
+        className={disabled ? estilos.producaoLabelDesabilitado : undefined}
+      />
       <p className={estilos.producaoAjuda}>
         {disabled && motivoDesabilitado
           ? motivoDesabilitado
-          : 'Quando marcado, o produto passa a ter uma extensão em Produção > Produtos, onde a ficha técnica e os parâmetros operacionais são configurados.'}
+          : 'Habilita a Ficha Técnica. Desmarcar não apaga a ficha nem o histórico.'}
       </p>
     </div>
   );
@@ -304,7 +308,39 @@ export default function DadosProdutoForm({ produto, podeEditar, onCriado, onSalv
   // próprias, com sua própria RPC idempotente, não um campo de formulário
   // batelado com o resto). Trata ja_ativa/ja_desmarcado como sucesso
   // silencioso -- nunca apresenta erro para um resultado idempotente.
-  async function alternarProducao(novoValor) {
+  // Desmarcar "Em produção": antes, mostra planejamentos futuros e lotes de
+  // expositor em aberto (nada é apagado; só informa e pede confirmação).
+  const [confirmarDesmarcar, setConfirmarDesmarcar] = useState(null);
+
+  async function pedirDesmarcar() {
+    setProducaoErro('');
+    if (!producaoEstado.receitaId) {
+      alternarProducao(false, true);
+      return;
+    }
+    setProducaoProcessando(true);
+    const supabase = createClient();
+    const receitaId = producaoEstado.receitaId;
+    const [planos, registros] = await Promise.all([
+      supabase.from('planejamento_producao').select('id').eq('receita_id', receitaId).gte('data', dataLocalHoje()),
+      supabase.from('producao_registros').select('id').eq('receita_id', receitaId),
+    ]);
+    let lotes = 0;
+    const ids = (registros.data || []).map((r) => r.id);
+    if (ids.length > 0) {
+      const { data } = await supabase.from('producao_expositor_lotes').select('id').in('producao_registro_id', ids.slice(0, 500)).is('concluido_em', null);
+      lotes = (data || []).length;
+    }
+    setProducaoProcessando(false);
+    setConfirmarDesmarcar({ planejamentos: (planos.data || []).length, lotes });
+  }
+
+  async function alternarProducao(novoValor, confirmado = false) {
+    if (!novoValor && !confirmado) {
+      pedirDesmarcar();
+      return;
+    }
+    setConfirmarDesmarcar(null);
     setProducaoErro('');
     setProducaoProcessando(true);
 
@@ -499,73 +535,96 @@ export default function DadosProdutoForm({ produto, podeEditar, onCriado, onSalv
 
         <Field
           label="Unidade-base"
-          dica="Unidade usada para comparar preços deste produto — não precisa coincidir com a unidade de compra de nenhum fornecedor específico."
+          dica="Base para comparar preços e controlar estoque (a compra pode vir em outra apresentação)."
         >
-          <Input
-            type="text"
-            value={dados.unidade_medida}
-            onChange={(e) => atualizarCampo('unidade_medida', e.target.value)}
-            placeholder="kg, un, pacote..."
-          />
+          <Select value={dados.unidade_medida} onChange={(e) => atualizarCampo('unidade_medida', e.target.value)}>
+            <option value="">— Selecione —</option>
+            {UNIDADES_BASE.map((u) => (
+              <option key={u.valor} value={u.valor}>{u.rotulo}</option>
+            ))}
+            {dados.unidade_medida && !UNIDADES_BASE.some((u) => u.valor === dados.unidade_medida) && (
+              <option value={dados.unidade_medida}>{dados.unidade_medida} (atual, fora do padrão)</option>
+            )}
+          </Select>
+          {situacaoUnidadeBase(dados.unidade_medida) === 'grafia' && (
+            <p className={estilos.producaoAjuda}>
+              Grafia antiga de {unidadePadrao(dados.unidade_medida)}: selecione {unidadePadrao(dados.unidade_medida)} para padronizar (as quantidades não mudam).
+            </p>
+          )}
+          {situacaoUnidadeBase(dados.unidade_medida) === 'fora_do_padrao' && (
+            <p className={estilos.producaoAjuda}>
+              Fora do padrão (provavelmente uma embalagem). Trocar não converte compras nem estoque antigos: cadastre antes a composição em Comercial.
+            </p>
+          )}
+          {estaEditando && produto.unidade_medida && dados.unidade_medida !== produto.unidade_medida && unidadePadrao(dados.unidade_medida) !== unidadePadrao(produto.unidade_medida) && (
+            <Alert tom="warning" className={estilos.mensagem}>
+              Unidade-base: {produto.unidade_medida} → {dados.unidade_medida || '—'}. Compras antigas mantêm a unidade registrada (fora da comparação sem conversão comprovada) e o estoque pede nova conferência.
+            </Alert>
+          )}
         </Field>
       </div>
 
-      {estaEditando && (
-        <div className={estilos.secao}>
+      <div className={estilos.opcoesProduto}>
+        {estaEditando && (
           <Checkbox
             rotulo="Produto ativo"
             checked={dados.ativo}
             onChange={(e) => atualizarAtivo(e.target.checked)}
           />
-        </div>
-      )}
+        )}
 
-      {/* Migration 0069 (Clientes): só controla se o produto pode receber
-          NOVOS interesses de clientes. Desmarcar não remove interesses já
-          cadastrados. */}
-      <div className={estilos.secao}>
+        {/* Migration 0069 (Clientes): só controla NOVOS interesses de clientes. */}
         <Checkbox
           rotulo="Disponível para interesse de clientes"
           checked={dados.disponivel_interesse_cliente}
           onChange={(e) => setDados((atual) => ({ ...atual, disponivel_interesse_cliente: e.target.checked }))}
         />
-      </div>
 
-      {/* Migration 0071 (Encomendas): só controla se o produto pode entrar em
-          NOVOS itens de encomenda. Desmarcar não altera encomendas já
-          registradas. Conceito independente do interesse de clientes. */}
-      <div className={estilos.secao}>
+        {/* Migration 0071 (Encomendas): só controla NOVOS itens de encomenda. */}
         <Checkbox
           rotulo="Disponível para encomenda"
           checked={dados.disponivel_encomenda}
           onChange={(e) => setDados((atual) => ({ ...atual, disponivel_encomenda: e.target.checked }))}
         />
+
+        {/* Produto de Produção: em edição, reflete o estado REAL (banco),
+            ação imediata via RPC. Em criação, estado local até o INSERT
+            existir -- convertido em marcar_produto_producao() logo depois. */}
+        {estaEditando ? (
+          <ControleProducao
+            checked={producaoEstado.ativo}
+            disabled={!podeAlterarProducao || !dados.ativo || !producaoEstado.carregado}
+            processando={producaoProcessando}
+            motivoDesabilitado={
+              !producaoEstado.carregado ? 'Carregando estado de Produto de Produção...' : motivoProducaoDesabilitado
+            }
+            onChange={alternarProducao}
+          />
+        ) : (
+          <ControleProducao
+            checked={produtoProducaoLocal}
+            disabled={!podeAlterarProducao || !dados.ativo}
+            processando={false}
+            motivoDesabilitado={motivoProducaoDesabilitado}
+            onChange={setProdutoProducaoLocal}
+          />
+        )}
       </div>
 
-      {/* Produto de Produção: em edição, reflete o estado REAL (banco),
-          ação imediata via RPC. Em criação, estado local até o INSERT
-          existir -- convertido em marcar_produto_producao() logo depois. */}
-      {estaEditando ? (
-        <ControleProducao
-          checked={producaoEstado.ativo}
-          disabled={!podeAlterarProducao || !dados.ativo || !producaoEstado.carregado}
-          processando={producaoProcessando}
-          motivoDesabilitado={
-            !producaoEstado.carregado ? 'Carregando estado de Produto de Produção...' : motivoProducaoDesabilitado
-          }
-          onChange={alternarProducao}
-        />
-      ) : (
-        <ControleProducao
-          checked={produtoProducaoLocal}
-          disabled={!podeAlterarProducao || !dados.ativo}
-          processando={false}
-          motivoDesabilitado={motivoProducaoDesabilitado}
-          onChange={setProdutoProducaoLocal}
-        />
-      )}
-
       {producaoErro && <Alert tom="danger" className={estilos.mensagem}>{producaoErro}</Alert>}
+      {confirmarDesmarcar && (
+        <Alert tom="warning" className={estilos.mensagem}>
+          <p style={{ margin: 0 }}>
+            Ao desmarcar <strong>Em produção</strong>: este produto tem <strong>{confirmarDesmarcar.planejamentos}</strong>{' '}
+            {confirmarDesmarcar.planejamentos === 1 ? 'planejamento futuro' : 'planejamentos futuros'} e <strong>{confirmarDesmarcar.lotes}</strong>{' '}
+            {confirmarDesmarcar.lotes === 1 ? 'lote no expositor em aberto' : 'lotes no expositor em aberto'}. Nada será apagado: a Ficha Técnica, os registros, o planejamento e os lotes ficam preservados.
+          </p>
+          <div style={{ display: 'flex', gap: '8px', marginTop: '8px', flexWrap: 'wrap' }}>
+            <Button variante="secondary" onClick={() => setConfirmarDesmarcar(null)}>Manter em produção</Button>
+            <Button onClick={() => alternarProducao(false, true)}>Desmarcar</Button>
+          </div>
+        </Alert>
+      )}
 
       {erro && <Alert tom="danger" className={estilos.mensagem}>{erro}</Alert>}
 

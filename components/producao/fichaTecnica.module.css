@@ -1,0 +1,94 @@
+/* Ficha Técnica (extensão de Produção) -- componentes do design system. */
+.ficha {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-sp-4);
+}
+
+
+.identidade {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-sp-2) var(--ds-sp-5);
+  font-size: var(--ds-fs-body);
+}
+
+.rotuloLeitura {
+  font-size: var(--ds-fs-label);
+  color: var(--ds-text-muted);
+  margin-right: var(--ds-sp-1);
+}
+
+.bloco {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-sp-2);
+}
+
+.tituloBloco {
+  margin: 0;
+  padding-bottom: var(--ds-sp-1);
+  border-bottom: var(--ds-border-w) solid var(--ds-border);
+  font-size: var(--ds-fs-body);
+  font-weight: var(--ds-fw-semibold);
+}
+
+.grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ds-sp-3) var(--ds-sp-4);
+  align-items: start;
+}
+
+.grade > *,
+.gradeNumeros > * {
+  margin: 0;
+  min-width: 0;
+}
+
+.dupla {
+  grid-column: 1 / -1;
+}
+
+.gradeNumeros {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--ds-sp-3);
+}
+
+.opcoes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ds-sp-2) var(--ds-sp-4);
+}
+
+.ajuda {
+  margin: 0 0 0 calc(20px + var(--ds-sp-3));
+  font-size: var(--ds-fs-label);
+  color: var(--ds-text-muted);
+}
+
+.prazo {
+  max-width: 220px;
+  margin-top: var(--ds-sp-2);
+}
+
+.rodape {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--ds-sp-2);
+}
+
+@media (max-width: 640px) {
+  .grade,
+  .opcoes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rodape {
+    flex-direction: column-reverse;
+  }
+  .rodape > * {
+    width: 100%;
+  }
+}

@@ -2,12 +2,16 @@ import { useEffect, useState } from 'react';
 import { createClient } from '../../lib/supabase/client';
 import { dataLocalHoje } from '../../lib/data/dataLocal';
 import Modal from '../ui/Modal';
+import CalculoCompra from './CalculoCompra';
+import { descricaoConfiguracao, digitarUnidade, unidadeParaGravar } from '../../lib/produtos/apresentacoes';
+import { normalizarUnidade as normalizarUnidadeComparacao } from '../../lib/pedidos/menorPreco';
 import SecaoPagamento from '../financeiro/SecaoPagamento';
 import { estadoPagamentoInicial, montarPagamento, totalDosItens } from '../../lib/financeiro/contasPagarRegras';
 import { argumentosFinanceiros, mensagemErroFinanceiro } from '../../lib/financeiro/contasPagar';
 
+// Grafias equivalentes contam como a mesma unidade (GR = G, kg = KG).
 function normalizar(texto) {
-  return (texto || '').trim().toLowerCase();
+  return normalizarUnidadeComparacao(texto);
 }
 
 function formatarMoeda(valor) {
@@ -178,7 +182,8 @@ function montarPayload(pedidoId, dataRecebimento, itensEstado, configsPorProduto
     p_itens: itensEstado.map((item) => {
       const payloadItem = {
         pedido_item_id: item.pedidoItemId,
-        unidade_recebida: item.unidadeRecebida.trim(),
+        // Padrão único (KG, G, CX...); grafia antiga da configuração, se for a dela.
+        unidade_recebida: unidadeParaGravar(item.unidadeRecebida, (configsPorProduto[item.produtoId] || []).map((c) => c.unidade_comercial)),
         quantidade_recebida: Number(item.quantidadeRecebida),
         valor_unitario_recebido: Number(item.valorUnitarioRecebido),
       };
@@ -358,7 +363,7 @@ export default function ReceberPedidoModal({
         supabase.from('produtos').select('id, unidade_medida').in('id', produtoIds),
         supabase
           .from('produto_fornecedores')
-          .select('id, produto_id, unidade_comercial, quantidade_embalagem, controla_sacos_fechados, peso_por_saco_kg')
+          .select('id, produto_id, unidade_comercial, quantidade_embalagem, controla_sacos_fechados, peso_por_saco_kg, apresentacao, composicao_qtd, composicao_conteudo, composicao_unidade, habitual')
           .eq('fornecedor_id', pedido.fornecedor_id)
           .eq('ativo', true)
           .in('produto_id', produtoIds),
@@ -507,7 +512,7 @@ export default function ReceberPedidoModal({
                         <input
                           type="text"
                           value={item.unidadeRecebida}
-                          onChange={(e) => atualizarItem(item.pedidoItemId, { unidadeRecebida: e.target.value })}
+                          onChange={(e) => atualizarItem(item.pedidoItemId, { unidadeRecebida: digitarUnidade(e.target.value) })}
                           placeholder="UN, KG, CX..."
                           style={campoEstilo}
                         />
@@ -526,7 +531,7 @@ export default function ReceberPedidoModal({
                       </div>
 
                       <div>
-                        <label style={rotuloEstilo}>Valor unitário *</label>
+                        <label style={rotuloEstilo}>Valor por {item.unidadeRecebida || 'unidade'} *</label>
                         <input
                           type="number"
                           min="0"
@@ -544,6 +549,45 @@ export default function ReceberPedidoModal({
                         </p>
                       </div>
                     </div>
+
+                    {/* Apresentação recebida (0086): escolher uma apresentação
+                        cadastrada preenche a unidade e, quando houver mais de uma
+                        com a mesma unidade, já fica como a escolha explícita. */}
+                    {item.produtoId && (configsPorProduto[item.produtoId] || []).length > 0 && (
+                      <div style={{ marginTop: '8px', maxWidth: '420px' }}>
+                        <label style={rotuloEstilo}>Apresentação recebida</label>
+                        <select
+                          value={configResolvida.produtoFornecedorId || ''}
+                          onChange={(e) => {
+                            const c = (configsPorProduto[item.produtoId] || []).find((x) => x.id === e.target.value);
+                            if (c) atualizarItem(item.pedidoItemId, { unidadeRecebida: c.unidade_comercial, produtoFornecedorIdEscolhido: c.id, fatorConversaoBase: '' });
+                            else atualizarItem(item.pedidoItemId, { produtoFornecedorIdEscolhido: null });
+                          }}
+                          style={campoEstilo}
+                        >
+                          <option value="">Outra / não sei a composição</option>
+                          {(configsPorProduto[item.produtoId] || []).map((c) => (
+                            <option key={c.id} value={c.id}>
+                              {descricaoConfiguracao(c, unidadeBase)}
+                              {c.habitual ? ' (habitual)' : ''}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
+
+                    {item.produtoId && (
+                      <div style={{ marginTop: '8px' }}>
+                        <CalculoCompra
+                          compacto
+                          quantidade={item.quantidadeRecebida}
+                          preco={item.valorUnitarioRecebido}
+                          fator={configResolvida.fatorConfig ?? (item.fatorConversaoBase || null)}
+                          unidadeComercial={item.unidadeRecebida}
+                          unidadeBase={unidadeBase}
+                        />
+                      </div>
+                    )}
 
                     {item.produtoId && (
                       <div style={{ marginTop: '8px' }}>

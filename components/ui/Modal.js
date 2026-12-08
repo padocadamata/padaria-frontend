@@ -6,7 +6,7 @@ import styles from './Modal.module.css';
 const SELETOR_FOCAVEL =
   'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-const LARGURAS = { sm: '380px', md: '520px', lg: '720px', xl: '920px' };
+const LARGURAS = { sm: '380px', md: '520px', lg: '720px', form: '860px', xl: '920px' };
 
 // Contador de modais abertos: a rolagem do fundo só é liberada quando o
 // último fecha.

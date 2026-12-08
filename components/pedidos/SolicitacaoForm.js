@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { createClient } from '../../lib/supabase/client';
 import { dataLocalHoje } from '../../lib/data/dataLocal';
 import { buscarProdutosPorRelevancia } from '../../lib/pedidos/buscaProduto';
-import { buscarHistoricoComprasEmLote, formatarPrecoBase, formatarDataHistorico } from '../../lib/pedidos/historicoCompras';
+import { buscarHistoricoComprasEmLote } from '../../lib/pedidos/historicoCompras';
+import IndicadoresCompra from './IndicadoresCompra';
 import { PERMISSOES, hasPermissao } from '../../lib/auth/permissoes';
 import { useAuth } from '../../hooks/useAuth';
 import Modal from '../ui/Modal';
@@ -323,25 +324,8 @@ export default function SolicitacaoForm({ solicitacao, corPrimaria = '#8B4513', 
               <span>Carregando histórico...</span>
             ) : erroHistorico ? (
               <span>Não foi possível carregar o histórico agora.</span>
-            ) : !historico || !historico.ultimaCompra ? (
-              <span>— Sem histórico</span>
             ) : (
-              <div style={{ display: 'grid', gap: '4px' }}>
-                {historico.menorPreco3Meses && (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <span title="Menor preço comparável dos últimos 3 meses" aria-label="Menor preço dos últimos 3 meses" style={{ display: 'inline-flex', color: '#888' }}>
-                      <Icon nome="tag" tamanho={14} />
-                    </span>
-                    {formatarPrecoBase(historico.menorPreco3Meses.precoBase, unidadeBaseSelecionada)} · {historico.menorPreco3Meses.fornecedor || '—'}
-                  </div>
-                )}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <span title="Última compra registrada" aria-label="Última compra registrada" style={{ display: 'inline-flex', color: '#888' }}>
-                    <Icon nome="calendar" tamanho={14} />
-                  </span>
-                  {formatarDataHistorico(historico.ultimaCompra.data)} · {historico.ultimaCompra.fornecedor || '—'}
-                </div>
-              </div>
+              <IndicadoresCompra indicadores={historico} unidadeBase={unidadeBaseSelecionada} />
             )}
           </div>
         )}

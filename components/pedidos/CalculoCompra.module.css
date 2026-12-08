@@ -1,0 +1,60 @@
+.quadro {
+  background: var(--ds-surface-muted);
+  border: var(--ds-border-w) solid var(--ds-border);
+  border-radius: var(--ds-radius-md);
+  padding: var(--ds-sp-3);
+  font-size: var(--ds-fs-label);
+  display: flex;
+  flex-direction: column;
+}
+
+.compacto {
+  padding: var(--ds-sp-2);
+}
+
+.linha {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ds-sp-3);
+  padding: 3px 0;
+  border-bottom: 1px dashed var(--ds-border);
+}
+
+.linha:last-child {
+  border-bottom: 0;
+}
+
+.destaque {
+  font-size: var(--ds-fs-body);
+}
+
+.aviso {
+  margin: var(--ds-sp-2) 0 0;
+  padding: var(--ds-sp-2);
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-warning-soft);
+  color: var(--ds-warning);
+}
+
+/* Lado a lado (janelas largas): rótulo em cima, valor embaixo. */
+.horizontal {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--ds-sp-1) var(--ds-sp-3);
+}
+
+.horizontal .linha {
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 0;
+  border-bottom: 0;
+}
+
+.horizontal .linha > span {
+  color: var(--ds-text-muted);
+}
+
+.horizontal .aviso {
+  grid-column: 1 / -1;
+  margin: 0;
+}

@@ -42,7 +42,10 @@ export default function RequireAuth({ permissao, children }) {
     );
   }
 
-  if (permissao && !hasPermissao(permissoes, permissao)) {
+  // permissao: um código, ou uma lista (basta QUALQUER um -- mesma regra de
+  // moduloVisivel). Cada seção da página continua checando a sua.
+  const codigos = Array.isArray(permissao) ? permissao : permissao ? [permissao] : [];
+  if (codigos.length > 0 && !codigos.some((codigo) => hasPermissao(permissoes, codigo))) {
     return <TelaAcessoNegado mensagem="Você não tem permissão para acessar esta página." />;
   }
 

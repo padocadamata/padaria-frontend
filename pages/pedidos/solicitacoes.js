@@ -112,7 +112,7 @@ function SolicitacoesConteudo() {
   // RPC sempre falhava -- bug já corrigido nesta rodada. Recarregado
   // junto com as solicitações.
   const [infoPedidoPorId, setInfoPedidoPorId] = useState({});
-  // Histórico de compras: Map<produto_id, {ultimaCompra, menorPreco3Meses}>,
+  // Histórico de compras: Map<produto_id, indicadores de compra> (lib/pedidos/indicadoresCompra.js),
   // carregado em UMA busca em lote (nunca 1 por solicitação/produto) depois
   // de `solicitacoes` mudar -- ver useEffect dedicado abaixo. Um erro aqui
   // (erroHistorico) é só informativo na coluna/célula correspondente e

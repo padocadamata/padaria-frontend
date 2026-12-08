@@ -1,7 +1,13 @@
 import { useEffect, useState } from 'react';
 import { createClient } from '../../lib/supabase/client';
 import ConfirmarAcaoModal from '../admin/ConfirmarAcaoModal';
+import Badge from '../ui/Badge';
+import Button from '../ui/Button';
+import IconButton from '../ui/IconButton';
+import Input from '../ui/Input';
 import Modal from '../ui/Modal';
+import { cx } from '../../lib/design/cx';
+import estilos from '../catalogo/catalogo.module.css';
 
 function mensagemErroClassificacaoProducao(error, rotulo, maxLen) {
   const code = error?.code;
@@ -201,123 +207,81 @@ function BlocoClassificacaoProducao({
   }
 
   return (
-    <div style={{ marginBottom: 24 }}>
-      <h3 style={{ fontSize: 15, fontWeight: 600, marginBottom: 8 }}>{titulo}</h3>
-      {carregandoUso && (
-        <p style={{ fontSize: 11, color: '#888', marginTop: 0 }}>Carregando informações de uso...</p>
-      )}
+    <div className={estilos.blocoClassificacao}>
+      <h4 className={estilos.blocoClassificacaoTitulo}>{titulo}</h4>
 
-      <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 12px 0' }}>
-        {itens.length === 0 && (
-          <li style={{ color: '#888', fontSize: 13, padding: '4px 0' }}>Nenhum cadastrado.</li>
-        )}
-        {itens.map((item) => {
-          const emEdicao = editando === item.valor;
-          const usoQtd = usoPorValor.get(item.valor) || 0;
-          return (
-            <li
-              key={item.valor}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 8,
-                padding: '6px 0',
-                borderBottom: '1px solid #eee',
-              }}
-            >
-              {emEdicao ? (
-                <>
-                  <input
+      {podeGerenciar && (
+        <form onSubmit={criar} className={estilos.criarClassificacao}>
+          <Input
+            type="text"
+            placeholder={`Novo ${rotulo.toLowerCase()}`}
+            aria-label={`Novo ${rotulo.toLowerCase()}`}
+            value={novoValor}
+            maxLength={maxLen}
+            onChange={(e) => setNovoValor(e.target.value)}
+          />
+          <Button tamanho="sm" type="submit" disabled={salvandoNovo}>
+            {salvandoNovo ? 'Aguarde...' : '+ Novo'}
+          </Button>
+        </form>
+      )}
+      {erro && <p className={estilos.linhaErro}>{erro}</p>}
+      {carregandoUso && <p className={estilos.nota}>Carregando informações de uso...</p>}
+
+      {itens.length === 0 ? (
+        <p>Nenhum {rotulo.toLowerCase()} cadastrado.</p>
+      ) : (
+        <div className={estilos.listaClassificacao}>
+          {itens.map((item) => {
+            const emEdicao = editando === item.valor;
+            const usoQtd = usoPorValor.get(item.valor) || 0;
+            return (
+              <div key={item.valor} className={cx(estilos.itemClassificacao, emEdicao && estilos.itemClassificacaoEmEdicao)}>
+                {emEdicao ? (
+                  <Input
                     type="text"
                     value={valorEditado}
                     maxLength={maxLen}
                     onChange={(e) => setValorEditado(e.target.value)}
-                    style={{ flex: 1, padding: '4px 8px', fontSize: 13 }}
+                    className={estilos.itemClassificacaoNome}
+                    aria-label={`Renomear ${rotulo.toLowerCase()}`}
                     autoFocus
                   />
-                  <button
-                    type="button"
-                    onClick={() => salvarEdicao(item.valor)}
-                    disabled={salvandoEdicao || carregandoUso}
-                    style={{ fontSize: 12 }}
-                  >
-                    Salvar
-                  </button>
-                  <button type="button" onClick={cancelarEdicao} style={{ fontSize: 12 }}>
-                    Cancelar
-                  </button>
-                </>
-              ) : (
-                <>
-                  <span
-                    style={{
-                      flex: 1,
-                      fontSize: 13,
-                      color: item.ativo ? '#111' : '#999',
-                      textDecoration: item.ativo ? 'none' : 'line-through',
-                    }}
-                  >
-                    {item.valor}
+                ) : (
+                  <span className={cx(estilos.itemClassificacaoNome, !item.ativo && estilos.discreto)}>
+                    {item.valor}{' '}
+                    {!item.ativo && <Badge tom="neutral">Inativo</Badge>}{' '}
+                    {usoQtd > 0 && <span className={estilos.discreto}>· {textoQtdProdutos(usoQtd)}</span>}
                   </span>
-                  <span
-                    style={{
-                      fontSize: 11,
-                      padding: '2px 6px',
-                      borderRadius: 4,
-                      background: item.ativo ? '#e6f4ea' : '#f1f1f1',
-                      color: item.ativo ? '#1e7e34' : '#777',
-                    }}
-                  >
-                    {item.ativo ? 'Ativo' : 'Inativo'}
-                  </span>
-                  {usoQtd > 0 && (
-                    <span style={{ fontSize: 11, color: '#888' }}>
-                      {usoQtd} em uso
-                    </span>
-                  )}
-                  {podeGerenciar && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => iniciarEdicao(item)}
-                        style={{ fontSize: 12 }}
-                      >
-                        Renomear
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => alternarAtivo(item)}
-                        disabled={alternandoAtivo === item.valor || carregandoUso}
-                        style={{ fontSize: 12 }}
-                      >
-                        {item.ativo ? 'Inativar' : 'Ativar'}
-                      </button>
-                    </>
-                  )}
-                </>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+                )}
 
-      {podeGerenciar && (
-        <form onSubmit={criar} style={{ display: 'flex', gap: 8 }}>
-          <input
-            type="text"
-            placeholder={`Novo ${rotulo}`}
-            value={novoValor}
-            maxLength={maxLen}
-            onChange={(e) => setNovoValor(e.target.value)}
-            style={{ flex: 1, padding: '4px 8px', fontSize: 13 }}
-          />
-          <button type="submit" disabled={salvandoNovo} style={{ fontSize: 12 }}>
-            Adicionar
-          </button>
-        </form>
+                {podeGerenciar && (
+                  <div className={estilos.itemClassificacaoAcoes}>
+                    {emEdicao ? (
+                      <>
+                        <IconButton rotulo="Salvar" icone="check" tamanho="sm" disabled={salvandoEdicao || carregandoUso} onClick={() => salvarEdicao(item.valor)} />
+                        <IconButton rotulo="Cancelar" icone="undo" tamanho="sm" disabled={salvandoEdicao} onClick={cancelarEdicao} />
+                      </>
+                    ) : (
+                      <>
+                        <IconButton rotulo="Renomear" icone="pencil" tamanho="sm" onClick={() => iniciarEdicao(item)} />
+                        <IconButton
+                          rotulo={item.ativo ? 'Inativar' : 'Reativar'}
+                          icone={item.ativo ? 'pause' : 'play'}
+                          tom={item.ativo ? 'danger' : undefined}
+                          tamanho="sm"
+                          disabled={alternandoAtivo === item.valor || carregandoUso}
+                          onClick={() => alternarAtivo(item)}
+                        />
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
       )}
-
-      {erro && <p style={{ color: '#c0392b', fontSize: 12, marginTop: 6 }}>{erro}</p>}
 
       {acaoPendente && (
         <ConfirmarAcaoModal
@@ -344,6 +308,7 @@ function BlocoClassificacaoProducao({
           erro={erroConfirmacao}
           onConfirmar={confirmarAcaoPendente}
           onCancelar={cancelarAcaoPendente}
+          modalDS
         />
       )}
     </div>
@@ -423,16 +388,14 @@ export default function GerenciarClassificacoesProducaoModal({
   if (!aberto) return null;
 
   return (
-    <Modal onFechar={onFechar} largura="sm" fecharAoClicarFora legado>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-          <h2 style={{ fontSize: 17, fontWeight: 700, margin: 0 }}>Gerenciar Classificações</h2>
-          <button type="button" onClick={onFechar} style={{ fontSize: 13 }}>
-            Fechar
-          </button>
-        </div>
+    <Modal titulo="Gerenciar tipos e grupos de Produção" onFechar={onFechar} largura="lg">
+      {!podeGerenciar && (
+        <p className={estilos.nota}>Você pode visualizar os tipos e grupos. Incluir, renomear ou inativar exige a permissão de edição da Produção.</p>
+      )}
 
+      <div className={estilos.classificacoes}>
         <BlocoClassificacaoProducao
-          titulo="TIPOS DE PRODUÇÃO"
+          titulo="Tipos de Produção"
           rotulo="Tipo"
           tabela="producao_tipos"
           maxLen={50}
@@ -444,7 +407,7 @@ export default function GerenciarClassificacoesProducaoModal({
         />
 
         <BlocoClassificacaoProducao
-          titulo="GRUPOS DE PRODUÇÃO"
+          titulo="Grupos de Produção"
           rotulo="Grupo"
           tabela="producao_grupos"
           maxLen={10}
@@ -454,12 +417,11 @@ export default function GerenciarClassificacoesProducaoModal({
           podeGerenciar={podeGerenciar}
           onAlterado={aoAlterarClassificacao}
         />
+      </div>
 
-        <p style={{ fontSize: 11, color: '#888', marginTop: 4 }}>
-          Não é possível excluir Tipos/Grupos — apenas inativá-los. Um valor
-          inativo continua disponível nas produções já cadastradas, mas deixa
-          de ser oferecido para novas escolhas.
-        </p>
+      <p className={estilos.nota}>
+        Tipos e grupos não são excluídos, só inativados: o valor inativo continua nas produções já cadastradas, mas deixa de ser oferecido para novas escolhas.
+      </p>
     </Modal>
   );
 }

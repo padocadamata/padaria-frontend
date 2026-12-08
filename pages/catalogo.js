@@ -2,10 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/router';
 import RequireAuth from '../components/RequireAuth';
 import { validar as validarProduto, montarPayload as montarPayloadProduto, mensagemErro as mensagemErroProduto, mensagemErroProducao } from '../components/catalogo/DadosProdutoForm';
-import GerenciarClassificacoesModal from '../components/catalogo/GerenciarClassificacoesModal';
 import ConfirmarAcaoModal from '../components/admin/ConfirmarAcaoModal';
-import PageShell from '../components/shell/PageShell';
-import PageHeader from '../components/ui/PageHeader';
+import PaginaProdutos from '../components/produtos/PaginaProdutos';
 import AcoesLinha from '../components/ui/AcoesLinha';
 import Alert from '../components/ui/Alert';
 import Badge from '../components/ui/Badge';
@@ -24,11 +22,13 @@ import { useOrdenacao } from '../lib/ordenacao/useOrdenacao';
 import { useFiltrosPersistidos, useSanearFiltros } from '../lib/filtros/useFiltrosPersistidos';
 import { FILTROS_CATALOGO, regrasSaneamentoCatalogo } from '../lib/filtros/telas';
 import { ordenarOpcoes } from '../lib/ordenacao/opcoes';
-import { buscarMenorPrecoJanela, unidadeDoMenorPreco } from '../lib/pedidos/menorPreco';
-import { formatarPrecoBase } from '../lib/pedidos/historicoCompras';
+import { buscarIndicadoresCompra, formatarPrecoUnidade } from '../lib/pedidos/indicadoresCompra';
+import { formatarDataHistorico } from '../lib/pedidos/historicoCompras';
+import { UNIDADES_BASE, situacaoUnidadeBase } from '../lib/produtos/apresentacoes';
 import { useAuth } from '../hooks/useAuth';
 
-const AJUDA_MENOR_PRECO = 'Menor preço comparável dos últimos 3 meses';
+const AJUDA_MENOR_PRECO = 'Menor preço comparável de todo o histórico de compras (na unidade-base atual), com fornecedor e data';
+const TAMANHOS_PAGINA = ['10', '20', '50', '100'];
 
 // Lote pequeno e conservador de propósito: fica bem abaixo do db-max-rows
 // padrão do PostgREST/Supabase (tipicamente 1000) mesmo em configurações
@@ -119,61 +119,54 @@ function BadgeProducao({ ativo }) {
   );
 }
 
-// Célula "Menor preço (3 meses)" -- somente leitura (inclusive em edição),
-// três estados distintos: carregando (…), falha (Indisponível -- nunca "—",
-// que significaria "sem histórico") e sem compra comparável na janela (—).
-// A unidade é a da compra vencedora (snapshot unidade_base_no_momento),
-// nunca convertida; divergência com o cadastro atual é avisada.
-function CelulaMenorPreco({ produto, menorPreco }) {
-  if (menorPreco.estado === 'carregando') {
+// Célula "Menor preço" -- somente leitura (inclusive em edição), regra
+// ÚNICA de lib/pedidos/indicadoresCompra.js: menor preço comparável de TODO
+// o histórico (sem a antiga janela de 3 meses), com fornecedor e data, e a
+// data da última compra efetiva logo abaixo. Estados distintos: carregando
+// (…), falha (Indisponível -- nunca "—", que significaria "sem compras") e
+// sem compras / sem preço comparável.
+function CelulaMenorPreco({ produto, precos }) {
+  if (precos.estado === 'carregando') {
     return (
-      <span className={estilos.discreto} role="status" aria-label="Carregando menor preço">
+      <span className={estilos.discreto} role="status" aria-label="Carregando preços">
         …
       </span>
     );
   }
-  if (menorPreco.estado === 'erro') {
+  if (precos.estado === 'erro') {
     return (
-      <span className={estilos.discreto} title="Não foi possível carregar o histórico de preços.">
+      <span className={estilos.discreto} title="Não foi possível carregar o histórico de compras.">
         Indisponível
       </span>
     );
   }
-
-  const menor = menorPreco.mapa.get(produto.id);
-  if (!menor) {
+  const ind = precos.mapa.get(produto.id);
+  if (!ind || !ind.ultimaCompra) {
     return (
-      <span className={estilos.discreto} title="Nenhuma compra comparável nos últimos 3 meses" aria-label="Sem histórico nos últimos 3 meses">
+      <span className={estilos.discreto} title="Nenhuma compra registrada" aria-label="Sem compras registradas">
         —
       </span>
     );
   }
-
-  const { unidade, unidadeAtual, divergente, unidadesMistas } = unidadeDoMenorPreco(menor, produto.unidade_medida);
-
+  const menor = ind.menorHistorico;
   return (
     <div className={estilos.menorPreco}>
-      <span className={estilos.menorPrecoValor}>{formatarPrecoBase(menor.precoBase, unidade)}</span>
-      <span className={estilos.menorPrecoFornecedor}>
-        {menor.fornecedor || 'Fornecedor não identificado'}
-        {menor.fornecedorAtivo === false && <span className={estilos.discreto}> (inativo)</span>}
+      {menor ? (
+        <>
+          <span className={estilos.menorPrecoValor}>{formatarPrecoUnidade(menor.precoBase, produto.unidade_medida)}</span>
+          <span className={estilos.menorPrecoFornecedor}>
+            {menor.fornecedor || 'Fornecedor não identificado'}
+            {menor.fornecedorAtivo === false && <span className={estilos.discreto}> (inativo)</span>} · {formatarDataHistorico(menor.data)}
+          </span>
+        </>
+      ) : (
+        <span className={estilos.menorPrecoAviso} title="As compras registradas não têm conversão confiável para a unidade-base.">
+          Sem preço comparável
+        </span>
+      )}
+      <span className={estilos.discreto} title={`Última compra: ${ind.ultimaCompra.fornecedor || ''}`}>
+        Última compra {formatarDataHistorico(ind.ultimaCompra.data)}
       </span>
-      {divergente && (
-        <span
-          className={estilos.menorPrecoAviso}
-          title={`O preço foi registrado por ${unidade}; o cadastro atual do produto usa ${unidadeAtual}. Nenhuma conversão é feita.`}
-        >
-          Unidade da compra: {unidade} (cadastro: {unidadeAtual})
-        </span>
-      )}
-      {!divergente && unidadesMistas && (
-        <span
-          className={estilos.menorPrecoAviso}
-          title={`Compras da janela em unidades diferentes: ${menor.unidadesNaJanela.join(', ')}. Nenhuma conversão é feita.`}
-        >
-          Compras em unidades diferentes
-        </span>
-      )}
     </div>
   );
 }
@@ -236,6 +229,14 @@ async function carregarClassificacoes(supabase) {
 function CatalogoConteudo() {
   const router = useRouter();
   const { permissoes } = useAuth();
+  // Acesso (frente Produtos/Estoque/Compras): a lista abre com Catálogo OU
+  // Produção > Produtos. Só com Produção, mostra apenas produtos em
+  // produção, sem preços nem classificações comerciais (que a RLS já não
+  // devolveria) -- nada é ampliado.
+  const podeVerCatalogo = hasPermissao(permissoes, PERMISSOES.CATALOGO_PRODUTOS_VISUALIZAR);
+  const podeVerFicha = hasPermissao(permissoes, PERMISSOES.PRODUTOS_PRODUCAO_VISUALIZAR);
+  const podeVerEstoque = hasPermissao(permissoes, PERMISSOES.ESTOQUE_VISUALIZAR);
+  const soProducao = !podeVerCatalogo;
 
   const [produtos, setProdutos] = useState([]);
   const [carregando, setCarregando] = useState(true);
@@ -246,7 +247,6 @@ function CatalogoConteudo() {
   // Só com as classificações carregadas SEM erro uma Seção/Categoria salva
   // pode ser considerada inexistente (saneamento do filtro persistido).
   const [classificacoesProntas, setClassificacoesProntas] = useState(false);
-  const [modalClassificacoesAberto, setModalClassificacoesAberto] = useState(false);
 
   // Estado REAL de "Produto de Produção" por produto, para o badge da
   // listagem -- Map(catalogo_produto_id -> {id, ativo}). Carregado uma
@@ -258,7 +258,10 @@ function CatalogoConteudo() {
   // leitura em lotes da janela inteira, carregada UMA vez: filtros,
   // busca, ordenação e paginação são todos no navegador e não disparam
   // nova consulta. Falha aqui nunca bloqueia o resto do Catálogo.
-  const [menorPreco, setMenorPreco] = useState({ estado: 'carregando', mapa: new Map() });
+  const [precos, setPrecos] = useState({ estado: 'carregando', mapa: new Map() });
+  // Participação no estoque gerencial (0085): Set de produto_id com controlar=true.
+  const [estoquePorProduto, setEstoquePorProduto] = useState(new Map());
+  const [estoqueCarregado, setEstoqueCarregado] = useState(false);
 
   // Busca/Status/Seção/Categoria persistidos durante a sessão de login
   // (lib/filtros). Já nascem com o valor salvo -- a primeira consulta de
@@ -327,7 +330,7 @@ function CatalogoConteudo() {
       const supabase = createClient();
       const { data, error } = await supabase
         .from('receitas')
-        .select('id, catalogo_produto_id, ativo')
+        .select('id, catalogo_produto_id, ativo, tipo, grupo, controlado_producao')
         .not('catalogo_produto_id', 'is', null);
 
       if (!efeitoAtivo) return;
@@ -338,7 +341,7 @@ function CatalogoConteudo() {
       }
 
       setProducaoPorProdutoId(
-        new Map((data || []).map((r) => [r.catalogo_produto_id, { id: r.id, ativo: r.ativo }]))
+        new Map((data || []).map((r) => [r.catalogo_produto_id, { id: r.id, ativo: r.ativo, tipo: r.tipo, grupo: r.grupo, telaHoje: !!r.controlado_producao }]))
       );
     }
 
@@ -348,33 +351,56 @@ function CatalogoConteudo() {
     };
   }, []);
 
-  // Sem dependência de filtroStatus: a janela de preços vale para qualquer
-  // recorte da lista (o Map é consultado por produto.id a cada render).
+  // Indicadores de compra de TODOS os produtos -- regra única de
+  // lib/pedidos/indicadoresCompra.js (a mesma de Solicitações e do
+  // cadastro), sobre TODO o histórico. Uma leitura em lotes, carregada UMA
+  // vez: filtros/busca/ordenação/paginação não disparam nova consulta.
+  // Falha aqui nunca bloqueia o resto da tela. Sem Catálogo, nem consulta
+  // (a RLS do histórico devolveria vazio, o que pareceria "sem compras").
   useEffect(() => {
     let efeitoAtivo = true;
-
-    async function carregarMenorPreco() {
+    if (!podeVerCatalogo) return undefined;
+    async function carregarPrecos() {
       try {
-        const { mapa, error } = await buscarMenorPrecoJanela(createClient());
+        const { mapa, error } = await buscarIndicadoresCompra(createClient());
         if (!efeitoAtivo) return;
         if (error) {
-          console.error('Erro ao carregar menor preço (3 meses) do Catálogo:', error);
-          setMenorPreco({ estado: 'erro', mapa: new Map() });
+          console.error('Erro ao carregar indicadores de compra (Produtos):', error);
+          setPrecos({ estado: 'erro', mapa: new Map() });
           return;
         }
-        setMenorPreco({ estado: 'pronto', mapa });
+        setPrecos({ estado: 'pronto', mapa });
       } catch (error) {
         if (!efeitoAtivo) return;
-        console.error('Erro ao carregar menor preço (3 meses) do Catálogo:', error);
-        setMenorPreco({ estado: 'erro', mapa: new Map() });
+        console.error('Erro ao carregar indicadores de compra (Produtos):', error);
+        setPrecos({ estado: 'erro', mapa: new Map() });
       }
     }
-
-    carregarMenorPreco();
+    carregarPrecos();
     return () => {
       efeitoAtivo = false;
     };
-  }, []);
+  }, [podeVerCatalogo]);
+
+  // Participação no estoque gerencial (0085) -- só quem vê o estoque.
+  useEffect(() => {
+    let efeitoAtivo = true;
+    if (!podeVerEstoque) return undefined;
+    async function carregarEstoque() {
+      const { data, error } = await createClient().from('produtos_estoque').select('produto_id, controlar');
+      if (!efeitoAtivo) return;
+      if (error) {
+        console.error('Erro ao carregar participação no estoque:', error);
+        return;
+      }
+      setEstoquePorProduto(new Map((data || []).map((r) => [r.produto_id, !!r.controlar])));
+      setEstoqueCarregado(true);
+    }
+    carregarEstoque();
+    return () => {
+      efeitoAtivo = false;
+    };
+  }, [podeVerEstoque]);
 
   const secoesPorId = useMemo(() => new Map(secoes.map((s) => [s.id, s])), [secoes]);
   const categoriasPorId = useMemo(() => new Map(categorias.map((c) => [c.id, c])), [categorias]);
@@ -386,7 +412,20 @@ function CatalogoConteudo() {
     filtros,
     regrasSaneamentoCatalogo({ classificacoesProntas, secoesPorId, categoriasPorId })
   );
-  const { busca, status: filtroStatus, secaoId: filtroSecaoId, categoriaId: filtroCategoriaId } = valoresFiltro;
+  const {
+    busca, status: filtroStatus, secaoId: filtroSecaoId, categoriaId: filtroCategoriaId, emProducao: filtroEmProducaoSalvo,
+    controlaEstoque: filtroControlaEstoque, tipoProducao: filtroTipo, grupoProducao: filtroGrupo, telaHoje: filtroTelaHoje, porPagina,
+  } = valoresFiltro;
+  // Só com Produção, a lista é sempre a dos produtos em produção.
+  const filtroEmProducao = soProducao ? 'sim' : filtroEmProducaoSalvo;
+  const tamanhoPagina = Number(porPagina) || 20;
+
+  // /catalogo?producao=sim (redirecionamento de /producao/produtos e atalhos
+  // da Produção): abre já filtrado em "Em produção".
+  useEffect(() => {
+    if (router.isReady && router.query.producao === 'sim' && filtroEmProducaoSalvo !== 'sim') filtros.definir('emProducao', 'sim');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [router.isReady, router.query.producao]);
 
   useEffect(() => {
     let efeitoAtivo = true;
@@ -433,16 +472,28 @@ function CatalogoConteudo() {
           // Defesa em profundidade: só conta como "em Produção" com o
           // produto mestre ativo E a extensão ativa, nunca só a extensão.
           producaoAtiva: !!p.ativo && !!receita?.ativo,
+          tipoProducao: receita?.tipo || null,
+          grupoProducao: receita?.grupo || null,
+          telaHoje: !!receita?.ativo && !!receita?.telaHoje,
+          controlaEstoque: !!estoquePorProduto.get(p.id),
         };
       }),
-    [produtos, secoesPorId, categoriasPorId, producaoPorProdutoId]
+    [produtos, secoesPorId, categoriasPorId, producaoPorProdutoId, estoquePorProduto]
   );
+
+  const tiposProducao = useMemo(() => Array.from(new Set(Array.from(producaoPorProdutoId.values()).map((r) => r.tipo).filter(Boolean))).sort(), [producaoPorProdutoId]);
+  const gruposProducao = useMemo(() => Array.from(new Set(Array.from(producaoPorProdutoId.values()).map((r) => r.grupo).filter(Boolean))).sort(), [producaoPorProdutoId]);
 
   const buscaNormalizada = busca.trim().toLowerCase();
 
   const produtosFiltrados = produtosComNomes.filter((produto) => {
-    if (filtroSecaoId !== 'todas' && produto.secao_id !== filtroSecaoId) return false;
-    if (filtroCategoriaId !== 'todas' && produto.categoria_id !== filtroCategoriaId) return false;
+    if (filtroSecaoId === 'sem' ? !!produto.secao_id : filtroSecaoId !== 'todas' && produto.secao_id !== filtroSecaoId) return false;
+    if (filtroCategoriaId === 'sem' ? !!produto.categoria_id : filtroCategoriaId !== 'todas' && produto.categoria_id !== filtroCategoriaId) return false;
+    if (filtroEmProducao !== 'todos' && produto.producaoAtiva !== (filtroEmProducao === 'sim')) return false;
+    if (podeVerEstoque && filtroControlaEstoque !== 'todos' && produto.controlaEstoque !== (filtroControlaEstoque === 'sim')) return false;
+    if (podeVerFicha && filtroTipo !== 'todos' && produto.tipoProducao !== filtroTipo) return false;
+    if (podeVerFicha && filtroGrupo !== 'todos' && produto.grupoProducao !== filtroGrupo) return false;
+    if (podeVerFicha && filtroTelaHoje !== 'todos' && produto.telaHoje !== (filtroTelaHoje === 'sim')) return false;
 
     if (!buscaNormalizada) return true;
 
@@ -466,6 +517,11 @@ function CatalogoConteudo() {
     filtroSecaoId !== 'todas',
     filtroCategoriaId !== 'todas',
     busca !== '',
+    !soProducao && filtroEmProducao !== 'todos',
+    podeVerEstoque && filtroControlaEstoque !== 'todos',
+    podeVerFicha && filtroTipo !== 'todos',
+    podeVerFicha && filtroGrupo !== 'todos',
+    podeVerFicha && filtroTelaHoje !== 'todos',
   ].filter(Boolean).length;
 
   // Volta aos valores iniciais da tela (Status = Ativos, demais em "todas"/vazio).
@@ -676,7 +732,7 @@ function CatalogoConteudo() {
       mobile: 'titulo',
       cartaoOrdem: 0,
       // Nome nunca truncado: quebra em quantas linhas precisar.
-      minLargura: 220,
+      minLargura: 205,
       render: (produto) => {
         const dados = edicoes[produto.id];
         if (!dados) return produto.nome;
@@ -761,7 +817,7 @@ function CatalogoConteudo() {
     // dois pares separados (secaoNome/categoriaNome, soCartao) -- sem
     // ordenação própria, para o "Ordenar por" não oferecer o mesmo critério
     // duas vezes.
-    {
+    !soProducao && {
       chave: 'classificacao',
       rotulo: 'Seção / Categoria',
       ordenavel: {
@@ -786,13 +842,13 @@ function CatalogoConteudo() {
         );
       },
     },
-    {
+    !soProducao && {
       chave: 'secaoNome',
       rotulo: 'Seção',
       soCartao: true,
       render: renderSecao,
     },
-    {
+    !soProducao && {
       chave: 'categoriaNome',
       rotulo: 'Categoria',
       soCartao: true,
@@ -805,38 +861,63 @@ function CatalogoConteudo() {
       alinhar: 'centro',
       render: (produto) => {
         const dados = edicoes[produto.id];
-        if (!dados) return produto.unidade_medida || '—';
+        if (!dados) {
+          const situacao = situacaoUnidadeBase(produto.unidade_medida);
+          return (
+            <span title={situacao === 'padrao' ? 'Unidade-base padronizada' : 'Unidade-base fora do padrão (UN, KG, G, L, ML, M) — revisar no cadastro'}>
+              {produto.unidade_medida || '—'}
+              {situacao !== 'padrao' && produto.unidade_medida ? <span className={estilos.discreto}> *</span> : null}
+            </span>
+          );
+        }
         return (
-          <Input
-            type="text"
+          <Select
             value={dados.unidade_medida}
             onChange={(e) => atualizarCampoEdicao(produto.id, 'unidade_medida', e.target.value)}
-            placeholder="kg, un, pacote..."
             className={estilos.campoInline}
-            aria-label="Unidade"
-          />
+            aria-label="Unidade-base"
+          >
+            <option value="">—</option>
+            {UNIDADES_BASE.map((u) => (
+              <option key={u.valor} value={u.valor}>{u.valor}</option>
+            ))}
+            {dados.unidade_medida && !UNIDADES_BASE.some((u) => u.valor === dados.unidade_medida) && (
+              <option value={dados.unidade_medida}>{dados.unidade_medida} (atual, fora do padrão)</option>
+            )}
+          </Select>
         );
       },
     },
     {
       chave: 'producao',
-      rotulo: 'Produção',
+      rotulo: 'Participa de',
       ordenavel: { tipo: 'booleano', valor: (produto) => produto.producaoAtiva },
       semQuebra: true,
-      render: (produto) => <BadgeProducao ativo={produto.producaoAtiva} />,
+      // Traço só quando nenhuma condição se aplica; com uma ou as duas,
+      // apenas as indicações (sem traço ao lado).
+      render: (produto) => {
+        const estoque = podeVerEstoque && produto.controlaEstoque;
+        if (!estoque) return <BadgeProducao ativo={produto.producaoAtiva} />;
+        return (
+          <span className={estilos.empilhado}>
+            {produto.producaoAtiva && <Badge tom="info">Em produção</Badge>}
+            <Badge tom="warning">Estoque</Badge>
+          </span>
+        );
+      },
     },
     // Somente leitura sempre (inclusive com a linha em edição). Ordena pelo
     // preço-base (vazios -- sem histórico/carregando/falha -- no fim).
-    {
+    podeVerCatalogo && {
       chave: 'menorPreco',
-      rotulo: 'Menor preço (3 meses)',
+      rotulo: 'Menor preço',
       ajuda: AJUDA_MENOR_PRECO,
-      ordenavel: { tipo: 'moeda', valor: (produto) => menorPreco.mapa.get(produto.id)?.precoBase ?? null },
-      minLargura: 150,
+      ordenavel: { tipo: 'moeda', valor: (produto) => precos.mapa.get(produto.id)?.menorHistorico?.precoBase ?? null },
+      minLargura: 170,
       cartaoLargo: true,
-      render: (produto) => <CelulaMenorPreco produto={produto} menorPreco={menorPreco} />,
+      render: (produto) => <CelulaMenorPreco produto={produto} precos={precos} />,
     },
-  ];
+  ].filter(Boolean);
 
   // Ordenação aplicada sobre o resultado JÁ filtrado (nunca sobre o conjunto
   // bruto) e ANTES da paginação VISUAL (client-side, 20 por página): a lista
@@ -844,7 +925,7 @@ function CatalogoConteudo() {
   // Categoria/Buscar no navegador). Tabela (desktop) e cartões (mobile)
   // recebem exatamente este mesmo subconjunto.
   const produtosOrdenados = ordenacao.ordenar(produtosFiltrados, colunas);
-  const paginacao = paginarLista(produtosOrdenados, pagina);
+  const paginacao = paginarLista(produtosOrdenados, pagina, tamanhoPagina);
   const paginaAtual = paginacao.paginaAtual;
 
   // Resultado encolheu (filtro, exclusão, recarga): corrige a página guardada.
@@ -871,24 +952,21 @@ function CatalogoConteudo() {
   }
 
   return (
-    <PageShell titulo="Catálogo">
-      <PageHeader
-        titulo="Catálogo"
-        subtitulo="Cadastro mestre de produtos comprados — nome, códigos, seção/categoria e unidade-base. Menor preço dos últimos 3 meses na lista; fornecedores e histórico completo na página de cada produto."
-        acoes={
-          <>
-            <Button variante="secondary" onClick={() => setModalClassificacoesAberto(true)}>
-              Gerenciar classificações
-            </Button>
-            {podeEditar && (
-              <Button icone="plus" onClick={() => router.push('/catalogo/novo')}>
-                Novo produto
-              </Button>
-            )}
-          </>
-        }
-      />
-
+    <PaginaProdutos
+      ativo="produtos"
+      subtitulo={
+        soProducao
+          ? 'Produtos em produção — abra um produto para ver e editar a Ficha Técnica.'
+          : 'Cadastro único de produtos: dados gerais, comercial, Ficha Técnica, estoque e compras. Menor preço de todo o histórico na lista.'
+      }
+      acoes={
+        podeEditar ? (
+          <Button icone="plus" onClick={() => router.push('/catalogo/novo')}>
+            Novo produto
+          </Button>
+        ) : null
+      }
+    >
       <FilterBar ativos={quantidadeFiltrosAtivos} onLimpar={limparFiltros}>
         <Field label="Buscar">
           <Input
@@ -905,22 +983,71 @@ function CatalogoConteudo() {
             <option value="todos">Todos</option>
           </Select>
         </Field>
-        <Field label="Seção">
-          <Select value={filtroSecaoId} onChange={(e) => alterarFiltro('secaoId')(e.target.value)}>
-            <option value="todas">Todas</option>
-            {secoes.map((s) => (
-              <option key={s.id} value={s.id}>{s.nome}</option>
-            ))}
-          </Select>
-        </Field>
-        <Field label="Categoria">
-          <Select value={filtroCategoriaId} onChange={(e) => alterarFiltro('categoriaId')(e.target.value)}>
-            <option value="todas">Todas</option>
-            {categorias.map((c) => (
-              <option key={c.id} value={c.id}>{c.nome}</option>
-            ))}
-          </Select>
-        </Field>
+        {!soProducao && (
+          <>
+            <Field label="Seção">
+              <Select value={filtroSecaoId} onChange={(e) => alterarFiltro('secaoId')(e.target.value)}>
+                <option value="todas">Todas</option>
+                <option value="sem">Sem seção (pendente)</option>
+                {secoes.map((s) => (
+                  <option key={s.id} value={s.id}>{s.nome}</option>
+                ))}
+              </Select>
+            </Field>
+            <Field label="Categoria">
+              <Select value={filtroCategoriaId} onChange={(e) => alterarFiltro('categoriaId')(e.target.value)}>
+                <option value="todas">Todas</option>
+                <option value="sem">Sem categoria (pendente)</option>
+                {categorias.map((c) => (
+                  <option key={c.id} value={c.id}>{c.nome}</option>
+                ))}
+              </Select>
+            </Field>
+            <Field label="Em produção">
+              <Select value={filtroEmProducao} onChange={(e) => alterarFiltro('emProducao')(e.target.value)}>
+                <option value="todos">Todos</option>
+                <option value="sim">Sim</option>
+                <option value="nao">Não</option>
+              </Select>
+            </Field>
+          </>
+        )}
+        {podeVerEstoque && (
+          <Field label="Controla estoque">
+            <Select value={filtroControlaEstoque} onChange={(e) => alterarFiltro('controlaEstoque')(e.target.value)} disabled={!estoqueCarregado}>
+              <option value="todos">Todos</option>
+              <option value="sim">Sim</option>
+              <option value="nao">Não</option>
+            </Select>
+          </Field>
+        )}
+        {podeVerFicha && (
+          <>
+            <Field label="Tipo de Produção">
+              <Select value={filtroTipo} onChange={(e) => alterarFiltro('tipoProducao')(e.target.value)}>
+                <option value="todos">Todos</option>
+                {tiposProducao.map((t) => (
+                  <option key={t} value={t}>{t}</option>
+                ))}
+              </Select>
+            </Field>
+            <Field label="Grupo">
+              <Select value={filtroGrupo} onChange={(e) => alterarFiltro('grupoProducao')(e.target.value)}>
+                <option value="todos">Todos</option>
+                {gruposProducao.map((g) => (
+                  <option key={g} value={g}>{g}</option>
+                ))}
+              </Select>
+            </Field>
+            <Field label="Tela Hoje">
+              <Select value={filtroTelaHoje} onChange={(e) => alterarFiltro('telaHoje')(e.target.value)}>
+                <option value="todos">Todos</option>
+                <option value="sim">Sim</option>
+                <option value="nao">Não</option>
+              </Select>
+            </Field>
+          </>
+        )}
       </FilterBar>
 
       {carregando ? (
@@ -933,13 +1060,13 @@ function CatalogoConteudo() {
         <EmptyState>Nenhum resultado para esta busca/filtro.</EmptyState>
       ) : (
         <div className={estilos.superficie}>
-          {menorPreco.estado === 'erro' && (
+          {podeVerCatalogo && precos.estado === 'erro' && (
             <p className={estilos.avisoPrecos} role="status">
-              Não foi possível carregar o menor preço (3 meses) agora. O restante do catálogo funciona normalmente.
+              Não foi possível carregar os preços de compra agora. O restante da lista funciona normalmente.
             </p>
           )}
           <DataTable
-            rotulo="Catálogo de produtos"
+            rotulo="Produtos"
             colunas={colunas}
             linhas={paginacao.itens}
             chaveLinha={(produto) => produto.id}
@@ -955,19 +1082,19 @@ function CatalogoConteudo() {
             {paginacao.total === 1 ? 'produto' : 'produtos'}
             {paginacao.totalPaginas > 1 ? ` — página ${paginaAtual} de ${paginacao.totalPaginas}` : ''}
           </p>
-          <Paginacao paginaAtual={paginaAtual} totalPaginas={paginacao.totalPaginas} onMudarPagina={setPagina} />
+          <div className={estilos.rodapeLista}>
+            <label className={estilos.porPagina}>
+              Por página{' '}
+              <Select value={String(tamanhoPagina)} onChange={(e) => alterarFiltro('porPagina')(e.target.value)} aria-label="Registros por página">
+                {TAMANHOS_PAGINA.map((t) => (
+                  <option key={t} value={t}>{t}</option>
+                ))}
+              </Select>
+            </label>
+            <Paginacao paginaAtual={paginaAtual} totalPaginas={paginacao.totalPaginas} onMudarPagina={setPagina} />
+          </div>
         </div>
       )}
-
-      <GerenciarClassificacoesModal
-        aberto={modalClassificacoesAberto}
-        onFechar={() => setModalClassificacoesAberto(false)}
-        secoes={secoes}
-        categorias={categorias}
-        podeEditar={podeEditar}
-        aoAtualizarSecoes={setSecoes}
-        aoAtualizarCategorias={setCategorias}
-      />
 
       {produtoParaExcluir && (
         <ConfirmarAcaoModal
@@ -988,13 +1115,13 @@ function CatalogoConteudo() {
           modalDS
         />
       )}
-    </PageShell>
+    </PaginaProdutos>
   );
 }
 
 export default function Catalogo() {
   return (
-    <RequireAuth permissao={PERMISSOES.CATALOGO_PRODUTOS_VISUALIZAR}>
+    <RequireAuth permissao={[PERMISSOES.CATALOGO_PRODUTOS_VISUALIZAR, PERMISSOES.PRODUTOS_PRODUCAO_VISUALIZAR]}>
       <CatalogoConteudo />
     </RequireAuth>
   );

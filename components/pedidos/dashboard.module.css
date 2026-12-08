@@ -1,0 +1,224 @@
+/* Pedidos > Dashboard e Planejamento (frente Produtos/Estoque/Compras). */
+
+.grupo {
+  margin: var(--ds-sp-2) 0 var(--ds-sp-1);
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--ds-sp-2);
+  margin-bottom: var(--ds-sp-2);
+}
+
+.kpi {
+  background: var(--ds-surface);
+  border: var(--ds-border-w) solid var(--ds-border);
+  border-radius: var(--ds-radius-md);
+  padding: var(--ds-sp-2) var(--ds-sp-3);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.kpiRotulo {
+  font-size: var(--ds-fs-label);
+  font-weight: var(--ds-fw-semibold);
+  color: var(--ds-text-muted);
+}
+
+.kpi strong {
+  font-size: var(--ds-fs-section);
+  line-height: 1.25;
+}
+
+.kpi small {
+  font-size: var(--ds-fs-aux);
+  color: var(--ds-text-muted);
+}
+
+.perigo {
+  color: var(--ds-danger);
+}
+
+.aviso {
+  color: var(--ds-warning);
+}
+
+.sobe {
+  color: var(--ds-danger);
+  white-space: nowrap;
+}
+
+.desce {
+  color: var(--ds-success);
+  white-space: nowrap;
+}
+
+.discreto {
+  font-size: var(--ds-fs-label);
+  color: var(--ds-text-muted);
+}
+
+.empilhado {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-sp-1);
+}
+
+.graficos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--ds-sp-3);
+  margin-bottom: var(--ds-sp-3);
+}
+
+.cartao {
+  background: var(--ds-surface);
+  border: var(--ds-border-w) solid var(--ds-border);
+  border-radius: var(--ds-radius-lg);
+  box-shadow: var(--ds-shadow-sm);
+  padding: var(--ds-sp-4);
+  margin-bottom: var(--ds-sp-3);
+  min-width: 0;
+}
+
+.cartao h2 {
+  font-size: var(--ds-fs-card);
+  margin: 0 0 var(--ds-sp-3);
+}
+
+.cabecalhoTabela {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--ds-sp-3);
+  margin-bottom: var(--ds-sp-3);
+}
+
+.cabecalhoTabela h2 {
+  margin: 0;
+}
+
+.cabecalhoTabela select {
+  width: auto;
+}
+
+.link {
+  color: var(--ds-primary);
+  font-weight: var(--ds-fw-semibold);
+}
+
+.notas {
+  margin: var(--ds-sp-3) 0 0;
+  padding-left: var(--ds-sp-5);
+  font-size: var(--ds-fs-label);
+  color: var(--ds-text-muted);
+}
+
+/* Filtros no padrão do BI, sem fixar no topo nesta tela. */
+.filtrosCompras {
+  position: static;
+  margin-bottom: var(--ds-sp-2);
+}
+
+.controleLargo {
+  max-width: 260px;
+}
+
+.menor {
+  color: var(--ds-success);
+}
+
+.rodapeTabela {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--ds-sp-3);
+  margin-top: var(--ds-sp-2);
+}
+
+.rodapeTabela select {
+  width: auto;
+}
+
+.entenda {
+  margin-top: var(--ds-sp-3);
+  font-size: var(--ds-fs-label);
+}
+
+.entenda summary {
+  cursor: pointer;
+  font-weight: var(--ds-fw-semibold);
+  color: var(--ds-primary);
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+}
+
+/* Compras por fornecedor: ranking com barra de participação. */
+.ranking {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-sp-2);
+}
+
+.ranking li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px var(--ds-sp-2);
+  font-size: var(--ds-fs-label);
+}
+
+.rankingNome {
+  font-weight: var(--ds-fw-semibold);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rankingBarra {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--ds-surface-muted);
+  overflow: hidden;
+}
+
+.rankingBarra > span {
+  display: block;
+  height: 100%;
+  background: var(--ds-primary);
+}
+
+.rankingValor {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.rankingDetalhe {
+  grid-column: 1 / -1;
+  color: var(--ds-text-muted);
+}
+
+.legendaTabela {
+  margin: 0 0 var(--ds-sp-2);
+  font-size: var(--ds-fs-label);
+  color: var(--ds-text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-sp-1);
+}

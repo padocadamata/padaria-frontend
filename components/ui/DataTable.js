@@ -263,9 +263,11 @@ export default function DataTable({
 // Exportado para listas compactas que não são DataTable (ex.: calendário
 // mensal da Escala no celular) -- o mesmo controle, sem uma segunda versão.
 export function OrdenacaoCartoes({ colunas, ordenacao, rotuloTabela }) {
+  // Uma opção por chave (uma tela pode ter a mesma chave numa coluna só da
+  // tabela e noutra só dos cartões).
   const ordenaveis = colunas
     .map((c) => ({ c, def: definicaoOrdenacao(c) }))
-    .filter(({ def }) => def);
+    .filter(({ c, def }, i, todas) => def && todas.findIndex((o) => o.c.chave === c.chave && o.def) === i);
   if (ordenaveis.length === 0) return null;
   const ativa = ordenaveis.find(({ c }) => c.chave === ordenacao.chave);
   const rotulos = rotulosDirecao(ativa?.def.tipo);

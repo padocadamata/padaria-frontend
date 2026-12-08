@@ -3,8 +3,8 @@ import Button from '../ui/Button';
 import DataTable from '../ui/DataTable';
 import EmptyState from '../ui/EmptyState';
 import AcoesLinha from '../ui/AcoesLinha';
-import Icon from '../ui/Icon';
-import { formatarPrecoBase, formatarDataHistorico } from '../../lib/pedidos/historicoCompras';
+import IndicadoresCompra from './IndicadoresCompra';
+import { cx } from '../../lib/design/cx';
 import estilos from './pedidos.module.css';
 
 // Lista de solicitações internas de compra. Ordenação já vem pronta de
@@ -43,7 +43,7 @@ function formatarDataExibicao(dataYYYYMMDD) {
 }
 
 // Célula/coluna "Histórico de compras" -- UM bloco compacto com os dois
-// indicadores (menor preço 3 meses / última compra), nunca 6-7 colunas
+// indicadores (menor preço do histórico / última compra), nunca 6-7 colunas
 // separadas (decisão explícita da auditoria aprovada, seção 6). Ajuste
 // visual (rodada seguinte à aprovação): rótulos textuais "Menor preço — 3
 // meses"/"Última compra" substituídos por ícones do próprio Design System
@@ -78,36 +78,10 @@ function CelulaHistorico({ solicitacao, podeVerHistorico, carregandoHistorico, e
   }
 
   const item = historicoPorProdutoId.get(solicitacao.produto_id);
-
-  // Nenhuma linha em produtos_historico_compras para este produto --
-  // "última compra" só vem null quando não existe NENHUMA compra
-  // conhecida (ver comentário de buscarHistoricoComprasEmLote). Nenhuma das
-  // duas informações disponíveis -> um único estado compacto (nunca duas
-  // linhas repetindo a mesma mensagem, ajuste visual desta rodada).
-  if (!item || !item.ultimaCompra) {
-    return <span className={estilos.historicoIndisponivel}>— Sem histórico</span>;
-  }
-
-  const unidadeBase = solicitacao.unidade || null;
-
-  return (
-    <div className={estilos.historicoBloco}>
-      {item.menorPreco3Meses && (
-        <div className={estilos.historicoLinha}>
-          <span className={estilos.historicoIcone} title="Menor preço comparável dos últimos 3 meses" aria-label="Menor preço dos últimos 3 meses">
-            <Icon nome="tag" tamanho={14} />
-          </span>
-          {formatarPrecoBase(item.menorPreco3Meses.precoBase, unidadeBase)} · {item.menorPreco3Meses.fornecedor || '—'}
-        </div>
-      )}
-      <div className={estilos.historicoLinha}>
-        <span className={estilos.historicoIcone} title="Última compra registrada" aria-label="Última compra registrada">
-          <Icon nome="calendar" tamanho={14} />
-        </span>
-        {formatarDataHistorico(item.ultimaCompra.data)} · {item.ultimaCompra.fornecedor || '—'}
-      </div>
-    </div>
-  );
+  // Regra ÚNICA de indicadores (lib/pedidos/indicadoresCompra.js): menor
+  // preço de TODO o histórico + última compra efetiva, mesma apresentação
+  // de Produtos e do cadastro.
+  return <IndicadoresCompra indicadores={item} unidadeBase={solicitacao.unidade || null} />;
 }
 
 export default function SolicitacoesLista({
@@ -186,6 +160,7 @@ export default function SolicitacoesLista({
       rotulo: 'Produto/Descrição',
       mobile: 'titulo',
       cartaoOrdem: 0,
+      soCartao: true,
       ordenavel: { valor: (s) => s.descricao },
       render: (s) => (
         <>
@@ -205,14 +180,16 @@ export default function SolicitacoesLista({
       semQuebra: true,
       mobile: 'titulo',
       cartaoOrdem: 2,
-      largura: '96px',
+      largura: '88px',
       ordenavel: { tipo: 'data', valor: (s) => s.data_solicitacao },
       render: (s) => formatarDataExibicao(s.data_solicitacao),
     },
     {
       chave: 'historico',
       rotulo: 'Histórico de compras',
-      // Sem ordenação: a célula reúne dois indicadores (menor preço 3 meses e
+      largura: '24%',
+      cartaoLargo: true,
+      // Sem ordenação: a célula reúne dois indicadores (menor preço do histórico e
       // última compra) -- não existe um valor único que a represente.
       render: (s) => (
         <CelulaHistorico
@@ -224,11 +201,14 @@ export default function SolicitacoesLista({
         />
       ),
     },
-    { chave: 'quantidade', rotulo: 'Quantidade', alinhar: 'direita', largura: '104px', ordenavel: { tipo: 'numero', valor: (s) => s.quantidade }, render: (s) => s.quantidade },
-    { chave: 'solicitante', rotulo: 'Solicitante', largura: '108px', ordenavel: { valor: (s) => nomePorId[s.criado_por] }, render: (s) => nomePorId[s.criado_por] || '—' },
+    { chave: 'quantidade', rotulo: 'Quantidade', alinhar: 'direita', largura: '100px', ordenavel: { tipo: 'numero', valor: (s) => s.quantidade }, render: (s) => s.quantidade },
+    { chave: 'solicitante', rotulo: 'Solicitante', largura: '96px', ordenavel: { valor: (s) => nomePorId[s.criado_por] }, render: (s) => nomePorId[s.criado_por] || '—' },
     {
       chave: 'observacao',
       rotulo: 'Observação',
+      // Na tabela a observação vai junto do produto (coluna produtoTabela):
+      // libera largura para o Histórico de compras sem quebrar valores.
+      soCartao: true,
       // Texto livre: sem ordenação. Na tabela, no máximo 2 linhas (o resto
       // fica no tooltip e na edição) -- nunca altera a geometria da tabela.
       render: (s) => (
@@ -242,7 +222,7 @@ export default function SolicitacoesLista({
       rotulo: 'Status',
       mobile: 'titulo',
       cartaoOrdem: 1,
-      largura: '96px',
+      largura: '92px',
       ordenavel: { valor: (s) => s.status, ordem: ['pendente', 'realizada'] },
       render: (s) => <Badge tom={s.status === 'pendente' ? 'warning' : 'success'}>{s.status === 'pendente' ? 'Pendente' : 'Realizada'}</Badge>,
     },
@@ -250,8 +230,27 @@ export default function SolicitacoesLista({
 
   // Ordem das colunas na tabela (como antes, mais "Histórico de compras"
   // logo após Produto/Descrição): Solicitado em, Produto/Descrição,
-  // Histórico, Quantidade, Solicitante, Observação, Status.
-  const colunasTabela = [colunas[1], colunas[0], colunas[2], colunas[3], colunas[4], colunas[5], colunas[6]];
+  // Histórico, Quantidade, Solicitante, Status (Observação dentro do produto).
+  // Na tabela, Produto/Descrição e Observação dividem a mesma célula (a
+  // observação em 2 linhas no máximo, abaixo do produto); nos cartões
+  // continuam separadas.
+  const produtoTabela = {
+    chave: 'descricao',
+    rotulo: 'Produto/Descrição',
+    mobile: 'oculta',
+    ordenavel: colunas[0].ordenavel,
+    render: (s) => (
+      <>
+        {colunas[0].render(s)}
+        {s.observacao && (
+          <span className={cx(estilos.observacaoCelula, estilos.obsProduto)} title={s.observacao}>
+            Obs.: {s.observacao}
+          </span>
+        )}
+      </>
+    ),
+  };
+  const colunasTabela = [colunas[1], produtoTabela, colunas[0], colunas[2], colunas[3], colunas[4], colunas[5], colunas[6]];
 
   // Geometria ESTÁVEL no desktop (layoutFixo): colunas compactas com largura
   // fixa (seleção, data, quantidade, solicitante, status, ações) e Produto/

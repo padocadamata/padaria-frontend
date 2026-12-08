@@ -104,6 +104,7 @@
 .empilhado {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: 2px;
 }
 
@@ -349,7 +350,22 @@
 .producaoAjuda {
   font-size: var(--ds-fs-aux);
   color: var(--ds-text-muted);
-  margin: var(--ds-sp-1) 0 0 26px;
+  margin: 0 0 0 calc(20px + var(--ds-sp-3));
+}
+
+/* Opções do produto (ativo, interesse, encomenda, em produção): 2 colunas. */
+.opcoesProduto {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--ds-sp-5);
+  align-items: start;
+  margin: 0 0 var(--ds-sp-3);
+}
+
+@media (max-width: 640px) {
+  .opcoesProduto {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .campoInline {
@@ -362,4 +378,88 @@
   padding: var(--ds-sp-3);
   border-radius: var(--ds-radius-md);
   font-weight: var(--ds-fw-semibold);
+}
+
+/* Rodapé da lista de Produtos: registros por página + paginação (frente
+   Produtos/Estoque/Compras). */
+.rodapeLista {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-sp-3);
+  margin-top: var(--ds-sp-2);
+}
+
+.porPagina {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-sp-2);
+  font-size: var(--ds-fs-label);
+  color: var(--ds-text-muted);
+}
+
+.porPagina select {
+  width: auto;
+  min-width: 72px;
+}
+
+/* Composição da apresentação (0086): "contém N × conteúdo unidade". */
+.composicao {
+  display: grid;
+  grid-template-columns: minmax(70px, 1fr) auto minmax(70px, 1fr) minmax(90px, 1fr);
+  gap: var(--ds-sp-2);
+  align-items: center;
+}
+
+.formula {
+  margin: var(--ds-sp-2) 0 0;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: var(--ds-fs-label);
+  background: var(--ds-surface-muted);
+  border: var(--ds-border-w) solid var(--ds-border);
+  border-radius: var(--ds-radius-sm);
+  padding: var(--ds-sp-1) var(--ds-sp-2);
+}
+
+/* ---------------- janelas de formulário largas (apresentação, compra) ---------------- */
+
+.formApresentacao {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ds-sp-3) var(--ds-sp-4);
+  align-items: start;
+}
+
+.formApresentacao > * {
+  margin: 0;
+  min-width: 0;
+}
+
+.spanDois {
+  grid-column: span 2;
+}
+
+.equivalencia {
+  margin: 0;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  gap: var(--ds-sp-1);
+  flex-wrap: wrap;
+}
+
+.opcoesApresentacao {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-sp-2) var(--ds-sp-5);
+}
+
+@media (max-width: 720px) {
+  .formApresentacao {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .spanDois {
+    grid-column: auto;
+  }
 }
