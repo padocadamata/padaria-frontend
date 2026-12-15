@@ -1,6 +1,15 @@
 # Regularização cadastral e histórica — sequência definitiva e execução (Blocos 2, 3 e 4)
 
-- **Versão:** 1.9, de 2026-12-08 (Bloco 4 em andamento).
+- **Versão:** 2.0, de 2026-12-15 (**ciclo 0 encerrado**).
+  - **2.0:** Bloco 4 e ciclo 0 encerrados.
+    - **Homologação em produção** aprovada pelos proprietários.
+    - **Regularizações feitas pelas telas:**
+      - EAN do Passatempo trocado no mesmo cadastro;
+      - palito com a apresentação 1 × 2 KG e base KG;
+      - Bacon, Café Utam e Granulado Melken com a unidade-base GR → G, corrigidos à mão antes do R2.
+    - **R2 formalmente dispensado:** o diagnóstico, pelo mesmo critério do R2, encontrou 0 produtos a normalizar, e não há auditoria `normalizou_grafia`. O histórico desses 3 produtos (12 compras) mantém "GR" como unidade da época, e as comparações tratam GR e G como a mesma unidade.
+    - **Rodada 3 definitiva** (3 SQLs somente leitura, 15/12/2026): diagnóstico do R2, R1 e auditoria final 27/27 OK/INFO (§4).
+    - Os arquivos anteriores da Rodada 3 estão preservados em `substituidos - NAO EXECUTAR/`.
   - **1.9:** ciclo 0 publicado (commit `01449a4`).
     - **Correção do R2:** a auditoria (`logs_auditoria`) exige um usuário autenticado, e o SQL Editor não tem sessão, então o R2 abortaria sem gravar nada (falha segura). Ele passou a preencher `v_admin` como o R3. Validado num banco local com o `auth.uid()` igual ao do Supabase; teste 19/19.
     - O R5 tem a mesma limitação (anotada para uma revisão futura; não é executado).
@@ -39,7 +48,13 @@
   - **1.2:** conversão **comprovada só com evidência objetiva** da unidade e da apresentação daquela compra (R4); a coerência de preço passa a ser apenas indício, usado para tirar compras ambíguas da comparação (R3) e para apoiar decisões (R1); unidade-base presumida em coluna própria; ordem R2 × R3 confirmada.
   - **1.1:** R3 passa a exigir coerência de preço além da unidade; classificação das conversões (`conversao_status`); anotação da unidade-base nas compras antigas (0086); sequência revisada (§4); pendências reduzidas ao que não foi decidido (§5).
   - 1.0: proposta inicial.
-- **Situação (07/12/2026):** 0085 e 0086 aplicadas em produção, com PRE/POS OK; R1 executado duas vezes; R3 gravado (9 compras fora da comparação, valores intactos). R2, R4 e R5 **não executados**: o R2 fica para o Bloco 4; R4 e R5 dependem de evidência ou de decisão. Arquivos executados e resultados: `G:\Meu Drive\Sistema\Bloco 3 - Banco de Dados\` (Rodada 1 e Rodada 2, com `resultados/`).
+- **Situação final (15/12/2026):**
+  - 0085 e 0086 aplicadas em produção, com PRE/POS OK.
+  - R1 executado três vezes.
+  - R3 gravado: 9 compras fora da comparação, valores intactos e preservados até o encerramento.
+  - R2 dispensado: corrigido pelas telas.
+  - R4 e R5 **não executados**: dependem de evidência ou de decisão futura.
+  - Arquivos executados e resultados: `G:\Meu Drive\Sistema\Bloco 3 - Banco de Dados\` (Rodadas 1, 2 e 3, cada uma com `resultados/`).
 - **Pré-requisito dos scripts:** 0085 e 0086 aplicadas (cumprido em 07/12/2026).
 - **Consultas 10–15:** executadas e analisadas pelos proprietários. Não são repetidas nem transferidas: os scripts encontram os candidatos sozinhos no momento da execução e só gravam o que tem evidência ou decisão expressa.
 
@@ -107,7 +122,19 @@ Só o R2 e os ajustes de cadastro dependem das telas novas. O restante foi concl
 
 Mecanismo usado: trava `v_gravar` (simulação aborta com o resumo; o SQL Editor executa o arquivo inteiro numa transação só).
 
-**Bloco 4 (com autorização expressa):**
+**Bloco 4 — executado (08 a 15/12/2026), encerrado:**
+
+| # | Etapa | Resultado |
+|---|---|---|
+| 7 | Commit, push e deploy | `01449a4` (ciclo 0) e `e174ccc` (correção do R2 + documentos) em `main`, publicados na Vercel (Production) |
+| 8 | R2 | **Dispensado.** Os 3 produtos (BACON FRIMESA FATIADO, CAFÉ UTAM TRADICIONAL 500G, GRANULADO GRANULE M AMARGO MELKEN 400G) foram corrigidos para G pelas telas. Diagnóstico com o mesmo critério do R2: 0 produtos restantes. Histórico preservado: 12 compras, R$ 1.105,08, unidade da época "GR" |
+| 9 | Telas | Passatempo: EAN 7891000241356 no **mesmo** cadastro (ID `61656596…`, 2 compras preservadas; nenhum duplicado; EAN antigo em nenhum cadastro). Palito branco e preto: base KG, apresentação 1 × 2 KG habitual; compras antigas como estão. Estoque: 1 produto com controle e conferido. 56 apresentações (2 com composição, 2 habituais) |
+| 10 | R1 (Rodada 3) | Sem linhas de grafia. 10 produtos (17 compras) candidatos sem indício: os 9 da Rodada 2 e mais DESMOLDANTE FORMA 5L (compra de 05/08, que passou a destoar com as compras novas). Sem classificação: ficam pendentes. Sem conversão: 227 linhas por produto e unidade (eram 222), pelo crescimento normal |
+| 11 | Auditoria final | **27/27 OK/INFO.** Base auditada da Rodada 2 idêntica: 1.157 compras, R$ 152.016,44, 442 sem fator, 0 editadas, 659 produtos. R3: 9 compras, R$ 1.325,92. 0 fatores alterados; 0 comprovadas; R2 sem auditoria. Scala ativa com o 130, único cadastro. Permissões: as 4 novas só com `proprietario_admin`; 133 por perfil; 0 concessões individuais das novas; 102 individuais. Crescimento legítimo: 51 compras novas (R$ 8.069,11: 34 de recebimento de pedido e 17 presenciais) e 7 produtos novos |
+
+**Achado na Rodada 3, para corrigir pela tela:** no PALITO CHOCOLATE PRETO, a apresentação habitual ficou com a unidade comercial **KG** e a composição 1 × 2 KG (no branco está correta, em **CX**). Nenhuma compra antiga é afetada. Mas numa compra nova nessa apresentação, "1 KG" seria convertido em 2 KG. A correção é trocar, na aba Comercial, a unidade da apresentação para **CX**, antes da próxima compra do palito preto.
+
+Texto original do planejamento do Bloco 4, mantido como referência:
 7. Commit, push e deploy.
 8. `R2_normalizar_grafias_EXECUTAR.sql`. **Depende da publicação:** a tela publicada hoje compara unidades pelo texto e acusaria "troca de unidade" (GR × G) nas compras antigas; a nova trata grafias equivalentes como iguais.
    - **R3 antes do R2 é seguro:** o R3 trata as grafias equivalentes por conta própria, então não depende do R2. Testado: R3 → R2 → R3 não gera nenhuma marcação nova.
@@ -119,10 +146,17 @@ Mecanismo usado: trava `v_gravar` (simulação aborta com o resumo; o SQL Editor
 
 Já decidido (não pedir de novo): código 34 (COQUETEL ≠ RECHEADO); MUSSARELA SCALA ativa com o 130 (revisto em 07/12); EAN do Passatempo trocado pela tela; EANs ativos e inativos de OVO BRANCO, OVO VERMELHO e PASSATEMPO CHOCOLATE; palito 1 CX = 2 KG; bobina em CX com várias UN; saco de lixo em PCT; GR → G; menor preço sobre todo o histórico comparável; `estoque_minimo` legado não migra.
 
-Ficam abertos, sem bloquear o Bloco 4. Sem decisão, nada muda e o histórico fica visível, fora da comparação:
+Ficam abertos como **pendências operacionais** (definição dos proprietários de 13/12/2026). São tratados aos poucos, conforme novas compras e informações, e não impediram o encerramento do ciclo 0. Sem decisão, nada muda: o histórico continua visível, fora da comparação. Não há classificações automáticas nem exclusões baseadas só em suspeita estatística. R4 e R5 não rodam automaticamente.
+
+0. **Palito preto:** trocar a unidade da apresentação habitual de KG para CX (achado da Rodada 3, §4).
 1. **Bobina:** quantas UN por caixa, quando souberem.
+1a. **Saco de lixo:** apresentação e composição. Três cadastros (30L, 40L e 60L) ainda usam "PCTE" como unidade-base; o 100L usa PCT.
+1b. **Apresentações habituais** dos demais fornecedores, **estoque mínimo** e **conferências**: configuração gradual pelas telas.
+1c. **Permissões novas:** só o administrador as tem. Os administradores concedem por usuário, conforme a necessidade.
 2. **Palito e outros grupos de compras antigas:** só voltam à comparação com evidência objetiva da compra (R4). Se não houver, ficam como estão.
 3. **Conclusões das consultas 10, 13 e 14** (bases em embalagem, códigos divergentes, códigos sem vínculo): opcionais. Basta a conclusão em texto (produto e decisão); a aplicação vai pelas telas ou por um R5 revisto.
-4. **16 compras candidatas sem indício concreto** (9 produtos, R1 caso 2): continuam registradas e comparáveis. Só mudam com evidência (R4) ou correção pelas telas.
-5. **COXINHA DE FRANGO COM REQUEIJAO e MANTEIGA 5 KG:** as compras que destoam parecem ser as **não** sinalizadas (preço de caixa ou de pote lançado por UN/KG). Revisar pelas telas no Bloco 4.
+4. **17 compras candidatas sem indício concreto** (10 produtos, R1 caso 2; eram 16 em 9, mais DESMOLDANTE FORMA 5L): continuam registradas e comparáveis. Só mudam com evidência (R4) ou correção pelas telas.
+5. **COXINHA DE FRANGO COM REQUEIJAO e MANTEIGA 5 KG:** as compras que destoam parecem ser as **não** sinalizadas (preço de caixa ou de pote lançado por UN/KG). Os proprietários decidiram manter o tratamento atual e revisar com a nota, durante a operação.
+5a. **Compras sem fator comprovado:** 442 da base, mais 17 novas. Ganham fator só com evidência (R4, por grupo).
+5b. **R5:** revisar antes de qualquer uso futuro. Tem a mesma limitação de auditoria que o R2 tinha (precisa de `v_admin`), e a liberação automática do 130 foi revogada.
 6. **Código 130:** divergência documentada (vendas antigas descritas como Passatempo). Nenhuma ação: considerar no BI futuro (G3-02 / PRD-04).

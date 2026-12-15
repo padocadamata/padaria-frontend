@@ -1,6 +1,9 @@
 -- =====================================================================
 -- PADOCA DA MATA | Bloco 2 — REGULARIZAÇÃO CADASTRAL
 -- R2 — NORMALIZAR GRAFIA DA UNIDADE-BASE (GR→G, kg→KG, LT→L, UND→UN...)
+-- SITUACAO (15/12/2026): DISPENSADO em producao. Os 3 produtos GR foram
+-- corrigidos para G pelas telas; o diagnostico (mesmo criterio) achou 0.
+-- Mantido como referencia e para uso futuro, se surgir nova grafia antiga.
 -- =====================================================================
 -- Autorizado pelos proprietários ("normalizar GR → G está autorizado").
 -- Só muda o TEXTO de produtos.unidade_medida para a grafia padrão do mesmo

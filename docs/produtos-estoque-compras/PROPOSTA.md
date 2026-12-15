@@ -1,6 +1,12 @@
 # Produtos, Ficha Técnica, Estoque e Inteligência de Compras — Diagnóstico e Proposta
 
-- **Versão:** 3.9, de 2026-12-08.
+- **Versão:** 4.0, de 2026-12-15 (**ciclo 0 encerrado**).
+  - **4.0:** Bloco 4 e ciclo 0 encerrados (§28.3 a §28.6).
+    - Homologação em produção aprovada pelos proprietários.
+    - Regularizações feitas pelas telas.
+    - R2 dispensado.
+    - Rodada 3 definitiva (3 SQLs somente leitura) com a auditoria final 27/27 OK/INFO.
+    - Pendências operacionais separadas das melhorias futuras.
   - **3.9:** Bloco 4 em andamento: ciclo 0 publicado (commit `01449a4`, deploy Vercel conferido); rodada pós-publicação preparada (§28).
   - **3.8:** **Bloco 3 encerrado** (§27): 0085 e 0086 aplicadas, R3 gravado (9 compras), validação final 18/18. Pendências consolidadas e checklist do Bloco 4 (§27.6). Referências antigas às consultas 10–15 e às autorizações corrigidas.
   - **3.7:** Bloco 2 encerrado e Bloco 3 em execução. 0085 e 0086 aplicadas em produção pelos proprietários (07/12), com PRE/POS OK. Definições de 07/12: a Scala continua ativa com o 130; o EAN do Passatempo será trocado pela tela depois da publicação; os ovos ficam como estão; o R3 só marca com indício concreto (9 das 25 candidatas). Detalhes em REGULARIZACAO v1.7. A consolidação completa do Bloco 3 virá no relatório final.
@@ -11,13 +17,16 @@
   - **3.2:** validação final do Bloco 2 (§24): classificação das conversões, R3, fotografia da unidade-base nas compras antigas, sequência revisada dos Blocos 3 e 4 e relação única de pendências (§21 atualizada).
   - 3.1: registra o **Bloco 2 desenvolvido e homologado localmente** (§23), as definições cadastrais complementares dos proprietários e a nova regra única de preços (histórico inteiro).
   - 3.0: encerrou o Bloco 1 com os resultados reais das consultas 00 a 09 e incluiu unidades de medida e apresentações comerciais.
-  - Documento local, sem commit.
-- **Base de produção:** frontend `origin/main` = `e40db85`, ainda sem as telas do ciclo 0 (publicação no Bloco 4). Banco: migrations `0001` a `0086` aplicadas (0085 e 0086 em 07/12/2026, pelos proprietários, com PRE/POS OK). Próxima livre: `0087`.
+  - Até a 3.8: documento local, sem commit. Desde a 3.9: versionado no repositório.
+- **Base de produção (definitiva do ciclo 0):**
+  - Frontend: `origin/main` com o ciclo 0 publicado em `01449a4` e `e174ccc`; o fechamento documental vem em seguida (§28.6). Vercel Production: buildId `DEAcpCJX6x1xgnK0dPqi0`.
+  - Banco: migrations `0001` a `0086` aplicadas (0085 e 0086 em 07/12/2026, pelos proprietários, com PRE/POS OK). Próxima livre: `0087`.
 - **Situação:**
   - Bloco 1 aprovado (todas as telas, inclusive o Planejamento de Compras);
   - **Bloco 2 aprovado e encerrado (06/12/2026):** código, migrations, testes, regressão e homologação local (§23 a §26);
   - **Bloco 3 encerrado (07/12/2026):** migrations e regularização executadas pelos proprietários; nenhuma alteração direta pelo Claude (§27);
-  - **Bloco 4 autorizado (08/12/2026) e em andamento:** publicado em `01449a4`; falta a conferência operacional, o R2 e os ajustes pelas telas (§28).
+  - **Bloco 4 encerrado (15/12/2026):** publicado, homologado em produção pelos proprietários e auditado (§28).
+  - **Ciclo 0 encerrado (15/12/2026).** O próximo ciclo do Plano Diretor depende de nova autorização.
 - **Entregáveis desta pasta:**
   - `PROPOSTA.md`: este documento.
   - `consultas/`:
@@ -882,6 +891,8 @@ O mockup é estático. A implementação usará os componentes oficiais (`DataTa
 
 ## 21. Decisões que ainda dependem dos proprietários (relação única, v3.8)
 
+> **v4.0:** esta relação foi substituída pela de pendências operacionais e decisões futuras do encerramento (§28.5). Ela fica abaixo como registro histórico.
+
 Já decidido e **não** é pedido de novo: código 34 (COQUETEL ≠ RECHEADO); MUSSARELA SCALA ativa com o 130 (v3.7); EANs de OVO BRANCO e OVO VERMELHO já corretos; EAN do PASSATEMPO CHOCOLATE trocado pela tela depois da publicação (7891000457368 → 7891000241356, mesmo cadastro); R3 só com indício concreto, não só pela dispersão de preço; palito 1 CX = 2 KG; bobina em CX com várias UN; saco de lixo em PCT sem presumir composição; GR → G; menor preço sobre todo o histórico comparável; `estoque_minimo` legado não migra; permissões do Dashboard/Planejamento; SAC-02/SAC-03 fora desta frente.
 
 **Consultas 10–15:** executadas e analisadas pelos proprietários; não são repetidas nem transferidas.
@@ -1376,7 +1387,7 @@ Os proprietários executaram tudo no SQL Editor do Supabase, em 07/12/2026. O Cl
 
 ---
 
-## 28. Bloco 4 — publicação e encerramento (v3.9, em andamento)
+## 28. Bloco 4 — publicação e encerramento (v3.9; encerrado na v4.0)
 
 ### 28.1 Publicação
 
@@ -1402,3 +1413,94 @@ Pasta `G:\Meu Drive\Sistema\Bloco 3 - Banco de Dados\Rodada 3 - Pos-publicacao (
 
 - **R2 corrigido antes da entrega:** passou a preencher o usuário da auditoria (REGULARIZACAO v1.9).
 - **Validação com usuário logado:** feita pelos proprietários. A extensão do navegador não está conectada, e o Claude não digita senhas.
+- **Revisão (v4.0):** as partes A, B e D foram encerradas pela aprovação dos proprietários (13/12/2026). A parte C (R2) foi substituída pelo diagnóstico (§28.3), e a parte E pela sequência definitiva.
+
+### 28.3 Regularizações e sequência definitiva (v4.0)
+
+**Regularizações feitas pelos proprietários pelas telas (sem SQL):**
+- **Passatempo Chocolate:** EAN 7891000241356 no mesmo cadastro (ID, histórico e vínculos preservados).
+- **Palito de chocolate (branco e preto):** base KG e apresentação 1 × 2 KG, habitual.
+- **Bacon Frimesa Fatiado, Café Utam 500G e Granulado Melken 400G:** unidade-base GR → G, antes do R2.
+
+**R2 formalmente dispensado:** o diagnóstico, pelo mesmo critério do R2, encontrou 0 produtos a normalizar. As 12 compras desses produtos mantêm "GR" como unidade da época, e as comparações tratam GR e G como iguais. O script fica no repositório como referência.
+
+**Sequência definitiva da Rodada 3** (15/12/2026; somente leitura; arquivos anteriores preservados em `substituidos - NAO EXECUTAR/`):
+
+| Arquivo | Resultado |
+|---|---|
+| `01_R2_diagnostico` | 5/5 OK/INFO: 0 a normalizar; 3 produtos em G; 0 auditorias `normalizou_grafia` |
+| `02_R1_candidatos` | Sem grafias. 10 produtos (17 compras) candidatos sem indício: os 9 anteriores e mais DESMOLDANTE FORMA 5L, sem classificação. Passatempo com o EAN ativo. Scala com o 130. `estoque_minimo` legado: 0 de 666 |
+| `03_validacao_final` | **27/27 OK/INFO** (detalhe em REGULARIZACAO v2.0, §4) |
+
+O crescimento legítimo (51 compras e 7 produtos desde a Rodada 2) foi separado da base auditada, que ficou idêntica: 1.157 compras, R$ 152.016,44, 442 sem fator, 0 editadas e 659 produtos.
+
+**Achado:** a apresentação habitual do **palito preto** ficou com a unidade **KG** e a composição 1 × 2 KG; o branco está correto, em CX. Nenhuma compra é afetada hoje. A correção pela tela (unidade CX) entrou como a primeira pendência operacional.
+
+### 28.4 Entregue e aprovado no ciclo 0
+
+- **Produtos (PRO-01, PRO-02, PRO-03):**
+  - cadastro único com Produtos e Ficha Técnica unificados;
+  - lista com filtros, ordenação e paginação, "Participa de" e "Menor preço";
+  - abas Dados gerais, Comercial, Compras, Estoque e Ficha Técnica;
+  - classificações (seções, categorias, tipos e grupos);
+  - Produção › Produtos redireciona para a lista filtrada.
+- **Unidades e apresentações comerciais (D13–D15):**
+  - padrão único de unidades;
+  - apresentações por fornecedor com composição e fator calculado;
+  - apresentação habitual pré-selecionada em pedidos e compras.
+- **Histórico e inteligência de compras (PED-03):**
+  - histórico completo com o preço original;
+  - menor preço sobre todo o histórico comparável;
+  - última compra sempre visível;
+  - classificação das conversões (registrada, ambígua, comprovada);
+  - indicadores em Solicitações e Pedidos;
+  - recebimento com equivalente e custo por unidade-base;
+  - Dashboard de compras com análise por produto e por fornecedor.
+- **Estoque (EST-02):** controle opcional por produto, com mínimo, dias de compra e conferência ("não conferido" ≠ zero).
+- **Planejamento de Compras (PED-04):** necessidade a partir do estoque, matriz da semana e lista do dia.
+- **Mínimo de sacos fechados (SAC-01):** mínimo em sacos no Estoque. O saldo continua vindo de Sacos Fechados, que segue como controle próprio da farinha.
+- **Busca por código G3 (PRD-01):** a lista de Produtos busca também pelo código G3.
+- **Permissões:**
+  - `estoque.visualizar`, `estoque.conferir`, `estoque.configurar` e `compras.analisar` só com o administrador;
+  - concessão por usuário, sem nada automático.
+- **Banco:**
+  - `0085_produtos_estoque` e `0086_apresentacoes_comerciais`, aplicadas e auditadas;
+  - R3 (9 compras ambíguas fora da comparação, valores intactos).
+
+### 28.5 Pendências operacionais e melhorias futuras
+
+**Pendências operacionais.** São tratadas aos poucos, pelas telas, durante a operação. Não impedem o encerramento:
+1. **Palito preto:** unidade da apresentação habitual, de KG para CX (antes da próxima compra).
+2. **Bobina térmica:** composição da caixa.
+3. **Saco de lixo:**
+   - apresentação e composição;
+   - 30L, 40L e 60L ainda com a base "PCTE".
+4. **Coxinha de frango e Manteiga 5 KG:** revisão das compras históricas com a nota. Sem classificação automática.
+5. **Demais apresentações habituais**, **estoque mínimo** e **conferências.**
+6. **Compras sem fator comprovado:**
+   - 442 da base, mais as novas;
+   - 17 candidatas sem indício;
+   - só com evidência (R4).
+7. **Permissões novas:** concedidas aos poucos pelos administradores.
+
+**Decisões futuras específicas (sem ação agora):**
+- **Mussarela Scala e código 130:** divergência histórica documentada (vendas antigas descritas como Passatempo).
+- **R4 e R5:** não executados. O R5 precisa ser revisto antes de qualquer uso (auditoria com `v_admin`; liberação do 130 revogada).
+
+**Melhorias futuras do sistema** (BACKLOG, fora do ciclo 0):
+- ligação de vendas do G3 a produtos no BI (G3-02 / PRD-04), considerando a validade dos códigos;
+- exportação PDF/Excel nas telas de Produtos;
+- demais itens de PRD, EST e PED dos próximos ciclos do Plano Diretor.
+
+### 28.6 Encerramento
+
+- **Git:**
+  - `01449a4` (ciclo 0) e `e174ccc` (correção do R2 + documentos), em `main` por avanço direto, sem force;
+  - o commit documental de encerramento vem em seguida (registrado no BACKLOG).
+- **Vercel Production:** buildId `DEAcpCJX6x1xgnK0dPqi0` (deploy do `e174ccc`). O commit documental não muda telas.
+- **Supabase:**
+  - migrations `0001` a `0086`; próxima livre `0087`;
+  - nenhuma alteração estrutural no Bloco 4;
+  - nenhum SQL executado pelo Claude.
+- **Homologação local:** servidor desligado e cópias temporárias da frente removidas. Os materiais oficiais, auditorias, scripts e resultados ficam preservados (repositório e `G:\Meu Drive\Sistema\Bloco 3 - Banco de Dados\`).
+- **Ciclo 0 encerrado em 15/12/2026.** O próximo ciclo depende de nova autorização dos proprietários.
