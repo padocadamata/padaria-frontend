@@ -52,7 +52,7 @@ Com o servidor no ar, rode:
 node homologacao/operacoes-producao/roteiro.mjs http://localhost:3921 <pasta-das-capturas>
 ```
 
-São 23 cenários (19 da tela Hoje e 4 de Produtos), em computador (1440 px) e celular (390 px). Entre eles, A18 confere pela rede que abrir, atualizar, trocar turno ou filtro não grava nada, e A19 confere que a seleção não muda o que é gravado. A rodada inteira leva mais de 10 minutos.
+São 24 cenários (20 da tela Hoje e 4 de Produtos; A20 confere o Histórico durante uma nova fornada), em computador (1440 px) e celular (390 px). Entre eles, A18 confere pela rede que abrir, atualizar, trocar turno ou filtro não grava nada, e A19 confere que a seleção não muda o que é gravado. A rodada inteira leva mais de 10 minutos: rode em blocos com o 4º argumento (ex.: `A14,A15,A16`). Antes de iniciar, confirme que nenhum servidor antigo ocupa a porta 3921. Resultado na publicação (16/12/2026): 24/24.
 
 Para cada um, o roteiro:
 1. recria o banco;

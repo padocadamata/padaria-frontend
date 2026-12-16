@@ -10,10 +10,10 @@
 | Campo | Valor |
 |---|---|
 | Sistema | Padoca da Mata — gestão interna (Next.js 14 + Supabase, publicado na Vercel) |
-| Produção | `main` com o ciclo 0 publicado em `01449a4` (telas) e `e174ccc` (correção do R2 e documentos); Vercel Production buildId `DEAcpCJX6x1xgnK0dPqi0`. Desde então, só commits documentais. Domínio: padaria-frontend-mauve.vercel.app |
-| Banco | `0087` (ciclo 1) **definitiva** (revisão final do Bloco 2), preparada e testada localmente, **aguardando a execução do Bloco 3**; migrations `0001`–`0086` aplicadas (`0085` e `0086` do ciclo 0 em 07/12/2026, pelos proprietários, com PRE/POS OK); próxima livre: `0087` |
-| Versão deste documento | **2.3** — **ciclo 1: revisão final do Bloco 2**: nova regra permanente (seção 2.2: encerramento só pelas sobras confirmadas), fechamento automático removido, nova fornada no mesmo turno depois de encerramento sem "Corrigir", `0087` definitiva e roteiro das funcionárias preparado · 2.2 — **ciclo 1: Bloco 1 aprovado** (6 decisões de negócio) e **Bloco 2 concluído** (desenvolvimento, testes e homologação local de PRD-05 e PRO-05; ajuste das novas produções em turnos encerrados; migration `0087` preparada, não aplicada); nova sugestão PRO-06 · **2.1** — **ciclo 1 (Otimizações Operacionais de Produção, Expositores e Produtos) em Bloco 1**: PRD-05 e PRO-05 incluídos, ciclos seguintes renumerados (2 Segurança/infraestrutura/cadastros, 3 Sacos, 4 Relatórios, 5 Folha), correção do palito preto registrada e retirada de OPE-01 · **2.0** — **ciclo 0 encerrado** (15/12/2026): Bloco 4 concluído, itens do ciclo 0 movidos para G, pendências operacionais em OPE-01, R4/R5 em PRO-04 e revisão integral · 1.9 — ciclo 0 publicado (`01449a4`); Bloco 4 em andamento (conferência operacional, R2 e ajustes pelas telas) · 1.8 — ciclo 0: **Bloco 3 encerrado** (0085/0086 aplicadas, R3 com 9 compras, validação final 18/18; PROPOSTA §27); aguarda autorização do Bloco 4 · 1.7 — rodada final de homologação (PROPOSTA §26) · 1.6 — ajustes consolidados da 1ª rodada de homologação (PROPOSTA §25) · 1.5 — ciclo 0 em homologação operacional (Scala: 130 liberado; EANs inativos de OVO/PASSATEMPO no R5; consultas 10–15 sem transferência de arquivos) · 1.4 — conclusão do Bloco 2 (conversão comprovada só com evidência; roteiro de homologação operacional) · 1.3 — validação final do Bloco 2 · 1.2 — ciclo 0 (Produtos, Ficha Técnica, Estoque, Unidades e Compras) **desenvolvido e homologado localmente (Bloco 2)**; aguarda Bloco 3 (migrations manuais, scripts de dados e publicação) |
-| Atualizado em | 15/12/2026 (v2.3, v2.2, v2.1 e v2.0) · 08/12/2026 (v1.9) · 07/12/2026 (v1.8) · 06/12/2026 (v1.7 e v1.6) · 05/12/2026 (v1.5) · 04/12/2026 (v1.4 e v1.3) · 03/12/2026 (v1.2 e v1.1) · 25/11/2026 (v1.0) |
+| Produção | `main` com o **ciclo 1 publicado em `d7961a2`** (16/12/2026; Vercel Production buildId `y1ohtuWEzfo75gdMWafXF`), sobre o ciclo 0 (`01449a4`, `e174ccc`). Domínio: padaria-frontend-mauve.vercel.app |
+| Banco | migrations `0001`–`0087` aplicadas (`0087` do ciclo 1 em 16/12/2026, pelos proprietários: PRE 8/8 e POS 9/9 OK ou INFO, comparações idênticas); próxima livre: `0088` |
+| Versão deste documento | **2.4** — **ciclo 1 ENCERRADO** (16/12/2026): Bloco 3 aprovado (0087 aplicada), Bloco 4 publicado em `d7961a2`; PRD-05 e PRO-05 movidos para G; 37 itens ativos · 2.3 — **ciclo 1: revisão final do Bloco 2**: nova regra permanente (seção 2.2: encerramento só pelas sobras confirmadas), fechamento automático removido, nova fornada no mesmo turno depois de encerramento sem "Corrigir", `0087` definitiva e roteiro das funcionárias preparado · 2.2 — **ciclo 1: Bloco 1 aprovado** (6 decisões de negócio) e **Bloco 2 concluído** (desenvolvimento, testes e homologação local de PRD-05 e PRO-05; ajuste das novas produções em turnos encerrados; migration `0087` preparada, não aplicada); nova sugestão PRO-06 · **2.1** — **ciclo 1 (Otimizações Operacionais de Produção, Expositores e Produtos) em Bloco 1**: PRD-05 e PRO-05 incluídos, ciclos seguintes renumerados (2 Segurança/infraestrutura/cadastros, 3 Sacos, 4 Relatórios, 5 Folha), correção do palito preto registrada e retirada de OPE-01 · **2.0** — **ciclo 0 encerrado** (15/12/2026): Bloco 4 concluído, itens do ciclo 0 movidos para G, pendências operacionais em OPE-01, R4/R5 em PRO-04 e revisão integral · 1.9 — ciclo 0 publicado (`01449a4`); Bloco 4 em andamento (conferência operacional, R2 e ajustes pelas telas) · 1.8 — ciclo 0: **Bloco 3 encerrado** (0085/0086 aplicadas, R3 com 9 compras, validação final 18/18; PROPOSTA §27); aguarda autorização do Bloco 4 · 1.7 — rodada final de homologação (PROPOSTA §26) · 1.6 — ajustes consolidados da 1ª rodada de homologação (PROPOSTA §25) · 1.5 — ciclo 0 em homologação operacional (Scala: 130 liberado; EANs inativos de OVO/PASSATEMPO no R5; consultas 10–15 sem transferência de arquivos) · 1.4 — conclusão do Bloco 2 (conversão comprovada só com evidência; roteiro de homologação operacional) · 1.3 — validação final do Bloco 2 · 1.2 — ciclo 0 (Produtos, Ficha Técnica, Estoque, Unidades e Compras) **desenvolvido e homologado localmente (Bloco 2)**; aguarda Bloco 3 (migrations manuais, scripts de dados e publicação) |
+| Atualizado em | 16/12/2026 (v2.4) · 15/12/2026 (v2.3, v2.2, v2.1 e v2.0) · 08/12/2026 (v1.9) · 07/12/2026 (v1.8) · 06/12/2026 (v1.7 e v1.6) · 05/12/2026 (v1.5) · 04/12/2026 (v1.4 e v1.3) · 03/12/2026 (v1.2 e v1.1) · 25/11/2026 (v1.0) |
 | Base do levantamento | memória do projeto (40 registros), código-fonte, 84 migrations, 148 commits, documentação em `docs/` e `homologacao/`, relatórios de homologação |
 
 ## 2. Diretriz permanente: simplicidade, desempenho e eficiência
@@ -66,8 +66,8 @@ Origem: revisão final do Bloco 2 do ciclo 1 (seção 17; PROPOSTA do ciclo 1, �
 |---|---|---|
 | Dashboard | saudação, Favoritos, Acesso rápido (inclui BI p/ admin), widgets personalizáveis P/M/G (0075) | estável |
 | Fornecedores | cadastro, documento (CPF/CNPJ), ativo/inativo | estável |
-| Produtos (ciclo 0) | cadastro único com abas Dados gerais, Comercial (apresentações com composição e habitual), Compras (histórico inteiro, classificação das conversões), Estoque e Ficha Técnica; classificações (seção, categoria, tipo e grupo); busca por nome, código G3 e EAN; "Participa de" e menor preço; Estoque (mínimo, dias de compra, conferência); interesse de cliente e encomendável | estável (publicado em 01449a4); edição em lote na tabela principal em planejamento (PRO-05, ciclo 1) |
-| Produção | Hoje (Produto × Turno), Histórico, Planejamento (com sugestão), Produtos de Produção (agora Produtos › Ficha Técnica, com redirecionamento), Expositores, Sacos Fechados (entrada, abertura, ajuste, saldo inicial, integração com recebimento) | estável; central operacional na tela Hoje (Produção + Expositores) em planejamento (PRD-05, ciclo 1) |
+| Produtos (ciclo 0) | cadastro único com abas Dados gerais, Comercial (apresentações com composição e habitual), Compras (histórico inteiro, classificação das conversões), Estoque e Ficha Técnica; classificações (seção, categoria, tipo e grupo); busca por nome, código G3 e EAN; "Participa de" e menor preço; Estoque (mínimo, dias de compra, conferência); interesse de cliente e encomendável | estável (publicado em 01449a4); edição em lote na tabela principal publicada (PRO-05, ciclo 1, `d7961a2`) |
+| Produção | Hoje (Produto × Turno), Histórico, Planejamento (com sugestão), Produtos de Produção (agora Produtos › Ficha Técnica, com redirecionamento), Expositores, Sacos Fechados (entrada, abertura, ajuste, saldo inicial, integração com recebimento) | estável; central operacional na tela Hoje (Produção + Expositores) publicada (PRD-05, ciclo 1, `d7961a2`); Expositores como consulta e correções |
 | Pedidos | Resumo, Pedidos por modalidade, compras presenciais, recebimento detalhado/reabertura (equivalente e custo por unidade-base), Solicitações (lote, histórico de compras), mensagem ao fornecedor, Dashboard de compras e Planejamento de Compras (ciclo 0, só para admin por padrão) | estável |
 | Clientes | cadastro e interesses; Encomendas integradas à Agenda/Dashboard | estável |
 | Agenda | calendário, tarefas/conclusão, aniversários e encomendas projetados | estável |
@@ -243,13 +243,6 @@ usuário ativo.
 - Migration: não (scripts de dados executados pelos proprietários). Complexidade: Baixa/Média.
 - **Recomendação:** só quando houver evidência ou decisão. · Conclusão: grupos decididos aplicados com simulação, gravação e auditoria.
 
-**PRO-05 — Edição em lote na tabela de Produtos (ciclo 1, Frente B)**
-- Produtos · D · **Bloco 1 aprovado (15/12/2026); Bloco 2 concluído** (código, testes e homologação local); aguarda Bloco 3 (`0087`) e Bloco 4 (publicação) · **P2** · Recomendável
-- Selecionar vários produtos (página, todos os resultados do filtro, seleção entre páginas) e alterar em uma só confirmação Seção, Categoria, Status, Participa de Produção e Controle de estoque, todos começando em "Manter atual". Unidade-base, identificadores e campos derivados ficam só na edição individual.
-- Proposta: `docs/operacoes-producao-produtos/PROPOSTA.md` (Frente B) e `mockup-produtos-edicao-lote.html`.
-- Migration: **sim**, na mesma `0087` (RPC `editar_produtos_lote`, atômica e com auditoria por produto e campo). Complexidade: Média. Sem bibliotecas.
-- **Recomendação:** executar no ciclo 1. · **Conclusão:** classificar ou ativar o estoque de 25 produtos em cerca de 6 cliques, com validação integral antes de gravar.
-
 **PED-02 — Número da NF nos pedidos recebidos**
 - Pedidos · D · já existe em compra presencial e em contas a pagar · P3 · Opcional
 - Registrar nº da NF no recebimento de pedidos regulares. Migration: sim (coluna). Complexidade: Baixa.
@@ -281,18 +274,6 @@ usuário ativo.
 - Sacos / Pedidos · D · lacuna conhecida desde a 0074 · P3 · Recomendável se compras presenciais de farinha forem frequentes
 - Hoje só o recebimento de pedido gera entrada de sacos. Migration: sim (ajuste na rotina da compra presencial, com guardas). Complexidade: Média.
 - **Recomendação:** ciclo 3, se confirmada a frequência.
-
-**PRD-05 — Central operacional de Produção e Expositores (ciclo 1, Frente A)**
-- Produção / Expositores · D · **Bloco 1 aprovado (15/12/2026); Bloco 2 concluído** (código, testes e homologação local); aguarda Bloco 3 (`0087`) e Bloco 4 (publicação) · **P2** · Indispensável para a rotina (feedback das funcionárias)
-- Unificar na tela Hoje o registro de produção concluída, o envio ao expositor, as reposições, as sobras e a renovação, em lista única com ações individuais e em lote. Hoje a quantidade e a sobra são digitadas duas vezes, em duas telas.
-- Proposta: `docs/operacoes-producao-produtos/PROPOSTA.md` (Frente A) e `mockup-producao-central.html`. Expositores fica como consulta, desempenho e correções.
-- Migration: **sim**, `0087` aditiva (RPC `registrar_operacoes_producao`; sem tabela, coluna ou permissão novas). Complexidade: Média/Alta. Sem bibliotecas.
-- **Ajustes do Bloco 2 (revisão final, 15/12/2026):**
-  - encerramento **só** pelas sobras informadas e gravadas, sem fechamento automático (seção 2.2);
-  - o turno é consolidado na própria gravação das sobras;
-  - nova fornada no mesmo turno, depois de um encerramento, reabre o turno com auditoria, soma e cria entrada nova, preservando o que já foi confirmado;
-  - sem mudança estrutural.
-- **Recomendação:** executar no ciclo 1. · **Conclusão:** registrar e expor 10 produtos com 10 quantidades e 1 gravação, sem trocar de tela; sobras uma única vez, com PEPS; tudo ou nada. **Só é concluído após a publicação e a validação em produção.**
 
 **PRD-02 — Demanda efetiva com sobra negativa (caso Francês 09/06)**
 - Produção · D · "resolução explicitamente adiada"; a investigar se a sugestão atual já trata · P4 · Opcional
@@ -393,6 +374,8 @@ Itens que aparecem como pendentes em registros antigos, mas foram implementados 
 | **SAC-01** Estoque mínimo de sacos fechados | concluído em 15/12/2026 (mínimo em sacos no Estoque; saldo vindo de Sacos Fechados) | `01449a4` |
 | **PRD-01** Busca por código G3 nos produtos | concluído em 15/12/2026 (busca por nome, código G3 e EAN) | `01449a4` |
 | `ResumoPrecos.js` sem uso | removido | `01449a4` |
+| **PRD-05** Central operacional de Produção e Expositores na tela Hoje (registro, exposição, reposição, sobras com PEPS, zero sobras e renovação numa gravação; encerramento só pelas sobras confirmadas) | concluído em 16/12/2026 (ciclo 1). 0087 aplicada; homologação 24/24; publicado e conferido em produção | `d7961a2` |
+| **PRO-05** Edição em lote na tabela de Produtos (Seção, Categoria, Status, Participa de Produção, Controle de estoque) | concluído em 16/12/2026 (ciclo 1). Auditoria por produto e campo; PRO-06 segue como sugestão | `d7961a2` |
 
 Módulos inteiros concluídos e estáveis: ver seção 3.
 
@@ -404,7 +387,7 @@ Módulos inteiros concluídos e estáveis: ver seção 3.
 | Ciclo | Conteúdo | Por quê | Banco | Esforço |
 |---|---|---|---|---|
 | **0 — Produtos, Ficha Técnica, Estoque, Unidades e Compras** (**ENCERRADO em 15/12/2026**: Blocos 1–4 concluídos; publicado em `01449a4`/`e174ccc`; remanescentes em OPE-01 e PRO-04) | PRO-01, PRO-02, PRO-03, EST-02, PED-03 (ampliado), PED-04, PRD-01, SAC-01 e reorganização do REL-01. Detalhes na seção 16. | cadastro único, preços confiáveis (38,5% do histórico sem fator), estoque para compras e planejamento | 2 migrations (`0085` estoque e solicitações; `0086` apresentações e regularização) + scripts de dados confirmados | alto |
-| **1 — Otimizações Operacionais de Produção, Expositores e Produtos** (**em andamento:** Bloco 1 aprovado; **Bloco 2 concluído e revisado** em 15/12/2026; aguarda a execução do Bloco 3) | PRD-05 (Frente A: central operacional na tela Hoje) e PRO-05 (Frente B: edição em lote de Produtos). Detalhes na seção 17 | feedback das funcionárias: excesso de cliques, etapas e telas na rotina diária; manutenção do cadastro unificado | 1 migration aditiva (`0087`, 2 RPCs) | médio/alto |
+| **1 — Otimizações Operacionais de Produção, Expositores e Produtos** (**ENCERRADO em 16/12/2026**: Blocos 1–4 concluídos; `0087` aplicada; publicado em `d7961a2`) | PRD-05 (Frente A: central operacional na tela Hoje) e PRO-05 (Frente B: edição em lote de Produtos). Detalhes na seção 17 | feedback das funcionárias: excesso de cliques, etapas e telas na rotina diária; manutenção do cadastro unificado | 1 migration aditiva (`0087`, 2 RPCs) | médio/alto |
 | **2 — Segurança, infraestrutura e cadastros** (antigo ciclo 1) | SEG-01, CAD-01, INF-02, INF-04 (+ INF-01 pela usuária na Vercel) | baixo custo, elimina riscos reais e evita bloqueio futuro em cadastros | não | baixo |
 | **3 — Sacos Fechados (remanescente)** (antigo ciclo 2) | SAC-02 (+ SAC-03 se confirmado); PED-03 e SAC-01 foram concluídos no ciclo 0 | benefício operacional direto usando dados que já existem | SAC-03, se aprovado | baixo/médio |
 | **4 — Relatórios e exportações** (antigo ciclo 3) | REL-01 (Fornecedores, Histórico e Planejamento); PRD-01 foi concluído no ciclo 0 | pedido antigo; reaproveita a exportação existente | não | baixo/médio |
@@ -412,8 +395,8 @@ Módulos inteiros concluídos e estáveis: ver seção 3.
 | Manutenção (a qualquer momento, sem desenvolvimento) | INF-03 (com autorização), VAL-01, VAL-02, VAL-03, OPE-01 | organização e encerramento formal | não | baixo |
 
 - **Ciclo 0:** encerrado em 15/12/2026. As regularizações remanescentes seguem na operação (OPE-01).
-- **Ciclo 1 (em andamento):** Bloco 1 aprovado e Bloco 2 concluído e revisado em 15/12/2026 (regra permanente da seção 2.2); `0087` definitiva aguardando a execução do Bloco 3. **Nada desta frente está concluído** antes da publicação e da validação em produção (Blocos 3 e 4).
-- **Ciclo 2:** segurança, infraestrutura e cadastros (CAD-01 e SEG-01 em especial). Fica no planejamento e **não é executado nesta etapa**.
+- **Ciclo 1:** encerrado em 16/12/2026 (publicado em `d7961a2`). A avaliação de usabilidade pelos proprietários acontece no uso prático e não impede o encerramento técnico. Regra permanente da seção 2.2 vale para todos os ciclos seguintes.
+- **Ciclo 2 (próximo):** segurança, infraestrutura e cadastros (CAD-01 e SEG-01 em especial). **Não iniciado**: aguarda orientação dos proprietários.
 - **Ciclo 3:** reduzido a SAC-02 e SAC-03 (PED-03 e SAC-01 concluídos no ciclo 0), sem benefício comprovado agora.
 - **Ciclo 4:** do REL-01 ficam Fornecedores, Histórico e Planejamento (PRD-01 concluído no ciclo 0).
 - **Vale a pena:** ciclos 2, 3 e 4.
@@ -428,9 +411,11 @@ Módulos inteiros concluídos e estáveis: ver seção 3.
 
 **Ciclo 1 (v2.2):** entrou PRO-06 (E, P4: auditoria da edição individual de Produtos).
 
-**Por categoria:** A 2 · B 4 · C 6 · D 20 · E 7 → **39 itens ativos**. Além deles: 10 adiados ou excluídos em F; 1 dispensável fora das categorias ativas (DSH-01); e, em G, 18 registros antigos confirmados como concluídos, mais os 8 do ciclo 0.
+**Ciclo 1 (v2.4, encerrado em 16/12/2026):** PRD-05 e PRO-05 foram para G.
 
-**Por prioridade (A–E):** P1 0 · P2 6 (PRD-05, PRO-05, CAD-01, SEG-01, INF-01, FOL-01*) · P3 18 · P4 13 · sem prioridade 2 (dispensáveis SEG-02 e INF-05). *FOL-01 é P2 só se houver pagamento quinzenal hoje.
+**Por categoria:** A 2 · B 4 · C 6 · D 18 · E 7 → **37 itens ativos**. Além deles: 10 adiados ou excluídos em F; 1 dispensável fora das categorias ativas (DSH-01); e, em G, 18 registros antigos confirmados como concluídos, mais os 8 do ciclo 0 e os 2 do ciclo 1.
+
+**Por prioridade (A–E):** P1 0 · P2 4 (CAD-01, SEG-01, INF-01, FOL-01*) · P3 18 · P4 13 · sem prioridade 2 (dispensáveis SEG-02 e INF-05). *FOL-01 é P2 só se houver pagamento quinzenal hoje.
 
 **Por módulo (A–E):**
 
@@ -441,8 +426,8 @@ Módulos inteiros concluídos e estáveis: ver seção 3.
 | Escalas / Ponto | ESC-01, VAL-01, VAL-03 (3) |
 | Folha / Documentos | FOL-01, FOL-02, FOL-03, FOL-05, DOC-01, DOC-02 (6) |
 | Compras / Catálogo / Financeiro | PED-01, PED-02, CAT-01, CAT-02, FIN-01 (5) |
-| Produtos / Estoque / Compras (remanescentes do ciclo 0 e ciclo 1) | OPE-01, PRO-04, PRO-05, PRO-06 (4) |
-| Produção / Expositores / Sacos | PRD-02, PRD-03, PRD-04, PRD-05, SAC-02, SAC-03 (6) |
+| Produtos / Estoque / Compras (remanescentes do ciclo 0 e ciclo 1) | OPE-01, PRO-04, PRO-06 (3) |
+| Produção / Expositores / Sacos | PRD-02, PRD-03, PRD-04, SAC-02, SAC-03 (5) |
 | Exportações | REL-01 (1) |
 | Notificações | VAL-02, NOT-01 (2) |
 | Importações G3 / BI | G3-01, G3-02, G3-03 (3) |
@@ -452,8 +437,8 @@ Módulos inteiros concluídos e estáveis: ver seção 3.
 
 | ID | Categoria | Prioridade | Status | Ciclo | Concluído em | Commit |
 |---|---|---|---|---|---|---|
-| PRD-05 | D | P2 | **ciclo 1: Bloco 2 concluído** (aguarda Bloco 3 `0087` e Bloco 4) | 1 | | |
-| PRO-05 | D | P2 | **ciclo 1: Bloco 2 concluído** (aguarda Bloco 3 `0087` e Bloco 4) | 1 | | |
+| PRD-05 | D | P2 | **concluído** (G) | 1 | 16/12/2026 | `d7961a2` |
+| PRO-05 | D | P2 | **concluído** (G) | 1 | 16/12/2026 | `d7961a2` |
 | CAD-01 | A | P2 | aberto | 2 | | |
 | SEG-01 | C | P2 | aberto | 2 | | |
 | INF-01 | C | P2 | a conferir (usuária) | 2 | | |
@@ -592,9 +577,9 @@ fica fora deste arquivo.
   - **sequência:** Bloco 3 = 0085/0086 + R1, R3, R4, R5 (compatíveis com o frontend publicado); Bloco 4 = publicação, depois R2 (depende das telas novas) e os ajustes de cadastro nas telas (bobina, palito, saco de lixo, habituais, Estoque, permissões reais);
   - novo teste `supabase/tests/0086_regularizacao_historico.test.mjs` (4/4) e variável `PADOCA_EXTRAS_DEPOIS` para rodar suítes antigas com as migrations novas por cima.
 
-## 17. Ciclo 1 — Otimizações Operacionais de Produção, Expositores e Produtos (EM ANDAMENTO)
+## 17. Ciclo 1 — Otimizações Operacionais de Produção, Expositores e Produtos (ENCERRADO em 16/12/2026)
 
-> **Situação (v2.3, 15/12/2026):** **Bloco 1 aprovado** pelos proprietários (propostas técnica, funcional e visual + 6 decisões de negócio) e **Bloco 2 concluído e revisado**: desenvolvimento, testes e homologação local das duas frentes, com os ajustes da revisão final; `0087` **definitiva** e auditorias PRE/POS preparadas em `G:\Meu Drive\Sistema\Bloco 3 - Banco de Dados\Ciclo 1 - 0087\`, aguardando a execução manual pelos proprietários. **Nada foi aplicado no banco de produção, publicado ou enviado ao GitHub.** Nenhuma funcionalidade está concluída antes da validação em produção.
+> **Situação (v2.4, 16/12/2026): ENCERRADO.** Blocos 1–4 concluídos. **Bloco 3** (pelos proprietários): PRE 8/8 e POS 9/9 só OK/INFO; 4 funções SECURITY INVOKER, executáveis por authenticated e não por anon; PRE 3/6/7/8 = POS 6/7/8/9 (todos os md5 idênticos); quantitativos preservados (1.297 registros de produção, 1 turno aberto, 0 reabertos, 981 entradas no expositor, 20 abertas, 666 produtos, 74 receitas/62 de expositor, 44 produtos_estoque, 87 permissões, 133 por perfil, 102 individuais, das quais 12 nas permissões usadas pela 0087, respeitadas sem alteração). **Bloco 4:** homologação 24/24, commit `d7961a2`, Vercel Production buildId `y1ohtuWEzfo75gdMWafXF`. Usabilidade avaliada pelos proprietários no uso prático. Roteiro das funcionárias: `docs/operacoes-producao-produtos/roteiro-funcionarias.html`.
 >
 > Detalhes: `docs/operacoes-producao-produtos/PROPOSTA.md` (v1.2; §24 = revisão final), `mockup-producao-central.html` (10 cenários) e `mockup-produtos-edicao-lote.html` (8 cenários).
 

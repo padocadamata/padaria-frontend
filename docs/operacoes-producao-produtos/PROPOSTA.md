@@ -1,12 +1,11 @@
 # Ciclo 1 — Otimizações Operacionais de Produção, Expositores e Produtos
 
-> **Bloco 1 aprovado (15/12/2026) · Bloco 2 concluído e revisado (15/12/2026).**
+> **CICLO 1 ENCERRADO (16/12/2026).** Blocos 1–4 concluídos; `0087` aplicada pelos proprietários; publicado em `d7961a2` (Vercel Production `y1ohtuWEzfo75gdMWafXF`).
 >
-> - **Versão:** 1.2, de 15/12/2026 (v1.1 = Bloco 2; v1.0 = proposta do Bloco 1).
-> - **Situação:** desenvolvimento, testes e homologação local concluídos, incluindo a revisão final dos proprietários. A migration `0087` definitiva e as auditorias PRE/POS estão preparadas e **não foram aplicadas**. Aguarda a execução manual do Bloco 3 pelos proprietários e depois a autorização do Bloco 4 (publicação).
-> - **Nada foi aplicado no banco de produção, publicado nem enviado ao GitHub.**
+> - **Versão:** 1.3, de 16/12/2026 (v1.2 = revisão final do Bloco 2; v1.1 = Bloco 2; v1.0 = proposta do Bloco 1).
 > - **Regra permanente (§24.1):** nenhuma exposição pode ser encerrada, nem gerar vendas estimadas definitivas, sem o lançamento explícito e a confirmação das sobras.
-> - **Onde está cada coisa:** §24 (revisão final) prevalece sobre o §23 (Bloco 2), que prevalece sobre as seções 1–22 (proposta do Bloco 1).
+> - **Registro da publicação:** §25.
+> - **Onde está cada coisa:** §25 (publicação) e §24 (revisão final) prevalecem sobre o §23 (Bloco 2), que prevalece sobre as seções 1–22 (proposta do Bloco 1).
 >
 > **Itens do Plano Diretor:** PRD-05 (Frente A) e PRO-05 (Frente B), descritos em `docs/BACKLOG.md` v2.2.
 >
@@ -1125,3 +1124,110 @@ Rodar de preferência fora do horário de lançamentos, para que a linha "Dados"
 - gravação coletiva.
 
 Será entregue na publicação.
+
+## 25. Bloco 3 e Bloco 4 — aplicação, publicação e encerramento (16/12/2026)
+
+### 25.1 Bloco 3 (executado pelos proprietários)
+
+- **PRE:** 8 de 8 verificações com OK ou INFO.
+- **Migration 0087:** aplicada com sucesso.
+- **POS:** 9 de 9 verificações com OK ou INFO.
+  - As 4 funções novas estão instaladas, todas SECURITY INVOKER.
+  - Podem ser executadas por authenticated e não por anon.
+- **Comparação PRE × POS:** todas as linhas comparadas são idênticas (PRE 3 = POS 6, PRE 6 = POS 7, PRE 7 = POS 8, PRE 8 = POS 9), com todos os md5 iguais.
+
+**Quantitativos preservados:**
+
+| Item | Quantidade |
+|---|---|
+| Registros de produção | 1.297 |
+| Turnos abertos | 1 |
+| Turnos reabertos | 0 |
+| Entradas no expositor | 981 (20 abertas) |
+| Produtos | 666 |
+| Receitas | 74 (62 de expositor) |
+| Registros de `produtos_estoque` | 44 |
+| Permissões | 87 |
+| Permissões por perfil | 133 |
+| Permissões individuais | 102 |
+
+**Permissões:** o perfil operacional tem tudo o que a nova rotina usa, inclusive `producao.cancelar`. Há **12 exceções individuais** nas permissões usadas pela 0087.
+- Tanto o banco (`has_permissao`) quanto a tela (`useAuth`, mesma ordem de resolução da 0016) as respeitam.
+- Nenhuma permissão foi alterada.
+
+**Identidade da migration:** o arquivo aplicado (`02_0087_migration.sql`) e o do repositório têm o mesmo conteúdo. A diferença está só na quebra de linha CRLF/LF que o Git normaliza: o md5 sem `\r` é igual nos dois (`5e7dd169…`).
+
+### 25.2 Homologação complementar (antes da publicação)
+
+Os 10 cenários pendentes e o novo A20 foram executados em blocos sequenciais, com um único servidor e o Chrome encerrado ao fim de cada bloco. **Todos deram OK.**
+
+| Cenários | O que conferem |
+|---|---|
+| A14 e A15 | Celular: preenchimento e gravação |
+| A16 | Expositores: só consulta, desempenho e correções |
+| A17 | Dashboard: só o que exige ação |
+| A18 | Abrir, atualizar duas vezes, trocar turno e filtro, e abrir e fechar o Detalhes não gera **nenhuma** chamada de gravação na rede. A prova de que a captura funciona: no A19, uma gravação real aparece como exatamente 1 chamada |
+| A19 | Seleção e filtros (ver §25.3, item 3.4) |
+| A20 (novo) | Histórico durante uma nova fornada |
+| B01 a B04 | Produtos em lote, no computador e no celular |
+| A06 | Regressão específica do Zero sobras, porque a seleção mudou |
+
+**Resultado definitivo: 24 de 24 cenários OK.**
+- 13 na revisão anterior e 11 nesta rodada;
+- mais a regressão do A06.
+
+**Incidente de ambiente:** um servidor de homologação da véspera continuava vivo na porta 3921 e servia o build antigo. Ele foi identificado, encerrado e a rodada foi repetida. Não era defeito do sistema.
+
+### 25.3 Pontos de atenção
+
+| Ponto | Resultado |
+|---|---|
+| 3.1 Regra de encerramento | Confirmada. Não existe nenhum código de fechamento por data ou abertura de tela: a palavra `turnos_fechados` não aparece em nenhum bundle publicado. Os testes de banco A14 e A–E e a homologação A18 comprovam isso |
+| 3.2 Indicadores na nova fornada | O turno reaberto mantém as sobras e vendas já confirmadas, que não são apagadas nem duplicadas (teste "Ajuste"). **Correção feita:** o Histórico mostrava "% Venda" calculado sobre uma produção ainda pendente. Agora, para turno não fechado, mostra "N (parcial)" no Vendido e deixa o % em branco (homologação A20). O Dashboard trata a nova fornada como operação normal. O Planejamento lê só turnos fechados: o turno reaberto sai da média só até as sobras da nova fornada serem lançadas, e isso não afeta a sugestão do dia, que usa semanas anteriores. Mantido assim por ser o mais simples e seguro: nunca mistura resultado confirmado com quantidade pendente |
+| 3.3 Exposições legadas (20 abertas) | Teste de banco "Legado" e teste puro novos. As entradas abertas de turnos já fechados aparecem na central com o aviso "Dia anterior" e continuam abertas até as sobras. A nova produção e a reposição funcionam ao lado delas, e as sobras gravadas as encerram pelo PEPS. **O turno antigo fechado não muda**: nem sobra, nem venda, nem produção, sem nada retroativo nem duplicado. Nenhuma regularização em massa foi feita |
+| 3.4 Seleção × gravação | Digitar não marca a linha. A barra diz "Ao gravar (N produtos preenchidos, selecionados ou não)" e destaca "N fora do filtro". **Novo:** ao desmarcar uma linha preenchida, aparece o aviso "<produto> continua preenchido e SERÁ gravado. A seleção serve só para o Zero sobras; para não gravar esta linha, apague os valores." Não há confirmação adicional (homologação A19) |
+| 3.5 Permissões e segurança | As 12 exceções individuais valem igualmente no banco e na tela, e nada foi ampliado. A atomicidade, a concorrência (inclusive com as funções excepcionais), a auditoria e a proteção contra gravação duplicada estão cobertas pelos testes de banco (23 de 23) |
+
+### 25.4 Testes finais
+
+| Conjunto | Resultado |
+|---|---|
+| Banco (cadeia real 0001–0087) | **23 de 23** (o teste "Legado" é novo) |
+| Regras puras | **18 de 18** |
+| Regressão das regras de Produção | **31 de 31** (na cópia com dependências completas) |
+| Referências indefinidas | nenhuma |
+| Build de produção | sem erros nem avisos (`/producao` 13,3 kB; `/producao/historico` 8,86 kB; `/catalogo` 13,7 kB) |
+
+### 25.5 Publicação
+
+- **Staging seletivo:** 41 arquivos do ciclo 1, sem capturas, dados de homologação, credenciais nem arquivos de outras frentes.
+- **Commit:** `d7961a2`, enviado a `main` sem force push.
+- **Vercel:** status "success" no deploy `9tJ9HbNJUqvtGzVV6c3NARdWMRKj`; Production buildId `y1ohtuWEzfo75gdMWafXF`.
+
+**Verificações em produção, sem login e sem criar dados:**
+- As rotas `/producao`, `/producao/historico`, `/producao/expositores`, `/producao/planejamento`, `/producao/sacos`, `/dashboard`, `/financeiro` e `/catalogo` estão no manifest do build publicado.
+- As rotas protegidas respondem 307 para o login, como antes. `/catalogo` responde 200, como antes: é a lacuna já registrada em SEG-01.
+- Os bundles publicados contêm as funções novas (`registrar_operacoes_producao` em `/producao`, `editar_produtos_lote` em `/catalogo`), o texto "selecionados ou não" e o "(parcial)" do Histórico.
+
+**Conferência logada:** a validação com login é feita pelos proprietários no uso real. Por regra, o Claude não digita senhas e não cria lançamentos fictícios em produção.
+
+### 25.6 Limitações e pendências operacionais
+
+- **PEPS:** é estimativa operacional, como foi aprovado.
+- **Nova fornada depois de um encerramento:** exige `producao.cancelar`.
+  - O perfil operacional tem essa permissão, mas as 12 exceções individuais podem retirá-la de alguém.
+  - Nesse caso, a tela explica o motivo e nada é gravado.
+  - Enquanto as sobras da nova fornada não são lançadas, o Histórico mostra o turno como "Reaberto", com o vendido parcial.
+- **Turnos legados:** continuam sem fechamento automático, pela regra. As 20 entradas abertas são encerradas com as próximas sobras dos produtos.
+- **Conferência com login e usabilidade:** ficam com os proprietários, no uso prático. Isso não impede o encerramento técnico.
+- **PRO-06** (auditoria da edição individual de Produtos): continua como melhoria futura.
+
+### 25.7 Roteiro das funcionárias
+
+O caminho definitivo é `docs/operacoes-producao-produtos/roteiro-funcionarias.html`, versionado em `d7961a2`.
+
+Há uma cópia para imprimir em `G:\Meu Drive\Sistema\Plano Diretor - consulta\Ciclo 1 - roteiro das funcionarias.html`. É uma página A4, que também abre no celular.
+
+### 25.8 Situação final
+
+**PRD-05 e PRO-05 estão concluídos** e foram movidos para G no BACKLOG v2.4. O **Ciclo 1 está encerrado**. O Ciclo 2 não foi iniciado e aguarda orientação.
