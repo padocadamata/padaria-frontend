@@ -550,13 +550,16 @@ function HistoricoConteudo() {
   }
 
   // UMA definição de colunas para tabela (desktop) e cartões (mobile).
+  // Turno não fechado (ex.: reaberto para nova fornada, ciclo 1): o vendido
+  // mostrado é só o já confirmado ("parcial") e o % fica em branco até as
+  // sobras da nova fornada serem lançadas -- nunca um % sobre produção pendente.
   const colunas = [
     { chave: 'data', rotulo: 'Data', semQuebra: true, mobile: 'titulo', cartaoOrdem: 1, ordenavel: { tipo: 'data', campoConsulta: CAMPOS_ORDENACAO.data }, render: (r) => formatarDataExibicao(r.data) },
     { chave: 'produto', rotulo: 'Produto', mobile: 'titulo', cartaoOrdem: 0, render: (r) => receitaNomePorId[r.receita_id] || r.receita_id },
     { chave: 'turno', rotulo: 'Turno', mobile: 'titulo', cartaoOrdem: 2, ordenavel: { campoConsulta: CAMPOS_ORDENACAO.turno }, render: (r) => TURNO_LABEL[r.turno] || r.turno },
     { chave: 'produzido', rotulo: 'Produzido', alinhar: 'direita', ordenavel: { tipo: 'numero', campoConsulta: CAMPOS_ORDENACAO.produzido }, render: (r) => r.quantidade_produzida },
-    { chave: 'vendido', rotulo: 'Vendido', alinhar: 'direita', ordenavel: { tipo: 'numero', campoConsulta: CAMPOS_ORDENACAO.vendido }, render: (r) => r.quantidade_vendida ?? '—' },
-    { chave: 'percentual', rotulo: '% Venda', alinhar: 'direita', render: (r) => formatarPercentualVenda(r.quantidade_vendida, r.quantidade_produzida) },
+    { chave: 'vendido', rotulo: 'Vendido', alinhar: 'direita', ordenavel: { tipo: 'numero', campoConsulta: CAMPOS_ORDENACAO.vendido }, render: (r) => (r.status !== 'fechado' && r.quantidade_vendida != null ? `${r.quantidade_vendida} (parcial)` : r.quantidade_vendida ?? '—') },
+    { chave: 'percentual', rotulo: '% Venda', alinhar: 'direita', render: (r) => (r.status !== 'fechado' ? '—' : formatarPercentualVenda(r.quantidade_vendida, r.quantidade_produzida)) },
     { chave: 'sobra', rotulo: 'Sobra total', alinhar: 'direita', ordenavel: { tipo: 'numero', campoConsulta: CAMPOS_ORDENACAO.sobra }, render: (r) => r.sobra_total ?? '—' },
     {
       chave: 'status',

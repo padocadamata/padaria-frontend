@@ -1,0 +1,113 @@
+/* Edição em lote na tabela de Produtos (Ciclo 1, PRO-05). Só tokens do DS. */
+
+.secundario {
+  color: var(--ds-text-muted);
+  font-size: var(--ds-fs-aux);
+}
+
+.loteGrade {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--ds-sp-3);
+  margin: var(--ds-sp-3) 0;
+}
+
+.loteMudou {
+  border-color: var(--ds-primary) !important;
+  background: var(--ds-primary-soft) !important;
+  font-weight: var(--ds-fw-semibold);
+}
+
+.loteEfeito {
+  display: block;
+  margin-top: 2px;
+  color: var(--ds-text-muted);
+  font-size: var(--ds-fs-aux);
+}
+
+.loteResumo {
+  background: var(--ds-surface-muted);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-md);
+  padding: var(--ds-sp-2) var(--ds-sp-3);
+  font-size: var(--ds-fs-label);
+  margin-bottom: var(--ds-sp-3);
+}
+
+.loteResumo ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+
+.loteRodape {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--ds-sp-2);
+  margin-top: var(--ds-sp-3);
+}
+
+/* Barra de seleção acima da tabela */
+.selecao {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px var(--ds-sp-3);
+  align-items: center;
+  background: var(--ds-primary-soft);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-md);
+  padding: var(--ds-sp-2) var(--ds-sp-3);
+  margin-bottom: var(--ds-sp-2);
+  font-size: var(--ds-fs-label);
+}
+
+.selecaoAcoes {
+  margin-left: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-sp-2);
+  align-items: center;
+}
+
+.link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--ds-primary);
+  font: inherit;
+  font-weight: var(--ds-fw-semibold);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.alerta {
+  color: var(--ds-warning);
+  font-weight: var(--ds-fw-semibold);
+}
+
+.ofertaTodos {
+  background: var(--ds-info-soft);
+  color: var(--ds-info);
+  border-radius: var(--ds-radius-md);
+  padding: var(--ds-sp-2) var(--ds-sp-3);
+  margin-bottom: var(--ds-sp-2);
+  font-size: var(--ds-fs-label);
+}
+
+@media (max-width: 768px) {
+  .loteGrade {
+    grid-template-columns: 1fr;
+  }
+
+  .selecao {
+    position: sticky;
+    bottom: calc(var(--ds-bottomnav-h) + var(--ds-sp-2));
+    z-index: 15;
+    box-shadow: var(--ds-shadow-md);
+  }
+
+  .selecaoAcoes {
+    margin-left: 0;
+    width: 100%;
+  }
+}

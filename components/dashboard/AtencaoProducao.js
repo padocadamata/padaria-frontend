@@ -5,10 +5,11 @@ import Card from '../ui/Card';
 import Badge from '../ui/Badge';
 import Icon from '../ui/Icon';
 import { cx } from '../../lib/design/cx';
+import { dataLocalHoje } from '../../lib/data/dataLocal';
+import { motivoPendenciaProducao } from '../../lib/producao/operacoesCentral';
 import styles from './dashboard.module.css';
 
 const TURNO_LABEL = { manha: 'Manhã', tarde: 'Tarde' };
-const STATUS_LABEL = { aberto: 'Aberto', reaberto: 'Reaberto' };
 const LIMITE_VISIVEL = 5;
 
 function formatarDataExibicao(dataYYYYMMDD) {
@@ -16,11 +17,12 @@ function formatarDataExibicao(dataYYYYMMDD) {
   return `${dia}/${mes}/${ano}`;
 }
 
-// Bloco "Atenção" — produções pendentes. Reaproveita exatamente o mesmo
-// critério já usado em pages/producao/historico.js (status <> 'fechado'
-// == aberto ou reaberto == pendente) — nenhum conceito novo. Pendências
-// antigas não somem sozinhas: sem filtro de data, aparecem até serem
-// resolvidas no próprio módulo de Produção. Reaproveita producao.
+// Bloco "Atenção" — produções que EXIGEM AÇÃO (Ciclo 1, PRD-05): turnos em
+// correção, turnos sem expositor de dias anteriores sem sobras, exposições
+// atrasadas e produção de dia anterior não exposta. A exposição normal
+// dentro do prazo e os turnos do próprio dia não são pendência (critério em
+// lib/producao/operacoesCentral.js, motivoPendenciaProducao). Pendências
+// antigas não somem sozinhas: aparecem até serem resolvidas na tela Hoje. Reaproveita producao.
 // visualizar (RLS já existente) — este componente só é renderizado pelo
 // Dashboard quando o usuário já tem essa permissão.
 export default function AtencaoProducao() {
@@ -39,7 +41,7 @@ export default function AtencaoProducao() {
       const [registrosResp, receitasResp] = await Promise.all([
         supabase
           .from('producao_registros')
-          .select('id, data, turno, receita_id, status')
+          .select('id, data, turno, receita_id, status, quantidade_produzida')
           .neq('status', 'fechado')
           .order('data', { ascending: true }),
         // Sem filtro de ativo (igual ao comportamento anterior à
@@ -50,12 +52,23 @@ export default function AtencaoProducao() {
         // aqui -- LEFT embed (produtos, sem !inner) + fallback
         // produto.nome ?? receita.nome, mesmo princípio pedido para o
         // contexto histórico de pages/producao/historico.js.
-        supabase.from('receitas').select('id, nome, produtos(nome)'),
+        supabase.from('receitas').select('id, nome, controlar_expositor, produtos(nome)'),
       ]);
+      // Entradas no expositor SÓ dos turnos não fechados (poucos). Sem
+      // permissão de Expositores a lista vem vazia e o turno de expositor de
+      // dia anterior aparece como "não exposto" -- nunca esconde pendência.
+      const idsPendentes = (registrosResp.data || []).map((r) => r.id);
+      const lotesResp = idsPendentes.length
+        ? await supabase
+            .from('producao_expositor_detalhado')
+            .select('producao_registro_id, quantidade_enviada, concluido_em, data_prevista_retirada')
+            .in('producao_registro_id', idsPendentes)
+        : { data: [], error: null };
 
       if (!efeitoAtivo) return;
 
       const primeiroErro = registrosResp.error || receitasResp.error;
+      // Lotes são complemento: em erro (ex.: sem permissão) seguem vazios.
       if (primeiroErro) {
         console.error('Erro ao carregar pendências de produção:', primeiroErro);
         setErro('Não foi possível carregar as pendências de produção.');
@@ -65,12 +78,23 @@ export default function AtencaoProducao() {
       }
 
       const mapa = {};
+      const expositor = new Set();
       for (const r of receitasResp.data || []) {
         mapa[r.id] = r.produtos?.nome ?? r.nome;
+        if (r.controlar_expositor) expositor.add(r.id);
       }
+      const lotesPor = new Map();
+      for (const l of (lotesResp.error ? [] : lotesResp.data) || []) {
+        if (!lotesPor.has(l.producao_registro_id)) lotesPor.set(l.producao_registro_id, []);
+        lotesPor.get(l.producao_registro_id).push(l);
+      }
+      const hoje = dataLocalHoje();
+      const comMotivo = (registrosResp.data || [])
+        .map((r) => ({ ...r, motivo: motivoPendenciaProducao(r, { expositor: expositor.has(r.receita_id), lotesDoRegistro: lotesPor.get(r.id) || [], hoje }) }))
+        .filter((r) => r.motivo);
 
       setReceitaNomePorId(mapa);
-      setPendencias(registrosResp.data || []);
+      setPendencias(comMotivo);
       setCarregando(false);
     }
 
@@ -96,7 +120,7 @@ export default function AtencaoProducao() {
           <ul className={styles.lista}>
             {visiveis.map((pendencia) => (
               <li key={pendencia.id}>
-                <Link href="/producao/historico" className={cx(styles.item, styles.itemLink, styles.itemAviso)}>
+                <Link href="/producao" className={cx(styles.item, styles.itemLink, styles.itemAviso)}>
                   <span className={styles.itemIcone}>
                     <Icon nome="alert" tamanho={18} />
                   </span>
@@ -108,8 +132,8 @@ export default function AtencaoProducao() {
                       {formatarDataExibicao(pendencia.data)} · {TURNO_LABEL[pendencia.turno] || pendencia.turno}
                     </span>
                   </span>
-                  <Badge tom={pendencia.status === 'reaberto' ? 'danger' : 'warning'}>
-                    {STATUS_LABEL[pendencia.status] || pendencia.status}
+                  <Badge tom={pendencia.status === 'reaberto' || pendencia.motivo === 'Exposição atrasada' ? 'danger' : 'warning'}>
+                    {pendencia.motivo}
                   </Badge>
                 </Link>
               </li>
@@ -117,7 +141,7 @@ export default function AtencaoProducao() {
           </ul>
 
           {restantes > 0 && (
-            <Link href="/producao/historico" className={styles.mais}>
+            <Link href="/producao" className={styles.mais}>
               + {restantes} outras pendências
             </Link>
           )}

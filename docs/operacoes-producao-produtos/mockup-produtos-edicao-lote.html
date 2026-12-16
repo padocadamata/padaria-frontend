@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Produtos em lote — mockup</title>
+<style>
+:root{
+  --ds-font: system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --ds-primary:#0e3d3a; --ds-primary-hover:#0a2e2c; --ds-primary-soft:#dcebe9; --ds-secondary:#ab5d36; --ds-secondary-soft:#f6e6dc;
+  --ds-bg:#eaf7e8; --ds-surface-muted:#f5faf4; --ds-border:#d5e0d3; --ds-border-strong:#7d8d8a; --ds-text-muted:#4d5957;
+  --ds-success:#066100; --ds-success-soft:#e2f1e1; --ds-danger:#C62828; --ds-danger-soft:#fbe9e9; --ds-danger-border:#ecbcbc;
+  --ds-warning:#8a5300; --ds-warning-soft:#fcefd3; --ds-warning-border:#e8c77a; --ds-info:#1e5c8a; --ds-info-soft:#e3eff8; --ds-neutral:#38443f; --ds-neutral-soft:#e9eeed;
+  --ds-radius-sm:6px; --ds-radius-md:8px; --ds-radius-lg:12px; --ds-shadow-md:0 4px 12px rgba(14,61,58,.12); --ds-shadow-modal:0 12px 32px rgba(0,0,0,.24);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--ds-font);font-size:14px;line-height:1.5;background:var(--ds-bg);color:#000}
+button,input,select{font:inherit}
+.mock-top{background:#fff;border-bottom:1px solid var(--ds-border);padding:8px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;top:0;z-index:50}
+.mock-top strong{color:var(--ds-secondary)} .sp{flex:1}
+.seg{display:inline-flex;border:1px solid var(--ds-border-strong);border-radius:var(--ds-radius-md);overflow:hidden}
+.seg button{border:0;background:#fff;padding:6px 12px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ds-primary);color:#fff}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;padding:16px;max-width:1560px;margin:0 auto}
+.layout.mobile{grid-template-columns:400px minmax(0,1fr)}
+.frame{min-width:0}
+.mobile .frame{width:390px;border:10px solid #1d2624;border-radius:28px;height:820px;overflow:auto;background:var(--ds-bg)}
+.roteiro{background:#fff;border:1px solid var(--ds-border);border-radius:var(--ds-radius-lg);padding:16px;align-self:start;position:sticky;top:64px;max-height:calc(100vh - 80px);overflow:auto}
+.roteiro h2{font-size:16px;margin:0 0 8px} .roteiro ol{padding-left:20px;margin:0}
+.roteiro li button{background:none;border:0;padding:2px 0;color:var(--ds-primary);text-decoration:underline;cursor:pointer;text-align:left}
+.roteiro li button.ativo{font-weight:700;color:var(--ds-secondary)}
+.cenario-texto{margin-top:12px;padding:12px;background:var(--ds-surface-muted);border:1px solid var(--ds-border);border-radius:var(--ds-radius-md);font-size:13px}
+.cenario-texto p{margin:0 0 6px}
+.app{padding:16px} .mobile .app{padding:12px 12px 110px}
+.page-h{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
+.page-h h1{font-size:24px;margin:0;color:var(--ds-primary)} .mobile .page-h h1{font-size:20px}
+.page-h p{margin:2px 0 12px;color:var(--ds-text-muted);flex-basis:100%}
+.subnav{display:flex;gap:4px;border-bottom:1px solid var(--ds-border);margin-bottom:12px;overflow-x:auto}
+.subnav a{padding:8px 12px;color:var(--ds-text-muted);text-decoration:none;white-space:nowrap;border-bottom:3px solid transparent}
+.subnav a.ativo{color:var(--ds-primary);border-color:var(--ds-primary);font-weight:600}
+.filtros{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;background:#fff;border:1px solid var(--ds-border);border-radius:var(--ds-radius-lg);padding:12px;margin-bottom:12px}
+.campo{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--ds-text-muted)}
+.campo input,.campo select{height:40px;border:1px solid var(--ds-border-strong);border-radius:var(--ds-radius-md);padding:0 10px;background:#fff;color:#000;min-width:140px}
+.mobile .campo{flex:1 1 45%} .mobile .campo input,.mobile .campo select{height:44px;font-size:16px;width:100%;min-width:0}
+.btn{height:40px;padding:0 14px;border-radius:var(--ds-radius-md);border:1px solid var(--ds-primary);background:var(--ds-primary);color:#fff;cursor:pointer;font-weight:600;white-space:nowrap}
+.btn:hover{background:var(--ds-primary-hover)} .btn.sec{background:#fff;color:var(--ds-primary)} .btn.sec:hover{background:var(--ds-primary-soft)}
+.btn.link{background:none;border:0;color:var(--ds-primary);text-decoration:underline;height:auto;padding:0;font-weight:600}
+.btn.sm{height:32px;padding:0 10px;font-size:13px} .btn:disabled{opacity:.5;cursor:not-allowed}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ds-primary);outline-offset:1px}
+.selbar{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;background:var(--ds-primary-soft);border:1px solid #b9d3cf;border-radius:var(--ds-radius-md);padding:8px 12px;margin-bottom:8px;font-size:13px}
+.selbar b{color:var(--ds-primary)}
+.selbar .acoes{margin-left:auto;display:flex;gap:8px;align-items:center}
+.mobile .selbar{position:sticky;bottom:0;z-index:10;box-shadow:var(--ds-shadow-md)}
+.mobile .selbar .acoes{margin-left:0;width:100%}
+.mobile .selbar .acoes .btn:not(.link){flex:1}
+.aviso{background:var(--ds-info-soft);color:var(--ds-info);border-radius:var(--ds-radius-md);padding:8px 12px;margin-bottom:8px;font-size:13px}
+.tabela-wrap{background:#fff;border:1px solid var(--ds-border);border-radius:var(--ds-radius-lg);overflow:hidden}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;text-align:left;color:var(--ds-text-muted);font-weight:600;padding:8px;background:var(--ds-surface-muted);border-bottom:1px solid var(--ds-border);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--ds-border);vertical-align:middle}
+tr.sel td{background:#f3f9f2} tr.alterado td{box-shadow:inset 3px 0 0 var(--ds-success)} tr.bloq td{background:var(--ds-danger-soft)}
+.c-chk{width:40px;text-align:center} .c-chk input{width:18px;height:18px}
+.sec2{color:var(--ds-text-muted);font-size:12px;display:block}
+.badge{display:inline-block;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:600;white-space:nowrap}
+.b-ok{background:var(--ds-success-soft);color:var(--ds-success)} .b-neutral{background:var(--ds-neutral-soft);color:var(--ds-neutral)} .b-info{background:var(--ds-info-soft);color:var(--ds-info)} .b-warn{background:var(--ds-warning-soft);color:var(--ds-warning)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.acoes-linha{display:flex;gap:4px} .icone-btn{border:1px solid var(--ds-border);background:#fff;border-radius:var(--ds-radius-sm);height:32px;min-width:32px;cursor:pointer;color:var(--ds-primary)}
+.pag{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;font-size:13px;color:var(--ds-text-muted)}
+.pag .bts{display:flex;gap:4px}
+.pag button{min-width:32px;height:32px;border:1px solid var(--ds-border-strong);background:#fff;border-radius:var(--ds-radius-sm);cursor:pointer}
+.pag button[aria-current=page]{background:var(--ds-primary);color:#fff;border-color:var(--ds-primary)}
+.cards{display:flex;flex-direction:column;gap:8px}
+.card{background:#fff;border:1px solid var(--ds-border);border-radius:var(--ds-radius-lg);padding:10px 12px;display:flex;gap:10px}
+.card.sel{border-color:var(--ds-primary);box-shadow:0 0 0 1px var(--ds-primary)} .card.bloq{border-color:var(--ds-danger);background:#fffafa}
+.card input[type=checkbox]{width:22px;height:22px;margin-top:2px}
+.card .info{flex:1;min-width:0} .card .t{font-weight:600}
+.card .l{font-size:13px;color:var(--ds-text-muted);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.toast{border-radius:var(--ds-radius-md);padding:10px 12px;margin-bottom:12px;border:1px solid}
+.toast.ok{background:var(--ds-success-soft);border-color:#a9d3a5;color:#0b3d07}
+.toast .fechar{float:right;background:none;border:0;cursor:pointer;font-size:16px}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:#fff;border-radius:var(--ds-radius-lg);box-shadow:var(--ds-shadow-modal);width:min(620px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:20px}
+.mobile-modal .modal{width:100%;max-height:100%;border-radius:0}
+.modal h3{margin:0 0 2px;color:var(--ds-primary)}
+.modal .grade{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.mobile-modal .modal .grade{grid-template-columns:1fr}
+.modal .campo select{width:100%}
+.modal .campo select.mudou{border-color:var(--ds-primary);background:var(--ds-primary-soft);font-weight:600}
+.modal .efeito{font-size:12px;color:var(--ds-text-muted);min-height:18px}
+.resumo{background:var(--ds-surface-muted);border:1px solid var(--ds-border);border-radius:var(--ds-radius-md);padding:10px 12px;font-size:13px}
+.resumo ul{margin:4px 0 0;padding-left:18px}
+.erro-box{background:var(--ds-danger-soft);border:1px solid var(--ds-danger-border);color:#7a1717;border-radius:var(--ds-radius-md);padding:10px 12px;margin-top:12px;font-size:13px}
+.erro-box ul{margin:4px 0 8px;padding-left:18px}
+.rodape{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:16px}
+.restritos{font-size:12px;color:var(--ds-text-muted);margin-top:10px}
+.oculto{display:none!important}
+@media (max-width:1100px){.layout{grid-template-columns:1fr}.roteiro{position:static;max-height:none}}
+</style>
+</head>
+<body>
+<div class="mock-top">
+  <span><strong>Mockup — Ciclo 1, Frente B.</strong> Edição em lote na tabela de Produtos (dados fictícios, nada é gravado).</span>
+  <span class="sp"></span>
+  <span class="seg" role="group" aria-label="Dispositivo"><button id="vDesk" aria-pressed="true">Computador</button><button id="vMob" aria-pressed="false">Celular</button></span>
+  <button class="btn sec sm" id="btnReset">Recomeçar dados</button>
+</div>
+<div class="layout" id="layout">
+  <div class="frame"><div class="app">
+    <div class="page-h"><h1>Produtos</h1><span class="sp"></span><button class="btn">+ Novo produto</button>
+      <p>Cadastro único de produtos: dados gerais, comercial, Ficha Técnica, estoque e compras. Menor preço de todo o histórico na lista.</p></div>
+    <nav class="subnav"><a class="ativo" href="#">Produtos</a><a href="#">Estoque</a><a href="#">Classificações</a></nav>
+    <div id="toast"></div>
+    <div class="filtros">
+      <label class="campo">Buscar<input id="fBusca" type="search" placeholder="Nome, código G3 ou EAN"></label>
+      <label class="campo">Status<select id="fStatus"><option value="ativos">Ativos</option><option value="inativos">Inativos</option><option value="todos">Todos</option></select></label>
+      <label class="campo">Seção<select id="fSecao"></select></label>
+      <label class="campo">Categoria<select id="fCat"></select></label>
+      <label class="campo">Em produção<select id="fProd"><option value="todos">Todos</option><option value="sim">Sim</option><option value="nao">Não</option></select></label>
+      <label class="campo">Controla estoque<select id="fEst"><option value="todos">Todos</option><option value="sim">Sim</option><option value="nao">Não</option></select></label>
+      <label class="campo">Por página<select id="fPP"><option>10</option><option selected>20</option><option>50</option></select></label>
+    </div>
+    <div id="selbarRaiz"></div>
+    <div class="tabela-wrap" id="tabelaWrap">
+      <table><thead><tr>
+        <th class="c-chk"><input type="checkbox" id="chkPagina" aria-label="Selecionar os produtos desta página"></th>
+        <th>Produto</th><th>Status</th><th>Seção / Categoria</th><th style="text-align:center">Unidade</th><th>Participa de</th><th class="num">Menor preço</th><th></th>
+      </tr></thead><tbody id="corpo"></tbody></table>
+      <div class="pag" id="pag"></div>
+    </div>
+    <div class="cards oculto" id="cards"></div>
+    <div class="pag oculto" id="pagMob" style="background:#fff;border-radius:12px;margin-top:8px"></div>
+  </div></div>
+  <aside class="roteiro">
+    <h2>Cenários de homologação</h2>
+    <ol id="listaCenarios"></ol>
+    <div class="cenario-texto" id="cenarioTexto"><p>Escolha um cenário ou use a tela livremente: marque as caixas, troque de página e de filtro e clique em <b>Editar selecionados</b>.</p></div>
+    <div class="cenario-texto"><p><b>Regras do mockup (as da proposta):</b></p>
+      <p>• Todos os campos começam em “Manter atual”. • Remover é uma opção explícita. • Só muda quem está selecionado. • “Selecionar todos os filtrados” fixa a lista no momento do clique. • Se um produto impedir a gravação, nada é gravado: o produto e o motivo aparecem, e a seleção e as escolhas ficam como estavam.</p></div>
+  </aside>
+</div>
+<div id="modalRaiz"></div>
+<script>
+'use strict';
+const SECOES = { pad: 'Padaria', conf: 'Confeitaria', sal: 'Salgados', merc: 'Mercearia', beb: 'Bebidas', emb: 'Embalagens' };
+const CATS = { paes: 'Pães', bolos: 'Bolos', doces: 'Doces', fritos: 'Fritos', assados: 'Assados', lat: 'Laticínios', frios: 'Frios', farinhas: 'Farinhas e grãos', refri: 'Refrigerantes', desc: 'Descartáveis' };
+function dados() {
+  const L = [
+    ['Pão francês','pad','paes','KG',1,0,0.89],['Pão de forma','pad','paes','UN',1,0,4.2],['Pão de queijo','sal','assados','KG',1,0,18.5],['Croissant','pad','paes','UN',1,0,2.1],
+    ['Bolo de cenoura','conf','bolos','UN',1,0,9.8],['Bolo de chocolate','conf','bolos','UN',1,0,11.4],['Sonho','conf','doces','UN',1,0,1.9],['Brigadeiro','conf','doces','UN',1,0,.6],
+    ['Coxinha','sal','fritos','UN',1,0,1.7],['Esfiha de carne','sal','assados','UN',1,0,1.5],['Kibe','',null,'UN',0,0,null],['Empada de frango','',null,'UN',0,0,null],
+    ['Pastel de queijo','',null,'UN',0,0,null],['Enroladinho de salsicha','',null,'UN',0,0,null],['Bolinha de queijo','',null,'UN',0,0,null],['Risole de presunto','',null,'UN',0,0,null],
+    ['Torta de frango','sal','assados','UN',1,0,22],['Mini pizza','',null,'UN',0,0,null],['Folhado de palmito','',null,'UN',0,0,null],['Croquete de carne','',null,'UN',0,0,null],
+    ['Farinha de trigo 25 KG','merc','farinhas','KG',0,1,3.1],['Açúcar refinado','merc','farinhas','KG',0,1,4.4],['Fermento biológico','merc',null,'G',0,1,.04],['Manteiga','merc','lat','KG',0,1,42],
+    ['Leite integral','merc','lat','L',0,0,4.9],['Queijo mussarela','merc','frios','KG',0,0,36],['Presunto','merc','frios','KG',0,0,29],['Ovo branco','merc',null,'UN',0,1,.55],
+    ['Chocolate em pó','merc',null,'KG',0,0,38],['Granulado','merc',null,'G',0,0,.03],['Coco ralado','merc',null,'KG',0,0,27],['Fubá','merc','farinhas','KG',0,0,3.2],
+    ['Refrigerante cola 2L','beb','refri','UN',0,0,7.5],['Refrigerante guaraná 2L','beb','refri','UN',0,0,6.9],['Água mineral 500ml','beb',null,'UN',0,0,1.1],['Suco de laranja 1L','beb',null,'UN',0,0,8.2],
+    ['Saco de papel kraft','emb','desc','UN',0,1,.12],['Bobina térmica','emb','desc','UN',0,0,2.4],['Saco de lixo 60L','emb','desc','',0,0,null],['Copo descartável 200ml','emb','desc','UN',0,0,.05],
+    ['Guardanapo','emb','desc','UN',0,0,.01],['Palito de madeira','emb','desc','UN',0,0,.002],['Forminha nº 5','emb','desc','UN',0,0,.02],['Embalagem bolo','emb','desc','UN',0,0,.9],
+    ['Pão doce','pad','paes','UN',1,0,1.2],['Pão de milho','pad','paes','UN',1,0,1.4],['Pão integral','pad','paes','UN',0,0,null],['Baguete','pad','paes','UN',0,0,null],
+    ['Rosca doce','conf','doces','UN',1,0,7.5],['Cuca de banana','conf','bolos','UN',0,0,null],['Pudim','conf','doces','UN',0,0,null],['Torta holandesa','conf','doces','UN',0,0,null],
+    ['Salgado assado sortido','',null,'UN',0,0,null],['Pão de batata','',null,'UN',0,0,null],['Quiche de alho-poró','',null,'UN',0,0,null],['Pastel de carne','',null,'UN',0,0,null],
+  ];
+  return L.map((x, i) => ({ id: 'p' + (i + 1), nome: x[0], secao: x[1] || null, cat: x[2], un: x[3], producao: !!x[4], estoque: !!x[5], preco: x[6], ativo: i !== 47 && i !== 51 }));
+}
+let produtos = dados();
+let sel = new Set();
+let pagina = 1;
+let ultimoFiltroTodos = null;
+let bloqueados = new Set();
+let alterados = new Set();
+let modo = 'desk';
+const $ = (s) => document.querySelector(s);
+const brl = (v) => v == null ? '—' : v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: v < 1 ? 3 : 2 });
+
+function opts(sel, mapa, extra) { sel.innerHTML = extra.map(([v, t]) => `<option value="${v}">${t}</option>`).join('') + Object.entries(mapa).sort((a, b) => a[1].localeCompare(b[1], 'pt-BR')).map(([v, t]) => `<option value="${v}">${t}</option>`).join(''); }
+opts($('#fSecao'), SECOES, [['todas', 'Todas'], ['sem', 'Sem seção']]);
+opts($('#fCat'), CATS, [['todas', 'Todas'], ['sem', 'Sem categoria']]);
+
+function filtrados() {
+  const b = $('#fBusca').value.trim().toLowerCase(), st = $('#fStatus').value, s = $('#fSecao').value, c = $('#fCat').value, pr = $('#fProd').value, es = $('#fEst').value;
+  return produtos.filter((p) => (st === 'todos' || p.ativo === (st === 'ativos'))
+    && (s === 'todas' || (s === 'sem' ? !p.secao : p.secao === s))
+    && (c === 'todas' || (c === 'sem' ? !p.cat : p.cat === c))
+    && (pr === 'todos' || p.producao === (pr === 'sim'))
+    && (es === 'todos' || p.estoque === (es === 'sim'))
+    && (!b || p.nome.toLowerCase().includes(b))).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+}
+function descFiltros() {
+  const d = [];
+  if ($('#fBusca').value.trim()) d.push(`busca “${$('#fBusca').value.trim()}”`);
+  const s = $('#fSecao'); if (s.value !== 'todas') d.push('Seção: ' + s.selectedOptions[0].text);
+  const c = $('#fCat'); if (c.value !== 'todas') d.push('Categoria: ' + c.selectedOptions[0].text);
+  if ($('#fStatus').value !== 'ativos') d.push('Status: ' + $('#fStatus').selectedOptions[0].text);
+  if ($('#fProd').value !== 'todos') d.push('Em produção: ' + $('#fProd').selectedOptions[0].text);
+  if ($('#fEst').value !== 'todos') d.push('Controla estoque: ' + $('#fEst').selectedOptions[0].text);
+  return d.length ? d.join(', ') : 'sem filtros além de Ativos';
+}
+
+function participa(p) {
+  const b = [];
+  if (p.producao && p.ativo) b.push('<span class="badge b-info">Em produção</span>');
+  if (p.estoque) b.push('<span class="badge b-warn">Estoque</span>');
+  return b.length ? b.join(' ') : '<span class="sec2" style="display:inline">—</span>';
+}
+
+function render() {
+  const lista = filtrados();
+  const pp = Number($('#fPP').value);
+  const paginas = Math.max(1, Math.ceil(lista.length / pp));
+  if (pagina > paginas) pagina = paginas;
+  const itens = lista.slice((pagina - 1) * pp, pagina * pp);
+  const idsFiltro = new Set(lista.map((p) => p.id));
+  const naPagina = itens.filter((p) => sel.has(p.id)).length;
+  const foraDaPagina = [...sel].filter((id) => idsFiltro.has(id) && !itens.some((p) => p.id === id)).length;
+  const foraDoFiltro = [...sel].filter((id) => !idsFiltro.has(id)).length;
+  const chk = $('#chkPagina'); chk.checked = itens.length > 0 && naPagina === itens.length; chk.indeterminate = naPagina > 0 && naPagina < itens.length;
+
+  let sb = '';
+  if (sel.size) {
+    const partes = [];
+    if (naPagina) partes.push(`${naPagina} nesta página`);
+    if (foraDaPagina) partes.push(`${foraDaPagina} em outras páginas`);
+    if (foraDoFiltro) partes.push(`<b style="color:var(--ds-warning)">${foraDoFiltro} fora do filtro atual</b>`);
+    sb += `<div class="selbar" role="status"><span><b>${sel.size}</b> produto${sel.size > 1 ? 's' : ''} selecionado${sel.size > 1 ? 's' : ''} (${partes.join(' · ')})</span>`;
+    if (foraDoFiltro) sb += `<button class="btn link" id="verSel">Ver só os selecionados</button>`;
+    sb += `<span class="acoes"><button class="btn link" id="limparSel">Limpar seleção</button><button class="btn" id="btnEditar">Editar selecionados (${sel.size})</button></span></div>`;
+  }
+  if (itens.length && naPagina === itens.length && lista.length > itens.length && !lista.every((p) => sel.has(p.id))) {
+    sb += `<div class="aviso">Os ${itens.length} produtos desta página estão selecionados. <button class="btn link" id="selTodosFiltro">Selecionar todos os ${lista.length} resultados do filtro</button> <span class="sec2" style="display:inline">(${descFiltros()})</span></div>`;
+  } else if (ultimoFiltroTodos && lista.length && lista.every((p) => sel.has(p.id)) && lista.length > itens.length) {
+    sb += `<div class="aviso">Todos os ${ultimoFiltroTodos.n} resultados de “${ultimoFiltroTodos.desc}” estão selecionados. A lista ficou fixa no momento do clique: produtos que passarem a atender o filtro depois não entram.</div>`;
+  }
+  $('#selbarRaiz').innerHTML = sb;
+  const ls = $('#limparSel'); if (ls) ls.onclick = () => { sel.clear(); bloqueados.clear(); ultimoFiltroTodos = null; render(); };
+  const ed = $('#btnEditar'); if (ed) ed.onclick = abrirModal;
+  const st = $('#selTodosFiltro'); if (st) st.onclick = () => { lista.forEach((p) => sel.add(p.id)); ultimoFiltroTodos = { n: lista.length, desc: descFiltros() }; render(); };
+  const vs = $('#verSel'); if (vs) vs.onclick = () => { ['fBusca'].forEach((i) => ($('#' + i).value = '')); $('#fStatus').value = 'todos'; $('#fSecao').value = 'todas'; $('#fCat').value = 'todas'; $('#fProd').value = 'todos'; $('#fEst').value = 'todos'; mostrarSoSelecionados = true; render(); };
+
+  const corpo = $('#corpo'); const cards = $('#cards');
+  corpo.innerHTML = ''; cards.innerHTML = '';
+  const itensVis = mostrarSoSelecionados ? lista.filter((p) => sel.has(p.id)) : itens;
+  if (!itensVis.length) { corpo.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--ds-text-muted);padding:24px">Nenhum produto com estes filtros.</td></tr>'; cards.innerHTML = '<div class="card">Nenhum produto com estes filtros.</div>'; }
+  for (const p of itensVis) {
+    const cls = [sel.has(p.id) && 'sel', alterados.has(p.id) && 'alterado', bloqueados.has(p.id) && 'bloq'].filter(Boolean).join(' ');
+    const secCat = `<span>${SECOES[p.secao] || '—'}</span><span class="sec2">${CATS[p.cat] || '—'}</span>`;
+    corpo.insertAdjacentHTML('beforeend', `<tr class="${cls}"><td class="c-chk"><input type="checkbox" data-id="${p.id}" ${sel.has(p.id) ? 'checked' : ''} aria-label="Selecionar ${p.nome}"></td>
+      <td><b style="font-weight:600">${p.nome}</b></td><td><span class="badge ${p.ativo ? 'b-ok' : 'b-neutral'}">${p.ativo ? 'Ativo' : 'Inativo'}</span></td>
+      <td>${secCat}</td><td style="text-align:center">${p.un || '—'}</td><td>${participa(p)}</td><td class="num">${brl(p.preco)}</td>
+      <td><span class="acoes-linha"><button class="icone-btn" title="Visualizar">👁</button><button class="icone-btn" title="Editar (individual)">✎</button></span></td></tr>`);
+    cards.insertAdjacentHTML('beforeend', `<div class="card ${cls}"><input type="checkbox" data-id="${p.id}" ${sel.has(p.id) ? 'checked' : ''} aria-label="Selecionar ${p.nome}">
+      <div class="info"><div class="t">${p.nome}</div><div class="l"><span class="badge ${p.ativo ? 'b-ok' : 'b-neutral'}">${p.ativo ? 'Ativo' : 'Inativo'}</span> ${participa(p)}</div>
+      <div class="l">${SECOES[p.secao] || 'Sem seção'} › ${CATS[p.cat] || 'sem categoria'} · ${p.un || 'sem unidade'} · ${brl(p.preco)}</div></div></div>`);
+  }
+  const pagHtml = mostrarSoSelecionados
+    ? `<span>Mostrando só os ${itensVis.length} selecionados que atendem ao filtro</span><button class="btn link" id="voltarLista">Voltar à lista</button>`
+    : `<span>${lista.length ? (pagina - 1) * pp + 1 : 0}–${(pagina - 1) * pp + itens.length} de ${lista.length} produtos</span><span class="bts">${Array.from({ length: paginas }, (_, i) => `<button data-pag="${i + 1}" ${i + 1 === pagina ? 'aria-current="page"' : ''}>${i + 1}</button>`).join('')}</span>`;
+  $('#pag').innerHTML = pagHtml; $('#pagMob').innerHTML = pagHtml;
+  document.querySelectorAll('#voltarLista').forEach((b) => (b.onclick = () => { mostrarSoSelecionados = false; render(); }));
+}
+let mostrarSoSelecionados = false;
+
+document.addEventListener('change', (e) => {
+  const t = e.target;
+  if (t.dataset.id) { t.checked ? sel.add(t.dataset.id) : sel.delete(t.dataset.id); bloqueados.delete(t.dataset.id); ultimoFiltroTodos = null; render(); }
+  if (t.id === 'chkPagina') { const lista = filtrados(); const pp = Number($('#fPP').value); const itens = lista.slice((pagina - 1) * pp, pagina * pp); const todos = itens.every((p) => sel.has(p.id)); itens.forEach((p) => (todos ? sel.delete(p.id) : sel.add(p.id))); render(); }
+  if (['fStatus', 'fSecao', 'fCat', 'fProd', 'fEst', 'fPP'].includes(t.id)) { pagina = 1; mostrarSoSelecionados = false; render(); }
+});
+$('#fBusca').addEventListener('input', () => { pagina = 1; mostrarSoSelecionados = false; render(); });
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-pag]'); if (b) { pagina = Number(b.dataset.pag); render(); } });
+
+// ---------- modal de edição coletiva ----------
+let escolhas = { status: 'manter', secao: 'manter', cat: 'manter', producao: 'manter', estoque: 'manter' };
+function abrirModal() {
+  const ids = [...sel]; const ps = ids.map((id) => produtos.find((p) => p.id === id));
+  const opSel = (nome, rot, itens) => `<label class="campo">${rot}<select data-campo="${nome}" class="${escolhas[nome] !== 'manter' ? 'mudou' : ''}">${itens.map(([v, t]) => `<option value="${v}" ${escolhas[nome] === v ? 'selected' : ''}>${t}</option>`).join('')}</select><span class="efeito" id="ef-${nome}"></span></label>`;
+  const secOpts = [['manter', 'Manter atual'], ...Object.entries(SECOES).sort((a, b) => a[1].localeCompare(b[1])), ['__remover', 'Remover seção (ficar sem)']];
+  const catOpts = [['manter', 'Manter atual'], ...Object.entries(CATS).sort((a, b) => a[1].localeCompare(b[1])), ['__remover', 'Remover categoria (ficar sem)']];
+  $('#modalRaiz').innerHTML = `<div class="overlay ${modo === 'mob' ? 'mobile-modal' : ''}" id="ov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+    <h3 id="mt">Editar ${ids.length} produto${ids.length > 1 ? 's' : ''} selecionado${ids.length > 1 ? 's' : ''}</h3>
+    <div class="sec2">Escolha só o que deve mudar. O que ficar em “Manter atual” não é tocado em nenhum produto.</div>
+    <div class="grade">
+      ${opSel('secao', 'Seção', secOpts)}
+      ${opSel('cat', 'Categoria', catOpts)}
+      ${opSel('status', 'Status', [['manter', 'Manter atual'], ['ativo', 'Ativo'], ['inativo', 'Inativo']])}
+      ${opSel('producao', 'Participa de Produção', [['manter', 'Manter atual'], ['sim', 'Sim (ativar)'], ['nao', 'Não (desativar)']])}
+      ${opSel('estoque', 'Controle de estoque', [['manter', 'Manter atual'], ['sim', 'Controlar'], ['nao', 'Não controlar']])}
+    </div>
+    <div class="resumo" id="resumoLote"></div>
+    <div id="erroLote"></div>
+    <div class="restritos">Só no cadastro individual: nome, código G3, código de barras, unidade-base, preços e histórico, e as abas Comercial, Ficha Técnica e Estoque (mínimo/conferência). Exclusão não existe em lote.</div>
+    <div class="rodape"><button class="btn sec" id="cancelarLote">Cancelar</button><button class="btn" id="aplicarLote" disabled>Aplicar</button></div>
+  </div></div>`;
+  document.querySelectorAll('[data-campo]').forEach((s) => (s.onchange = () => { escolhas[s.dataset.campo] = s.value; s.classList.toggle('mudou', s.value !== 'manter'); $('#erroLote').innerHTML = ''; atualizarResumo(ps); }));
+  $('#cancelarLote').onclick = fecharModal; $('#ov').onclick = (e) => { if (e.target.id === 'ov') fecharModal(); };
+  $('#aplicarLote').onclick = () => aplicar(ps);
+  atualizarResumo(ps);
+  document.querySelector('[data-campo]').focus();
+}
+function fecharModal() { $('#modalRaiz').innerHTML = ''; }
+function novoValor(p, campo) {
+  const v = escolhas[campo];
+  if (v === 'manter') return undefined;
+  if (campo === 'secao') return v === '__remover' ? null : v;
+  if (campo === 'cat') return v === '__remover' ? null : v;
+  if (campo === 'status') return v === 'ativo';
+  if (campo === 'producao' || campo === 'estoque') return v === 'sim';
+}
+const ATUAL = { secao: (p) => p.secao, cat: (p) => p.cat, status: (p) => p.ativo, producao: (p) => p.producao, estoque: (p) => p.estoque };
+const ROT = { secao: 'Seção', cat: 'Categoria', status: 'Status', producao: 'Participa de Produção', estoque: 'Controle de estoque' };
+function textoValor(campo, v) {
+  if (campo === 'secao') return v === null ? 'remover (ficar sem)' : SECOES[v];
+  if (campo === 'cat') return v === null ? 'remover (ficar sem)' : CATS[v];
+  if (campo === 'status') return v ? 'Ativo' : 'Inativo';
+  if (campo === 'producao') return v ? 'ativar' : 'desativar';
+  if (campo === 'estoque') return v ? 'controlar' : 'não controlar';
+}
+function atualizarResumo(ps) {
+  const linhas = []; let algum = false;
+  for (const campo of Object.keys(ROT)) {
+    const ef = $('#ef-' + campo);
+    const v = novoValor(ps[0], campo);
+    if (v === undefined) { ef.textContent = ''; continue; }
+    algum = true;
+    const mudam = ps.filter((p) => ATUAL[campo](p) !== v).length;
+    ef.textContent = `${mudam} mudam · ${ps.length - mudam} já estão assim`;
+    linhas.push(`<li><b>${ROT[campo]}:</b> ${textoValor(campo, v)} <span class="sec2" style="display:inline">(${mudam} de ${ps.length} mudam)</span></li>`);
+  }
+  const mantidos = Object.keys(ROT).filter((c) => escolhas[c] === 'manter').map((c) => ROT[c]);
+  $('#resumoLote').innerHTML = algum
+    ? `<b>${ps.length} produto${ps.length > 1 ? 's' : ''} selecionado${ps.length > 1 ? 's' : ''}</b><ul>${linhas.join('')}${mantidos.length ? `<li>Demais informações (${mantidos.join(', ')} e todos os outros campos): <b>manter atual</b></li>` : ''}</ul>`
+    : 'Nenhuma alteração escolhida. Todos os campos estão em “Manter atual”.';
+  $('#aplicarLote').disabled = !algum;
+  $('#aplicarLote').textContent = algum ? `Aplicar a ${ps.length} produto${ps.length > 1 ? 's' : ''}` : 'Aplicar';
+  if (escolhas.status === 'inativo' && ps.some((p) => p.producao)) $('#ef-status').textContent += ' · quem estiver em Produção sai dela (mesma regra do cadastro individual)';
+  if (escolhas.estoque === 'sim') $('#ef-estoque').textContent += ' · não cria contagem nem mínimo';
+  if (escolhas.estoque === 'nao') $('#ef-estoque').textContent += ' · histórico e conferências são mantidos';
+  if (escolhas.producao === 'nao') $('#ef-producao').textContent += ' · fichas e registros são mantidos';
+}
+function aplicar(ps) {
+  // Validação integral ANTES de gravar (no sistema: a RPC valida tudo e grava numa transação só).
+  const erros = [];
+  for (const p of ps) {
+    const ativoFinal = escolhas.status === 'manter' ? p.ativo : escolhas.status === 'ativo';
+    if (escolhas.estoque === 'sim' && !p.estoque && !p.un) erros.push([p, 'sem unidade-base: informe a unidade no cadastro antes de controlar o estoque']);
+    if (escolhas.producao === 'sim' && !ativoFinal) erros.push([p, 'produto inativo não pode entrar em Produção (ative-o na mesma edição ou antes)']);
+    if (escolhas.status === 'inativo' && p.ativo && ['Sonho', 'Coxinha'].includes(p.nome)) erros.push([p, 'tem exposição aberta na Produção: registre as sobras antes de inativar']);
+  }
+  if (erros.length) {
+    bloqueados = new Set(erros.map(([p]) => p.id));
+    $('#erroLote').innerHTML = `<div class="erro-box" role="alert"><b>Nada foi gravado.</b> ${erros.length} produto${erros.length > 1 ? 's impedem' : ' impede'} a alteração:<ul>${erros.map(([p, m]) => `<li><b>${p.nome}</b>: ${m}</li>`).join('')}</ul><button class="btn sec sm" id="tirarBloq">Tirar ${erros.length > 1 ? 'estes' : 'este'} da seleção e continuar</button></div>`;
+    $('#tirarBloq').onclick = () => { bloqueados.forEach((id) => sel.delete(id)); bloqueados.clear(); fecharModal(); render(); abrirModal(); };
+    render(); return;
+  }
+  alterados = new Set();
+  for (const p of ps) {
+    for (const campo of Object.keys(ROT)) {
+      const v = novoValor(p, campo); if (v === undefined || ATUAL[campo](p) === v) continue;
+      alterados.add(p.id);
+      if (campo === 'secao') p.secao = v; if (campo === 'cat') p.cat = v; if (campo === 'estoque') p.estoque = v; if (campo === 'producao') p.producao = v;
+      if (campo === 'status') { p.ativo = v; if (!v) p.producao = false; }
+    }
+  }
+  const resumo = $('#resumoLote').innerHTML;
+  fecharModal();
+  $('#toast').innerHTML = `<div class="toast ok" role="status"><button class="fechar" onclick="this.parentNode.remove()" aria-label="Fechar">×</button><b>${alterados.size} produto${alterados.size !== 1 ? 's' : ''} atualizado${alterados.size !== 1 ? 's' : ''}</b> (${ps.length - alterados.size} já estavam assim). Filtros, ordenação e página foram mantidos; a seleção foi limpa. Cada alteração ficou registrada na auditoria do produto.</div>`;
+  sel.clear(); ultimoFiltroTodos = null; escolhas = { status: 'manter', secao: 'manter', cat: 'manter', producao: 'manter', estoque: 'manter' };
+  render();
+}
+
+// ---------- cenários ----------
+const salg = ['Kibe', 'Empada de frango', 'Pastel de queijo', 'Enroladinho de salsicha', 'Bolinha de queijo', 'Risole de presunto', 'Mini pizza', 'Folhado de palmito', 'Croquete de carne', 'Salgado assado sortido', 'Pão de batata', 'Quiche de alho-poró', 'Pastel de carne'];
+const idPor = (nome) => produtos.find((p) => p.nome === nome).id;
+function reset() { produtos = dados(); sel.clear(); pagina = 1; ultimoFiltroTodos = null; bloqueados.clear(); alterados.clear(); mostrarSoSelecionados = false; escolhas = { status: 'manter', secao: 'manter', cat: 'manter', producao: 'manter', estoque: 'manter' }; $('#fBusca').value = ''; $('#fStatus').value = 'ativos'; $('#fSecao').value = 'todas'; $('#fCat').value = 'todas'; $('#fProd').value = 'todos'; $('#fEst').value = 'todos'; $('#fPP').value = '20'; $('#toast').innerHTML = ''; fecharModal(); }
+const CEN = [
+  ['Vários produtos → mesma classificação', 'Filtro Seção = “Sem seção” mostra 13 salgados sem classificação. Marcar a caixa do cabeçalho, clicar em Editar selecionados e escolher Seção = Salgados (Categoria pode ficar em “Manter atual”).', () => { $('#fSecao').value = 'sem'; render(); salg.forEach((n) => sel.add(idPor(n))); escolhas.secao = 'sal'; abrirModal(); }],
+  ['Ativar controle de estoque em vários', 'Seção Mercearia selecionada inteira. Controle de estoque = Controlar. O resumo mostra quantos mudam e quantos já controlavam. Ativar não cria contagem, saldo zero nem mínimo.', () => { $('#fSecao').value = 'merc'; render(); filtrados().forEach((p) => sel.add(p.id)); escolhas.estoque = 'sim'; abrirModal(); }],
+  ['Mais de um campo ao mesmo tempo', 'Mesmos salgados: Seção = Salgados, Categoria = Fritos e Participa de Produção = Sim, numa única confirmação.', () => { $('#fSecao').value = 'sem'; render(); ['Kibe', 'Pastel de queijo', 'Enroladinho de salsicha', 'Bolinha de queijo', 'Risole de presunto', 'Croquete de carne', 'Pastel de carne'].forEach((n) => sel.add(idPor(n))); Object.assign(escolhas, { secao: 'sal', cat: 'fritos', producao: 'sim' }); abrirModal(); }],
+  ['Campos não alterados são preservados', 'Selecione produtos com seções diferentes (Padaria, Confeitaria e Mercearia) e mude só o Controle de estoque. Depois de aplicar, cada produto mantém a sua Seção, Categoria, Status e Produção (as linhas alteradas ficam com a barra verde).', () => { ['Pão francês', 'Bolo de cenoura', 'Leite integral', 'Queijo mussarela'].forEach((n) => sel.add(idPor(n))); escolhas.estoque = 'sim'; abrirModal(); }],
+  ['Selecionar com busca e filtros', 'Busque “pastel” e marque os resultados; depois troque a busca para “bolo” e marque mais. A barra mostra quantos estão fora do filtro atual, e “Ver só os selecionados” confere a lista antes de editar.', () => { $('#fBusca').value = 'pastel'; render(); filtrados().forEach((p) => sel.add(p.id)); $('#fBusca').value = 'bolo'; render(); }],
+  ['Selecionar em páginas diferentes', '10 por página. Página 1: marque a caixa do cabeçalho; aparece a oferta de selecionar todos os resultados do filtro, com o alcance escrito. A seleção continua ao trocar de página.', () => { $('#fPP').value = '10'; render(); filtrados().slice(0, 10).forEach((p) => sel.add(p.id)); render(); }],
+  ['Alteração impedida por validação', 'Inclui o Saco de lixo 60L (sem unidade-base) e pede Controlar estoque; também tenta inativar Sonho e Coxinha (com exposição aberta). Ao aplicar: nada é gravado, os produtos e motivos aparecem destacados, e as escolhas continuam no formulário.', () => { ['Saco de lixo 60L', 'Bobina térmica', 'Guardanapo', 'Sonho', 'Coxinha'].forEach((n) => sel.add(idPor(n))); Object.assign(escolhas, { estoque: 'sim', status: 'inativo' }); abrirModal(); }],
+  ['Computador e celular', 'Troca para o celular: cartões com caixa grande, barra de seleção fixa embaixo e o formulário em tela cheia.', () => { definirModo(modo === 'desk' ? 'mob' : 'desk'); }],
+];
+CEN.forEach((c, i) => { const li = document.createElement('li'); const b = document.createElement('button'); b.textContent = c[0]; b.onclick = () => { document.querySelectorAll('#listaCenarios button').forEach((x) => x.classList.remove('ativo')); b.classList.add('ativo'); if (i !== 7) reset(); c[2](); $('#cenarioTexto').innerHTML = `<p><b>${i + 1}. ${c[0]}</b></p><p>${c[1]}</p>`; render(); if (i !== 4 && i !== 5 && i !== 7 && !$('#modalRaiz').innerHTML) abrirModal(); }; li.appendChild(b); $('#listaCenarios').appendChild(li); });
+
+function definirModo(m) { modo = m; $('#layout').classList.toggle('mobile', m === 'mob'); $('#vDesk').setAttribute('aria-pressed', m === 'desk'); $('#vMob').setAttribute('aria-pressed', m === 'mob'); $('#tabelaWrap').classList.toggle('oculto', m === 'mob'); $('#cards').classList.toggle('oculto', m !== 'mob'); $('#pagMob').classList.toggle('oculto', m !== 'mob'); render(); }
+$('#vDesk').onclick = () => definirModo('desk'); $('#vMob').onclick = () => definirModo('mob');
+$('#btnReset').onclick = () => { reset(); render(); };
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fecharModal(); });
+render();
+</script>
+</body>
+</html>

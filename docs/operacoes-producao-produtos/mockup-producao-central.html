@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Central de Produção — mockup</title>
+<style>
+:root{
+  --ds-font: system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --ds-primary:#0e3d3a; --ds-primary-hover:#0a2e2c; --ds-primary-soft:#dcebe9; --ds-secondary:#ab5d36; --ds-secondary-soft:#f6e6dc;
+  --ds-bg:#eaf7e8; --ds-surface:#fff; --ds-surface-muted:#f5faf4; --ds-border:#d5e0d3; --ds-border-strong:#7d8d8a;
+  --ds-text:#000; --ds-text-muted:#4d5957; --ds-text-disabled:#8b9795;
+  --ds-success:#066100; --ds-success-soft:#e2f1e1; --ds-danger:#C62828; --ds-danger-soft:#fbe9e9; --ds-danger-border:#ecbcbc;
+  --ds-warning:#8a5300; --ds-warning-soft:#fcefd3; --ds-warning-border:#e8c77a; --ds-info:#1e5c8a; --ds-info-soft:#e3eff8;
+  --ds-neutral:#38443f; --ds-neutral-soft:#e9eeed;
+  --ds-radius-sm:6px; --ds-radius-md:8px; --ds-radius-lg:12px; --ds-shadow-sm:0 1px 2px rgba(14,61,58,.06),0 1px 3px rgba(14,61,58,.06); --ds-shadow-md:0 4px 12px rgba(14,61,58,.12); --ds-shadow-modal:0 12px 32px rgba(0,0,0,.24);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--ds-font);font-size:14px;line-height:1.5;color:var(--ds-text);background:var(--ds-bg)}
+button,input,select{font:inherit}
+.mock-top{background:#fff;border-bottom:1px solid var(--ds-border);padding:8px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;top:0;z-index:50}
+.mock-top strong{color:var(--ds-secondary)}
+.mock-top .sp{flex:1}
+.seg{display:inline-flex;border:1px solid var(--ds-border-strong);border-radius:var(--ds-radius-md);overflow:hidden}
+.seg button{border:0;background:#fff;padding:6px 12px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ds-primary);color:#fff}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;padding:16px;max-width:1560px;margin:0 auto}
+.layout.mobile{grid-template-columns:400px minmax(0,1fr)}
+.frame{background:var(--ds-bg);min-width:0}
+.mobile .frame{width:390px;border:10px solid #1d2624;border-radius:28px;height:820px;overflow:auto;position:relative;background:var(--ds-bg)}
+.roteiro{background:#fff;border:1px solid var(--ds-border);border-radius:var(--ds-radius-lg);padding:16px;align-self:start;position:sticky;top:64px;max-height:calc(100vh - 80px);overflow:auto}
+.mobile .roteiro{order:2}
+.roteiro h2{font-size:16px;margin:0 0 8px}
+.roteiro ol{padding-left:20px;margin:0}
+.roteiro li{margin:0 0 4px}
+.roteiro li button{background:none;border:0;padding:2px 0;color:var(--ds-primary);text-decoration:underline;cursor:pointer;text-align:left}
+.roteiro li button.ativo{font-weight:700;color:var(--ds-secondary)}
+.cenario-texto{margin-top:12px;padding:12px;background:var(--ds-surface-muted);border-radius:var(--ds-radius-md);border:1px solid var(--ds-border);font-size:13px}
+.cenario-texto p{margin:0 0 6px}
+.cenario-texto .passos{margin:6px 0 0;padding-left:18px}
+.legenda{font-size:12px;color:var(--ds-text-muted);margin-top:12px}
+/* app */
+.app{padding:16px}
+.mobile .app{padding:12px 12px 120px}
+.page-h h1{font-size:24px;margin:0;line-height:1.25;color:var(--ds-primary)}
+.mobile .page-h h1{font-size:20px}
+.page-h p{margin:2px 0 12px;color:var(--ds-text-muted)}
+.subnav{display:flex;gap:4px;border-bottom:1px solid var(--ds-border);margin-bottom:12px;overflow-x:auto}
+.subnav a{padding:8px 12px;color:var(--ds-text-muted);text-decoration:none;white-space:nowrap;border-bottom:3px solid transparent}
+.subnav a.ativo{color:var(--ds-primary);border-color:var(--ds-primary);font-weight:600}
+.filtros{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;background:#fff;border:1px solid var(--ds-border);border-radius:var(--ds-radius-lg);padding:12px;margin-bottom:12px}
+.campo{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--ds-text-muted)}
+.campo input,.campo select{height:40px;border:1px solid var(--ds-border-strong);border-radius:var(--ds-radius-md);padding:0 10px;background:#fff;color:var(--ds-text);min-width:150px}
+.mobile .campo input,.mobile .campo select{height:44px;font-size:16px;min-width:0;width:100%}
+.mobile .filtros .campo{flex:1 1 45%}
+.mobile .filtros .campo.busca{flex-basis:100%}
+.turno-box{margin-left:auto}
+.mobile .turno-box{margin-left:0}
+.aviso{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--ds-warning-soft);border:1px solid var(--ds-warning-border);color:var(--ds-warning);border-radius:var(--ds-radius-md);padding:8px 12px;margin-bottom:12px}
+.aviso button{background:none;border:0;color:var(--ds-warning);text-decoration:underline;cursor:pointer;font-weight:600;padding:0}
+.btn{height:40px;padding:0 14px;border-radius:var(--ds-radius-md);border:1px solid var(--ds-primary);background:var(--ds-primary);color:#fff;cursor:pointer;font-weight:600;white-space:nowrap}
+.btn:hover{background:var(--ds-primary-hover)}
+.btn.sec{background:#fff;color:var(--ds-primary)}
+.btn.sec:hover{background:var(--ds-primary-soft)}
+.btn.ghost{background:none;border-color:transparent;color:var(--ds-primary)}
+.btn.sm{height:32px;padding:0 10px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.tabela-wrap{background:#fff;border:1px solid var(--ds-border);border-radius:var(--ds-radius-lg);overflow:hidden}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;text-align:left;color:var(--ds-text-muted);font-weight:600;padding:8px;background:var(--ds-surface-muted);border-bottom:1px solid var(--ds-border);white-space:nowrap}
+td{padding:6px 8px;border-bottom:1px solid var(--ds-border);vertical-align:middle}
+tr.sel td{background:#f3f9f2}
+tr.destaque td{box-shadow:inset 0 0 0 9999px rgba(171,93,54,.07)}
+tr.com-erro td{background:var(--ds-danger-soft)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.c-chk{width:36px;text-align:center}
+.prod-nome{font-weight:600}
+.prod-sub{font-size:12px;color:var(--ds-text-muted)}
+.badge{display:inline-block;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:600;line-height:18px;white-space:nowrap}
+.b-info{background:var(--ds-info-soft);color:var(--ds-info)} .b-warn{background:var(--ds-warning-soft);color:var(--ds-warning)} .b-danger{background:var(--ds-danger-soft);color:var(--ds-danger)} .b-ok{background:var(--ds-success-soft);color:var(--ds-success)} .b-neutral{background:var(--ds-neutral-soft);color:var(--ds-neutral)} .b-sec{background:var(--ds-secondary-soft);color:#7a3f22}
+.qtd{width:76px;height:34px;border:1px solid var(--ds-border-strong);border-radius:var(--ds-radius-sm);padding:0 8px;text-align:right}
+.qtd:focus,.btn:focus-visible,input[type=checkbox]:focus-visible{outline:2px solid var(--ds-primary);outline-offset:1px}
+.qtd.zero{border-color:var(--ds-success);background:var(--ds-success-soft)}
+.qtd.erro{border-color:var(--ds-danger);background:var(--ds-danger-soft)}
+.qtd:disabled{background:var(--ds-neutral-soft);border-color:var(--ds-border)}
+.op{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.02em}
+.op.renov{color:var(--ds-secondary)} .op.repos{color:var(--ds-info)} .op.reg{color:var(--ds-primary)} .op.sobra{color:var(--ds-success)} .op.so{color:var(--ds-neutral)}
+.erro-linha{color:var(--ds-danger);font-size:12px}
+.expo-cel{line-height:1.3}
+.expo-cel small{color:var(--ds-text-muted);font-size:12px}
+.icone-btn{border:1px solid var(--ds-border);background:#fff;border-radius:var(--ds-radius-sm);height:32px;min-width:32px;cursor:pointer;color:var(--ds-primary)}
+.barra{position:sticky;bottom:0;background:var(--ds-primary);color:#fff;border-radius:var(--ds-radius-lg);padding:10px 12px;margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;box-shadow:var(--ds-shadow-md);z-index:20}
+.mobile .barra{position:fixed;left:10px;right:10px;bottom:10px;border-radius:0 0 18px 18px;margin:0}
+.mobile .frame .barra{position:sticky;left:auto;right:auto;bottom:0}
+.barra .resumo{flex:1;min-width:200px;font-size:13px}
+.barra .resumo b{color:#e6b08e}
+.barra .btn.sec{background:transparent;color:#fff;border-color:#bfd0ce}
+.barra .btn.sec:hover{background:rgba(255,255,255,.08)}
+.barra .btn.prim{background:#fff;color:var(--ds-primary);border-color:#fff}
+.alcance{font-size:12px;color:var(--ds-text-muted);padding:6px 10px;background:var(--ds-surface-muted);border-bottom:1px solid var(--ds-border)}
+.toast{border-radius:var(--ds-radius-md);padding:10px 12px;margin-bottom:12px;border:1px solid}
+.toast.ok{background:var(--ds-success-soft);border-color:#a9d3a5;color:#0b3d07}
+.toast.err{background:var(--ds-danger-soft);border-color:var(--ds-danger-border);color:#7a1717}
+.toast ul{margin:4px 0 0;padding-left:18px}
+.toast .fechar{float:right;background:none;border:0;cursor:pointer;font-size:16px;line-height:1}
+/* cartões mobile */
+.cards{display:flex;flex-direction:column;gap:8px}
+.card{background:#fff;border:1px solid var(--ds-border);border-radius:var(--ds-radius-lg);padding:10px 12px}
+.card.sel{border-color:var(--ds-primary);box-shadow:0 0 0 1px var(--ds-primary)}
+.card.com-erro{border-color:var(--ds-danger);background:#fffafa}
+.card-top{display:flex;gap:10px;align-items:flex-start}
+.card-top input[type=checkbox]{width:22px;height:22px;margin-top:2px}
+.card-info{flex:1;min-width:0}
+.card-linha{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--ds-text-muted);margin-top:2px}
+.card-campos{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:8px;align-items:end}
+.card-campos label{font-size:12px;color:var(--ds-text-muted);display:flex;flex-direction:column;gap:2px}
+.card-campos .qtd{width:100%;height:44px;font-size:16px}
+.chk-expor{display:flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap;height:44px}
+.chk-expor input{width:20px;height:20px}
+/* drawer */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:100;display:flex;justify-content:flex-end}
+.drawer{background:#fff;width:min(520px,100%);height:100%;overflow:auto;padding:16px;box-shadow:var(--ds-shadow-modal)}
+.drawer h3{margin:0 0 4px;color:var(--ds-primary)}
+.drawer table{font-size:13px;margin:8px 0 16px}
+.drawer h4{margin:12px 0 4px;font-size:14px}
+.drawer .acoes-exc{display:flex;flex-wrap:wrap;gap:8px}
+.nota{font-size:12px;color:var(--ds-text-muted)}
+.vazio{padding:24px;text-align:center;color:var(--ds-text-muted)}
+.kbd{font-family:ui-monospace,Consolas,monospace;font-size:11px;border:1px solid var(--ds-border-strong);border-radius:4px;padding:0 4px;background:#fff;color:#000}
+.oculto{display:none!important}
+@media (max-width:1100px){.layout{grid-template-columns:1fr}.roteiro{position:static;max-height:none}}
+</style>
+</head>
+<body>
+<div class="mock-top">
+  <span><strong>Mockup — Ciclo 1, Frente A.</strong> Central operacional na tela Hoje (dados fictícios, nada é gravado).</span>
+  <span class="sp"></span>
+  <span class="seg" role="group" aria-label="Dispositivo">
+    <button id="vDesk" aria-pressed="true">Computador</button><button id="vMob" aria-pressed="false">Celular</button>
+  </span>
+  <button class="btn sec sm" id="btnReset">Recomeçar dados</button>
+</div>
+
+<div class="layout" id="layout">
+  <div class="frame" id="frame">
+    <div class="app">
+      <div class="page-h"><h1>Hoje</h1><p>Terça-feira, 15 de dezembro de 2026</p></div>
+      <nav class="subnav" aria-label="Produção">
+        <a class="ativo" href="#">Hoje</a><a href="#">Histórico</a><a href="#">Planejamento</a><a href="#" title="Consulta de lotes, desempenho e correções">Expositores</a><a href="#">Sacos Fechados</a>
+      </nav>
+
+      <div id="toast"></div>
+      <div id="avisoAnteriores"></div>
+
+      <div class="filtros">
+        <label class="campo busca">Buscar<input id="fBusca" type="search" placeholder="Nome do produto"></label>
+        <label class="campo">Tipo de produto<select id="fTipo"><option value="">Todos</option></select></label>
+        <label class="campo">Situação<select id="fSit">
+          <option value="">Todas</option>
+          <option value="exposto">Em exposição</option>
+          <option value="anterior">Exposição de dia anterior</option>
+          <option value="naoexposto">Produzido não exposto</option>
+          <option value="producao_hoje">Com produção hoje</option>
+          <option value="sem">Sem produção hoje</option>
+        </select></label>
+        <label class="campo turno-box" title="Sugerido pelo horário; pode ser trocado">Turno do registro<select id="fTurno"><option value="manha">Manhã</option><option value="tarde">Tarde</option></select></label>
+      </div>
+
+      <div class="tabela-wrap" id="tabelaWrap">
+        <div class="alcance" id="alcance"></div>
+        <table id="tabela">
+          <thead><tr>
+            <th class="c-chk"><input type="checkbox" id="chkTodos" aria-label="Selecionar todos os produtos exibidos"></th>
+            <th>Produto</th>
+            <th class="num" title="Produzido hoje por turno">Produzido hoje</th>
+            <th title="Total enviado às exposições ainda abertas (não é saldo físico)">Em exposição</th>
+            <th class="num">Sobras</th>
+            <th class="num">Nova produção</th>
+            <th title="Enviar a nova produção ao expositor">Expor</th>
+            <th></th>
+          </tr></thead>
+          <tbody id="corpo"></tbody>
+        </table>
+      </div>
+      <div class="cards oculto" id="cards"></div>
+
+      <div class="barra" id="barra">
+        <span class="resumo" id="resumo"></span>
+        <button class="btn sec sm" id="btnZerar" title="Preenche 0 em Sobras nos selecionados com exposição aberta">Zero sobras</button>
+        <button class="btn sec sm" id="btnLimpar">Limpar</button>
+        <button class="btn prim" id="btnGravar">Gravar <span class="kbd">Ctrl+Enter</span></button>
+      </div>
+    </div>
+  </div>
+
+  <aside class="roteiro" aria-label="Roteiro de cenários">
+    <h2>Cenários obrigatórios</h2>
+    <ol id="listaCenarios"></ol>
+    <div class="cenario-texto" id="cenarioTexto"><p>Escolha um cenário. Cada um carrega os dados fictícios e preenche a tela como a funcionária faria. Depois, clique em <b>Gravar</b> para ver o resultado.</p></div>
+    <div class="legenda">
+      <p><b>Como ler a lista:</b> uma linha por produto. Digite <b>Sobras</b> (o que saiu do expositor) e/ou <b>Nova produção</b> (o que ficou pronto). O sistema mostra, na própria linha, o que vai acontecer:</p>
+      <p><span class="op reg">Registro e exposição</span> · <span class="op repos">Reposição</span> (soma, não encerra) · <span class="op renov">Renovação</span> (encerra a anterior e abre a nova) · <span class="op sobra">Sobras</span> (encerra) · <span class="op so">Só produção</span>.</p>
+      <p>Campo vazio = <b>não informado</b> (nada acontece). <b>0</b> = zero sobras confirmado (campo verde).</p>
+      <p>Teclado: <span class="kbd">Enter</span> desce na mesma coluna, <span class="kbd">Shift+Enter</span> sobe, <span class="kbd">Ctrl+Enter</span> grava, <span class="kbd">Espaço</span> marca a caixa.</p>
+    </div>
+  </aside>
+</div>
+
+<div id="drawerRaiz"></div>
+
+<script>
+'use strict';
+const HOJE = '2026-12-15';
+const ONTEM = '2026-12-14';
+const fmt = (d) => d.slice(8, 10) + '/' + d.slice(5, 7);
+const somaDias = (d, n) => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
+let seq = 100;
+const nid = (p) => p + (++seq);
+
+function dadosIniciais() {
+  // expositor: participa dos expositores; prazo: dias no expositor.
+  const P = (id, nome, tipo, expositor, prazo, plan) => ({ id, nome, tipo, expositor, prazo, plan: plan || {}, registros: [], lotes: [] });
+  const ps = [
+    P('frances', 'Pão francês', 'Pães', false, null, { manha: 300, tarde: 250 }),
+    P('forma', 'Pão de forma', 'Pães', false, null, { manha: 12 }),
+    P('sonho', 'Sonho', 'Doces', true, 1, { manha: 20 }),
+    P('bcenoura', 'Bolo de cenoura', 'Bolos', true, 3, { manha: 4 }),
+    P('bchoc', 'Bolo de chocolate', 'Bolos', true, 3, { manha: 4 }),
+    P('coxinha', 'Coxinha', 'Salgados', true, 1, { manha: 30 }),
+    P('esfiha', 'Esfiha de carne', 'Salgados', true, 1, { manha: 24 }),
+    P('pqueijo', 'Pão de queijo', 'Salgados', true, 1, { manha: 40 }),
+    P('croissant', 'Croissant', 'Pães', true, 1, { manha: 15 }),
+    P('rosca', 'Rosca doce', 'Doces', true, 2, { manha: 8 }),
+    P('torta', 'Torta de frango', 'Salgados', true, 2, {}),
+    P('brigadeiro', 'Brigadeiro', 'Doces', true, 2, { manha: 40 }),
+  ];
+  const by = Object.fromEntries(ps.map((p) => [p.id, p]));
+  const reg = (p, data, turno, produzida, status = 'aberto') => { const r = { id: nid('r'), data, turno, produzida, status, sobra: null }; by[p].registros.push(r); return r; };
+  const lote = (p, r, enviada, data) => by[p].lotes.push({ id: nid('l'), registroId: r.id, data, criado: data + 'T' + String(seq).padStart(4, '0'), enviada, retirada: null, prevista: somaDias(data, by[p].prazo) });
+  reg('frances', HOJE, 'manha', 300);
+  let r = reg('sonho', HOJE, 'manha', 20); lote('sonho', r, 20, HOJE);
+  r = reg('bcenoura', '2026-12-13', 'manha', 5); lote('bcenoura', r, 5, '2026-12-13');
+  r = reg('bchoc', '2026-12-14', 'manha', 6); lote('bchoc', r, 6, '2026-12-14');
+  r = reg('coxinha', ONTEM, 'manha', 20); lote('coxinha', r, 20, ONTEM);
+  r = reg('coxinha', ONTEM, 'tarde', 15); lote('coxinha', r, 15, ONTEM);
+  r = reg('esfiha', HOJE, 'manha', 24); lote('esfiha', r, 24, HOJE);
+  r = reg('rosca', HOJE, 'manha', 12); lote('rosca', r, 8, HOJE);
+  r = reg('brigadeiro', ONTEM, 'tarde', 40); lote('brigadeiro', r, 40, ONTEM);
+  return ps;
+}
+
+let produtos = dadosIniciais();
+let entradas = {}; // id -> {sobra:'', prod:'', expor:true}
+let selecionados = new Set();
+let errosLinha = {};
+let destaque = new Set();
+let modo = 'desk';
+
+const $ = (s) => document.querySelector(s);
+const ent = (id) => (entradas[id] ||= { sobra: '', prod: '', expor: true, turnoSobra: '' });
+const lotesAbertos = (p) => p.lotes.filter((l) => l.retirada === null).sort((a, b) => (a.data + a.criado).localeCompare(b.data + b.criado));
+const enviadoAberto = (p) => lotesAbertos(p).reduce((s, l) => s + l.enviada, 0);
+const registrosAbertosSemExpo = (p) => p.registros.filter((r) => r.status === 'aberto').sort((a, b) => (a.data + a.turno).localeCompare(b.data + b.turno));
+const enviadoDoRegistro = (p, r) => p.lotes.filter((l) => l.registroId === r.id).reduce((s, l) => s + l.enviada, 0);
+const naoExposto = (p) => p.expositor ? p.registros.filter((r) => r.status === 'aberto').reduce((s, r) => s + (r.produzida - enviadoDoRegistro(p, r)), 0) : 0;
+const produzidoHoje = (p, t) => p.registros.filter((r) => r.data === HOJE && r.turno === t).reduce((s, r) => s + r.produzida, 0);
+const temAnterior = (p) => lotesAbertos(p).some((l) => l.data < HOJE) || (!p.expositor && registrosAbertosSemExpo(p).some((r) => r.data < HOJE));
+
+function situacaoExpo(p) {
+  const abertos = lotesAbertos(p);
+  if (!abertos.length) return null;
+  const desde = abertos[0].data;
+  const prev = abertos.map((l) => l.prevista).sort()[0];
+  let badge = null;
+  if (prev < HOJE) badge = ['b-danger', 'Atrasado'];
+  else if (prev === HOJE) badge = ['b-warn', 'Vence hoje'];
+  return { total: enviadoAberto(p), desde, lotes: abertos.length, badge, anterior: desde < HOJE };
+}
+
+// ---------- operação prevista por linha ----------
+function parseQtd(v) { if (v === '' || v == null) return null; const n = Number(v); return Number.isInteger(n) && n >= 0 ? n : NaN; }
+function operacaoDaLinha(p) {
+  const e = ent(p.id);
+  const s = parseQtd(e.sobra), q = parseQtd(e.prod);
+  if (s === null && (q === null || q === 0)) return null;
+  const temExpo = p.expositor && enviadoAberto(p) > 0;
+  const exporAgora = p.expositor && e.expor;
+  if (s !== null && q) return { cls: 'renov', rot: p.expositor ? 'Renovação' : 'Sobras + nova produção' };
+  if (s !== null) return { cls: 'sobra', rot: s === 0 ? 'Zero sobras · encerra' : 'Sobras · encerra' };
+  if (!exporAgora) return { cls: 'so', rot: 'Só produção' };
+  if (temExpo) return { cls: 'repos', rot: 'Reposição' };
+  return { cls: 'reg', rot: 'Registro e exposição' };
+}
+
+// ---------- filtros ----------
+function filtrados() {
+  const b = $('#fBusca').value.trim().toLowerCase(), t = $('#fTipo').value, s = $('#fSit').value;
+  return produtos.filter((p) => {
+    if (b && !p.nome.toLowerCase().includes(b)) return false;
+    if (t && p.tipo !== t) return false;
+    if (s === 'exposto' && !enviadoAberto(p)) return false;
+    if (s === 'anterior' && !temAnterior(p)) return false;
+    if (s === 'naoexposto' && !naoExposto(p)) return false;
+    if (s === 'producao_hoje' && !p.registros.some((r) => r.data === HOJE)) return false;
+    if (s === 'sem' && p.registros.some((r) => r.data === HOJE)) return false;
+    return true;
+  }).sort((a, b) => {
+    // pendências antigas primeiro, depois quem tem exposição, depois nome
+    const pa = temAnterior(a) ? 0 : enviadoAberto(a) ? 1 : 2, pb = temAnterior(b) ? 0 : enviadoAberto(b) ? 1 : 2;
+    return pa - pb || a.nome.localeCompare(b.nome, 'pt-BR');
+  });
+}
+
+// ---------- render ----------
+function celExpo(p) {
+  if (!p.expositor) return '<span class="prod-sub">Não vai ao expositor</span>';
+  const s = situacaoExpo(p);
+  const ne = naoExposto(p);
+  let h = '';
+  if (s) {
+    h += `<div class="expo-cel"><b>${s.total}</b> enviados <small>· desde ${fmt(s.desde)}${s.lotes > 1 ? ' · ' + s.lotes + ' entradas' : ''}</small> `;
+    if (s.anterior) h += '<span class="badge b-sec">Dia anterior</span> ';
+    if (s.badge) h += `<span class="badge ${s.badge[0]}">${s.badge[1]}</span>`;
+    h += '</div>';
+  } else h += '<span class="prod-sub">Sem exposição aberta</span>';
+  if (ne) h += `<div><span class="badge b-info" title="Produzido e ainda não enviado ao expositor">${ne} não expostos</span></div>`;
+  return h;
+}
+function celHoje(p) {
+  const m = produzidoHoje(p, 'manha'), t = produzidoHoje(p, 'tarde');
+  if (!m && !t) return '<span class="prod-sub">—</span>';
+  return `<span title="Manhã · Tarde">${m || '–'} · ${t || '–'}</span>`;
+}
+function placeholderProd(p) {
+  const t = $('#fTurno').value; const v = p.plan[t];
+  return v ? 'plan. ' + v : '';
+}
+function sobraHabilitada(p) { return p.expositor ? enviadoAberto(p) > 0 : registrosAbertosSemExpo(p).length > 0; }
+
+function render() {
+  const lista = filtrados();
+  const total = produtos.length;
+  const vis = lista.map((p) => p.id);
+  const selVis = vis.filter((id) => selecionados.has(id)).length;
+  const selFora = [...selecionados].filter((id) => !vis.includes(id)).length;
+  $('#alcance').innerHTML = `${lista.length} de ${total} produtos exibidos` + (selecionados.size ? ` · <b>${selecionados.size} selecionado${selecionados.size > 1 ? 's' : ''}</b>` + (selFora ? ` (${selFora} fora do filtro atual)` : '') : '') + ' · a caixa do cabeçalho seleciona só os exibidos';
+  const ch = $('#chkTodos');
+  ch.checked = lista.length > 0 && selVis === lista.length; ch.indeterminate = selVis > 0 && selVis < lista.length;
+
+  const ants = produtos.filter(temAnterior);
+  $('#avisoAnteriores').innerHTML = ants.length ? `<div class="aviso" role="status"><span>⚠ ${ants.length} produto${ants.length > 1 ? 's' : ''} com exposição de dia anterior aguardando sobras: ${ants.map((p) => p.nome).join(', ')}.</span><button id="verAnt">Mostrar só estes</button></div>` : '';
+  const va = $('#verAnt'); if (va) va.onclick = () => { $('#fSit').value = 'anterior'; render(); };
+
+  const corpo = $('#corpo');
+  corpo.innerHTML = lista.length ? '' : '<tr><td colspan="8" class="vazio">Nenhum produto com estes filtros.</td></tr>';
+  const cards = $('#cards'); cards.innerHTML = lista.length ? '' : '<div class="vazio">Nenhum produto com estes filtros.</div>';
+  lista.forEach((p, i) => {
+    const e = ent(p.id), op = operacaoDaLinha(p), er = errosLinha[p.id];
+    const sobraOk = sobraHabilitada(p);
+    const clsS = e.sobra === '0' ? 'zero' : '';
+    const opHtml = op ? `<div class="op ${op.cls}">${op.rot}</div>` : '';
+    const erHtml = er ? `<div class="erro-linha" role="alert">${er}</div>` : '';
+    const sub = `${p.tipo}${p.expositor ? ' · expositor ' + p.prazo + (p.prazo > 1 ? ' dias' : ' dia') : ''}`;
+    const sobraTitulo = sobraOk ? (p.expositor ? 'Total de sobras retiradas de todas as entradas abertas' : 'Sobra do turno aberto') : 'Sem exposição aberta';
+    if (modo === 'desk') {
+      const tr = document.createElement('tr');
+      tr.className = [selecionados.has(p.id) && 'sel', destaque.has(p.id) && 'destaque', er && 'com-erro'].filter(Boolean).join(' ');
+      tr.innerHTML = `
+        <td class="c-chk"><input type="checkbox" data-sel="${p.id}" ${selecionados.has(p.id) ? 'checked' : ''} aria-label="Selecionar ${p.nome}"></td>
+        <td><div class="prod-nome">${p.nome}</div><div class="prod-sub">${sub}</div>${opHtml}${erHtml}</td>
+        <td class="num">${celHoje(p)}</td>
+        <td>${celExpo(p)}</td>
+        <td class="num"><input class="qtd ${clsS} ${er && er.includes('obra') ? 'erro' : ''}" inputmode="numeric" data-col="sobra" data-id="${p.id}" data-i="${i}" value="${e.sobra}" ${sobraOk ? '' : 'disabled'} placeholder="${sobraOk ? '' : '—'}" title="${sobraTitulo}" aria-label="Sobras de ${p.nome}"></td>
+        <td class="num"><input class="qtd ${er && er.includes('rodu') ? 'erro' : ''}" inputmode="numeric" data-col="prod" data-id="${p.id}" data-i="${i}" value="${e.prod}" placeholder="${placeholderProd(p)}" aria-label="Nova produção de ${p.nome}"></td>
+        <td>${p.expositor ? `<input type="checkbox" data-expor="${p.id}" ${e.expor ? 'checked' : ''} aria-label="Expor a nova produção de ${p.nome}">` : '<span class="prod-sub">—</span>'}</td>
+        <td><button class="icone-btn" data-det="${p.id}" title="Detalhes e operações excepcionais" aria-label="Detalhes de ${p.nome}">⋯</button></td>`;
+      corpo.appendChild(tr);
+    } else {
+      const c = document.createElement('div');
+      c.className = ['card', selecionados.has(p.id) && 'sel', er && 'com-erro'].filter(Boolean).join(' ');
+      c.innerHTML = `
+        <div class="card-top"><input type="checkbox" data-sel="${p.id}" ${selecionados.has(p.id) ? 'checked' : ''} aria-label="Selecionar ${p.nome}">
+          <div class="card-info"><div class="prod-nome">${p.nome}</div>
+            <div class="card-linha">Hoje: ${celHoje(p)}</div>
+            <div class="card-linha">${celExpo(p)}</div>${opHtml}${erHtml}</div>
+          <button class="icone-btn" data-det="${p.id}" aria-label="Detalhes de ${p.nome}">⋯</button></div>
+        <div class="card-campos">
+          <label>Sobras<input class="qtd ${clsS}" inputmode="numeric" data-col="sobra" data-id="${p.id}" data-i="${i}" value="${e.sobra}" ${sobraOk ? '' : 'disabled'} placeholder="${sobraOk ? '' : '—'}"></label>
+          <label>Nova produção<input class="qtd" inputmode="numeric" data-col="prod" data-id="${p.id}" data-i="${i}" value="${e.prod}" placeholder="${placeholderProd(p)}"></label>
+          ${p.expositor ? `<label class="chk-expor"><input type="checkbox" data-expor="${p.id}" ${e.expor ? 'checked' : ''}> Expor</label>` : '<span></span>'}
+        </div>`;
+      cards.appendChild(c);
+    }
+  });
+  atualizarBarra();
+}
+
+function atualizarBarra() {
+  const ops = {};
+  for (const p of produtos) { const o = operacaoDaLinha(p); if (o) ops[o.rot] = (ops[o.rot] || 0) + 1; }
+  const partes = Object.entries(ops).map(([k, v]) => `<b>${v}×</b> ${k}`);
+  $('#resumo').innerHTML = (selecionados.size ? `${selecionados.size} selecionado${selecionados.size > 1 ? 's' : ''} · ` : '') + (partes.length ? 'Ao gravar: ' + partes.join(' · ') : 'Digite as quantidades nas linhas. Nada é gravado até clicar em Gravar.');
+  $('#btnGravar').disabled = !partes.length;
+  $('#btnZerar').disabled = !selecionados.size;
+}
+
+// ---------- eventos ----------
+document.addEventListener('input', (ev) => {
+  const t = ev.target;
+  if (t.dataset.col) {
+    const e = ent(t.dataset.id); e[t.dataset.col] = t.value.replace(/[^0-9]/g, '');
+    if (t.value !== e[t.dataset.col]) t.value = e[t.dataset.col];
+    delete errosLinha[t.dataset.id];
+    if (e.sobra !== '' || e.prod !== '') selecionados.add(t.dataset.id);
+    t.classList.toggle('zero', t.dataset.col === 'sobra' && e.sobra === '0');
+    t.classList.remove('erro');
+    // atualiza só o rótulo da operação, sem perder o foco
+    const linha = t.closest('tr') || t.closest('.card');
+    const op = operacaoDaLinha(produtos.find((p) => p.id === t.dataset.id));
+    let alvo = linha.querySelector('.op'); const nomeEl = linha.querySelector('.prod-nome').parentNode;
+    if (op) { if (!alvo) { alvo = document.createElement('div'); nomeEl.appendChild(alvo); } alvo.className = 'op ' + op.cls; alvo.textContent = op.rot; } else if (alvo) alvo.remove();
+    const erEl = linha.querySelector('.erro-linha'); if (erEl) erEl.remove(); linha.classList.remove('com-erro');
+    const chk = linha.querySelector('[data-sel]'); if (chk) chk.checked = selecionados.has(t.dataset.id); linha.classList.toggle('sel', selecionados.has(t.dataset.id));
+    atualizarBarra(); atualizarAlcance();
+  }
+});
+function atualizarAlcance() { const vis = filtrados().map((p) => p.id); const selFora = [...selecionados].filter((id) => !vis.includes(id)).length; $('#alcance').innerHTML = `${vis.length} de ${produtos.length} produtos exibidos` + (selecionados.size ? ` · <b>${selecionados.size} selecionado${selecionados.size > 1 ? 's' : ''}</b>` + (selFora ? ` (${selFora} fora do filtro atual)` : '') : '') + ' · a caixa do cabeçalho seleciona só os exibidos'; }
+document.addEventListener('change', (ev) => {
+  const t = ev.target;
+  if (t.dataset.sel) { t.checked ? selecionados.add(t.dataset.sel) : selecionados.delete(t.dataset.sel); render(); }
+  if (t.dataset.expor) { ent(t.dataset.expor).expor = t.checked; render(); }
+  if (t.id === 'chkTodos') { const vis = filtrados().map((p) => p.id); const todos = vis.every((id) => selecionados.has(id)); vis.forEach((id) => (todos ? selecionados.delete(id) : selecionados.add(id))); render(); }
+  if (['fTipo', 'fSit', 'fTurno'].includes(t.id)) render();
+});
+$('#fBusca').addEventListener('input', render);
+document.addEventListener('click', (ev) => { const d = ev.target.closest('[data-det]'); if (d) abrirDetalhes(d.dataset.det); });
+document.addEventListener('keydown', (ev) => {
+  if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') { ev.preventDefault(); gravar(); return; }
+  const t = ev.target;
+  if (ev.key === 'Enter' && t.dataset && t.dataset.col) {
+    ev.preventDefault();
+    const campos = [...document.querySelectorAll(`[data-col="${t.dataset.col}"]:not([disabled])`)].filter((x) => x.offsetParent !== null);
+    const i = campos.indexOf(t); const prox = campos[i + (ev.shiftKey ? -1 : 1)]; if (prox) { prox.focus(); prox.select(); }
+  }
+  if (ev.key === 'Escape') fecharDetalhes();
+});
+$('#btnZerar').onclick = () => {
+  let n = 0;
+  for (const id of selecionados) { const p = produtos.find((x) => x.id === id); if (sobraHabilitada(p) && ent(id).sobra === '') { ent(id).sobra = '0'; n++; } }
+  toast(n ? 'ok' : 'err', n ? `Zero sobras preenchido em ${n} produto(s) selecionado(s) com exposição aberta. Os que já tinham valor foram mantidos. Confira e clique em Gravar.` : 'Nenhum selecionado tem exposição aberta sem valor de sobras.');
+  render();
+};
+$('#btnLimpar').onclick = () => { entradas = {}; selecionados.clear(); errosLinha = {}; destaque.clear(); render(); };
+$('#btnGravar').onclick = gravar;
+
+// ---------- gravação (simula a RPC única: tudo ou nada) ----------
+function gravar() {
+  const turno = $('#fTurno').value;
+  const itens = produtos.filter((p) => operacaoDaLinha(p));
+  if (!itens.length) return;
+  errosLinha = {};
+  // 1) validação integral antes de gravar
+  for (const p of itens) {
+    const e = ent(p.id); const s = parseQtd(e.sobra), q = parseQtd(e.prod);
+    if (Number.isNaN(s) || Number.isNaN(q)) { errosLinha[p.id] = 'Use números inteiros (0 ou maior).'; continue; }
+    if (s !== null) {
+      if (p.expositor) {
+        const tot = enviadoAberto(p);
+        if (!tot) errosLinha[p.id] = 'Sobras: não há exposição aberta.';
+        else if (s > tot) errosLinha[p.id] = `Sobras (${s}) maiores que o enviado às exposições abertas (${tot}).`;
+      } else {
+        const r = registrosAbertosSemExpo(p)[0];
+        if (!r) errosLinha[p.id] = 'Sobras: não há turno aberto.';
+        else if (s > r.produzida) errosLinha[p.id] = `Sobras (${s}) maiores que o produzido no turno (${r.produzida}).`;
+      }
+    }
+    if (q) {
+      // Um registro por produto/dia/turno (regra do banco). Só bloqueia se o
+      // turno JÁ estava encerrado antes desta gravação.
+      const r = p.registros.find((x) => x.data === HOJE && x.turno === turno);
+      if (r && r.status !== 'aberto') errosLinha[p.id] = `Produção: o turno da ${turno === 'manha' ? 'manhã' : 'tarde'} deste produto já foi encerrado. Troque o turno do registro ou use Detalhes.`;
+    }
+  }
+  if (Object.keys(errosLinha).length) {
+    toast('err', `Nada foi gravado. Corrija ${Object.keys(errosLinha).length} linha(s) destacada(s): os valores digitados foram mantidos.`);
+    render(); return;
+  }
+  // 2) aplica (no sistema: uma única chamada à RPC, numa transação)
+  const linhas = [];
+  for (const p of itens) {
+    const e = ent(p.id); const s = parseQtd(e.sobra), q = parseQtd(e.prod);
+    let txt = `<b>${p.nome}</b> — `;
+    const partes = [];
+    // Ordem da RPC: (1) sobras encerram as entradas abertas (PEPS); (2) nova
+    // produção (cria ou soma ao turno) e nova entrada; (3) só no fim, fecha
+    // os turnos com tudo exposto e todas as entradas encerradas. Assim uma
+    // renovação no MESMO turno nunca tenta criar um segundo registro.
+    if (s !== null && p.expositor) {
+      const abertos = lotesAbertos(p); const tot = abertos.reduce((a, l) => a + l.enviada, 0);
+      let resto = s; // PEPS: sobras ficam nas entradas mais novas
+      for (let k = abertos.length - 1; k >= 0; k--) { const l = abertos[k]; const r = Math.min(resto, l.enviada); l.retirada = r; resto -= r; }
+      const dist = abertos.map((l) => `${fmt(l.data)}: ${l.enviada - l.retirada} vend. est./${l.retirada} sobra`).join('; ');
+      partes.push(`sobras ${s} de ${tot} enviados → <b>${tot - s}</b> vendas estimadas (${dist})`);
+    }
+    if (q) {
+      let r = p.registros.find((x) => x.data === HOJE && x.turno === turno && x.status === 'aberto');
+      const novo = !r;
+      if (!r) { r = { id: nid('r'), data: HOJE, turno, produzida: 0, status: 'aberto', sobra: null }; p.registros.push(r); }
+      r.produzida += q;
+      if (p.expositor && e.expor) {
+        p.lotes.push({ id: nid('l'), registroId: r.id, data: HOJE, criado: HOJE + 'T' + seq, enviada: q, retirada: null, prevista: somaDias(HOJE, p.prazo) });
+        partes.push(`${novo ? 'produção registrada' : 'produção somada ao turno'} (+${q}) e <b>exposta</b>; em exposição agora: ${enviadoAberto(p)}`);
+      } else partes.push(`produção registrada (+${q})${p.expositor ? ', <b>sem expor</b> (fica como “não exposto”)' : ''}`);
+    }
+    if (s !== null && !p.expositor) {
+      // Sem expositor: as sobras encerram o turno aberto mais antigo (já com a produção desta gravação, se for o mesmo turno).
+      const r = registrosAbertosSemExpo(p)[0]; r.status = 'fechado'; r.sobra = s;
+      partes.push(`turno ${r.turno === 'manha' ? 'manhã' : 'tarde'} de ${fmt(r.data)} encerrado: sobras ${s}, vendas estimadas <b>${r.produzida - s}</b>`);
+    }
+    if (p.expositor) {
+      for (const r of p.registros.filter((x) => x.status === 'aberto')) {
+        const ls = p.lotes.filter((l) => l.registroId === r.id);
+        if (ls.length && ls.every((l) => l.retirada !== null) && enviadoDoRegistro(p, r) === r.produzida) { r.status = 'fechado'; r.sobra = ls.reduce((a, l) => a + l.retirada, 0); partes.push(`turno ${r.turno === 'manha' ? 'manhã' : 'tarde'} de ${fmt(r.data)} encerrado (sobras ${r.sobra}, vendas estimadas ${r.produzida - r.sobra})`); }
+        else if (s !== null && ls.length && ls.every((l) => l.retirada !== null)) partes.push(`turno ${r.turno === 'manha' ? 'manhã' : 'tarde'} de ${fmt(r.data)} continua aberto: ${r.produzida - enviadoDoRegistro(p, r)} produzidos não expostos (expor ou encerrar em ⋯)`);
+      }
+    }
+    linhas.push(txt + partes.join('; '));
+  }
+  entradas = {}; selecionados.clear(); destaque.clear();
+  toast('ok', `Gravado (${itens.length} produto${itens.length > 1 ? 's' : ''}, uma única operação):<ul><li>${linhas.join('</li><li>')}</li></ul>`);
+  render();
+}
+
+function toast(tipo, html) { $('#toast').innerHTML = `<div class="toast ${tipo}" role="${tipo === 'err' ? 'alert' : 'status'}"><button class="fechar" aria-label="Fechar" onclick="this.parentNode.remove()">×</button>${html}</div>`; }
+
+// ---------- detalhes (operações excepcionais) ----------
+function abrirDetalhes(id) {
+  const p = produtos.find((x) => x.id === id);
+  const regs = [...p.registros].sort((a, b) => (b.data + b.turno).localeCompare(a.data + a.turno));
+  const ne = naoExposto(p);
+  const regAberto = p.registros.find((r) => r.status === 'aberto' && r.produzida - enviadoDoRegistro(p, r) > 0);
+  $('#drawerRaiz').innerHTML = `<div class="overlay" id="ov"><div class="drawer" role="dialog" aria-modal="true" aria-label="Detalhes ${p.nome}">
+    <button class="btn ghost sm" style="float:right" id="fecharDet">Fechar ✕</button>
+    <h3>${p.nome}</h3><div class="nota">${p.tipo}${p.expositor ? ' · expositor, prazo ' + p.prazo + ' dia(s)' : ' · não vai ao expositor'}</div>
+    <h4>Produção (registros por turno)</h4>
+    <table><tr><th>Data</th><th>Turno</th><th class="num">Produzido</th><th class="num">Exposto</th><th>Situação</th><th class="num">Sobras</th></tr>
+    ${regs.map((r) => `<tr><td>${fmt(r.data)}</td><td>${r.turno === 'manha' ? 'Manhã' : 'Tarde'}</td><td class="num">${r.produzida}</td><td class="num">${p.expositor ? enviadoDoRegistro(p, r) : '—'}</td><td>${r.status === 'aberto' ? '<span class="badge b-warn">Aberto</span>' : '<span class="badge b-ok">Encerrado</span>'}</td><td class="num">${r.sobra ?? '—'}</td></tr>`).join('') || '<tr><td colspan="6" class="nota">Sem registros recentes.</td></tr>'}
+    </table>
+    ${p.expositor ? `<h4>Entradas no expositor</h4>
+    <table><tr><th>Entrada</th><th>Retirar até</th><th class="num">Enviado</th><th class="num">Sobra</th><th class="num">Venda est.</th></tr>
+    ${p.lotes.slice().reverse().map((l) => `<tr><td>${fmt(l.data)}</td><td>${fmt(l.prevista)}</td><td class="num">${l.enviada}</td><td class="num">${l.retirada ?? '<span class="nota">aberta</span>'}</td><td class="num">${l.retirada === null ? '—' : l.enviada - l.retirada}</td></tr>`).join('') || '<tr><td colspan="5" class="nota">Nenhuma entrada.</td></tr>'}
+    </table><p class="nota">Ao registrar sobras, o sistema distribui pelo PEPS: as entradas mais antigas são consideradas vendidas primeiro, e as sobras ficam nas mais novas. É uma estimativa, não uma contagem por lote.</p>` : ''}
+    <h4>Operações excepcionais</h4>
+    <div class="acoes-exc">
+      ${p.expositor && ne ? `<label class="campo" style="min-width:0">Expor o não exposto (${ne})<input id="qtdExpPend" class="qtd" style="width:120px" inputmode="numeric" value="${ne}"></label><button class="btn sec sm" id="btnExpPend" style="align-self:flex-end">Expor sem nova produção</button>` : ''}
+      <button class="btn sec sm" disabled title="Abre o mesmo modal de hoje (Gerenciar sobras)">Classificar sobras (aproveitável / perda)</button>
+      <button class="btn sec sm" disabled title="Mesmo marcador de hoje">Marcar falta</button>
+      <button class="btn sec sm" disabled title="Correção/reabertura com as mesmas permissões e auditoria de hoje">Corrigir produção</button>
+      <button class="btn sec sm" disabled title="Edição/correção/exclusão de entrada continuam em Expositores">Corrigir entrada no expositor</button>
+      ${regAberto && p.expositor ? '<button class="btn sec sm" disabled title="Para o não exposto que não irá ao expositor (ex.: encomenda): fecha o turno pelo modal atual">Encerrar turno sem expor o restante</button>' : ''}
+    </div>
+    <p class="nota">Botões desabilitados = no mockup não fazem nada; no sistema abrem os modais atuais, com as mesmas regras e permissões.</p>
+  </div></div>`;
+  $('#fecharDet').onclick = fecharDetalhes; $('#ov').onclick = (e) => { if (e.target.id === 'ov') fecharDetalhes(); };
+  const b = $('#btnExpPend');
+  if (b) b.onclick = () => {
+    const q = parseQtd($('#qtdExpPend').value);
+    if (!q || q > ne) { $('#qtdExpPend').classList.add('erro'); return; }
+    let resto = q;
+    for (const r of p.registros.filter((x) => x.status === 'aberto')) { const d = Math.min(resto, r.produzida - enviadoDoRegistro(p, r)); if (d > 0) { p.lotes.push({ id: nid('l'), registroId: r.id, data: HOJE, criado: HOJE + 'T' + seq, enviada: d, retirada: null, prevista: somaDias(HOJE, p.prazo) }); resto -= d; } }
+    fecharDetalhes(); toast('ok', `<b>${p.nome}</b> — ${q} unidade(s) já produzidas enviadas ao expositor. Nenhuma produção nova foi criada.`); render();
+  };
+}
+function fecharDetalhes() { $('#drawerRaiz').innerHTML = ''; }
+
+// ---------- cenários ----------
+const CENARIOS = [
+  { t: 'Registrar e expor um produto', txt: 'Pão de queijo ficou pronto: 40 unidades. Digitar 40 em “Nova produção” (Expor já vem marcado) e gravar. Sem abrir modal, sem ir a outra tela, sem digitar a quantidade duas vezes.', set: () => { ent('pqueijo').prod = '40'; foco('pqueijo'); } },
+  { t: 'Registrar e expor vários produtos', txt: 'Saíram do forno croissant (15), pão de queijo (40) e torta de frango (10). Digitar as três quantidades descendo com Enter e gravar uma vez só.', set: () => { ent('croissant').prod = '15'; ent('pqueijo').prod = '40'; ent('torta').prod = '10'; foco('croissant', 'pqueijo', 'torta'); } },
+  { t: 'Nova produção de produto já exposto (reposição)', txt: 'Sonho já tem 20 no expositor desde cedo. Saiu outra fornada de 15. A linha mostra “Reposição”: soma ao turno, cria nova entrada e NÃO encerra a exposição anterior (total exposto 35). Os dois registros ficam preservados (ver ⋯).', set: () => { ent('sonho').prod = '15'; foco('sonho'); } },
+  { t: 'Registrar sobras em lote', txt: 'Fim do dia: sobras de sonho (3), esfiha (2) e rosca doce (1). Digitar só a coluna Sobras. O sistema distribui pelo PEPS e calcula as vendas estimadas.', set: () => { ent('sonho').sobra = '3'; ent('esfiha').sobra = '2'; ent('rosca').sobra = '1'; foco('sonho', 'esfiha', 'rosca'); } },
+  { t: 'Encerramento com zero sobras', txt: 'Esfiha e sonho acabaram. Selecionar as duas linhas e clicar em “Zero sobras” na barra: o campo fica verde (zero confirmado). Linhas não selecionadas continuam vazias = não informado (nada é presumido).', set: () => { selecionados.add('esfiha'); selecionados.add('sonho'); foco('esfiha', 'sonho'); } },
+  { t: 'Renovação de vários produtos', txt: 'Manhã seguinte: bolo de cenoura (sobrou 1, entram 4 novos), bolo de chocolate (sobrou 2, entram 4) e brigadeiro (sobraram 5, entram 40). Sobras + Nova produção na mesma linha = “Renovação”: encerra a anterior, apura as vendas e abre a nova, tudo numa única gravação.', set: () => { Object.assign(ent('bcenoura'), { sobra: '1', prod: '4' }); Object.assign(ent('bchoc'), { sobra: '2', prod: '4' }); Object.assign(ent('brigadeiro'), { sobra: '5', prod: '40' }); foco('bcenoura', 'bchoc', 'brigadeiro'); } },
+  { t: 'Encerramento de exposição do dia anterior', txt: 'Coxinha ficou exposta ontem em duas entradas (manhã 20 + tarde 15, total 35, “Atrasado”). Digitar sobras 3. PEPS: manhã 20 vendidas; tarde 12 vendidas e 3 sobras. As vendas estimadas ficam nas datas/turnos de produção de ontem, não no dia de hoje.', set: () => { ent('coxinha').sobra = '3'; $('#fSit').value = 'anterior'; foco('coxinha'); } },
+  { t: 'Produção sem exposição imediata e envio posterior', txt: 'Rosca doce: 12 produzidas, 8 expostas → a linha mostra “4 não expostos”. Abra ⋯ e use “Expor sem nova produção” (não cria produção nova). Para produzir agora sem expor, desmarque “Expor” na linha (vira “Só produção”).', set: () => { foco('rosca'); setTimeout(() => abrirDetalhes('rosca'), 50); } },
+  { t: 'Produto que não vai ao expositor', txt: 'Pão francês: produção da tarde 250 (não existe coluna Expor para ele). As sobras do turno aberto da manhã (12) encerram o turno como hoje, sem lotes.', set: () => { $('#fTurno').value = 'tarde'; ent('frances').prod = '250'; ent('frances').sobra = '12'; foco('frances'); } },
+  { t: 'Computador e celular', txt: 'Use o seletor “Computador/Celular” no topo. No celular, cada produto vira um cartão com os mesmos dois campos e a barra de gravação fica fixa embaixo. Mesmas regras, mesmos dados.', set: () => { definirModo(modo === 'desk' ? 'mob' : 'desk'); } },
+];
+function foco(...ids) { ids.forEach((i) => destaque.add(i)); }
+CENARIOS.forEach((c, i) => {
+  const li = document.createElement('li'); const b = document.createElement('button'); b.textContent = c.t; b.onclick = () => carregarCenario(i, b); li.appendChild(b); $('#listaCenarios').appendChild(li);
+});
+function carregarCenario(i, botao) {
+  document.querySelectorAll('#listaCenarios button').forEach((b) => b.classList.remove('ativo')); botao.classList.add('ativo');
+  if (i !== 9) { produtos = dadosIniciais(); entradas = {}; selecionados.clear(); errosLinha = {}; destaque.clear(); $('#fBusca').value = ''; $('#fTipo').value = ''; $('#fSit').value = ''; $('#fTurno').value = 'manha'; $('#toast').innerHTML = ''; }
+  const c = CENARIOS[i]; c.set();
+  for (const [id, e] of Object.entries(entradas)) if (e.sobra !== '' || e.prod !== '') selecionados.add(id);
+  $('#cenarioTexto').innerHTML = `<p><b>${i + 1}. ${c.t}</b></p><p>${c.txt}</p><p class="nota">Linhas do cenário em destaque. Clique em <b>Gravar</b> (ou Ctrl+Enter) para ver o resultado.</p>`;
+  render();
+}
+
+function definirModo(m) {
+  modo = m;
+  $('#layout').classList.toggle('mobile', m === 'mob');
+  $('#vDesk').setAttribute('aria-pressed', m === 'desk'); $('#vMob').setAttribute('aria-pressed', m === 'mob');
+  $('#tabelaWrap').classList.toggle('oculto', m === 'mob'); $('#cards').classList.toggle('oculto', m !== 'mob');
+  render();
+}
+$('#vDesk').onclick = () => definirModo('desk'); $('#vMob').onclick = () => definirModo('mob');
+$('#btnReset').onclick = () => { produtos = dadosIniciais(); entradas = {}; selecionados.clear(); errosLinha = {}; destaque.clear(); $('#toast').innerHTML = ''; render(); };
+
+[...new Set(produtos.map((p) => p.tipo))].sort().forEach((t) => { const o = document.createElement('option'); o.value = o.textContent = t; $('#fTipo').appendChild(o); });
+render();
+</script>
+</body>
+</html>

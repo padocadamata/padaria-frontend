@@ -5,7 +5,7 @@ import { cx } from '../../lib/design/cx';
 import styles from './MarcadorFalta.module.css';
 
 // Marcador compacto de "houve falta de produto" (migration 0031,
-// producao_registros.houve_falta), reutilizado por Hoje (CardTurno) e
+// producao_registros.houve_falta), reutilizado por Hoje (Detalhes do produto) e
 // Histórico (historico.js) — mesmo comportamento nos dois lugares, sem
 // duplicar lógica. Clique direto alterna true/false via UPDATE direto em
 // producao_registros (mesma arquitetura já usada por

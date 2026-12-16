@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tela Hoje — roteiro</title>
+<style>
+  :root { --tinta: #2b2118; --suave: #6b5b4d; --linha: #d9cbbb; --destaque: #7a3e12; --fundo: #fffdf9; --caixa: #f6efe6; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fundo); color: var(--tinta); font: 13px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 190mm; margin: 0 auto; padding: 10mm 8mm; }
+  h1 { font-size: 20px; margin: 0 0 2px; color: var(--destaque); }
+  .sub { color: var(--suave); margin: 0 0 10px; }
+  .regra { border: 2px solid var(--destaque); border-radius: 8px; padding: 8px 10px; margin: 0 0 10px; font-weight: 600; }
+  .grade { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  section { background: var(--caixa); border-radius: 8px; padding: 8px 10px; break-inside: avoid; }
+  h2 { font-size: 14px; margin: 0 0 4px; }
+  ol, ul { margin: 0; padding-left: 18px; }
+  li { margin: 1px 0; }
+  .campo { display: inline-block; border: 1px solid var(--linha); background: #fff; border-radius: 4px; padding: 0 5px; font-weight: 600; white-space: nowrap; }
+  .ex { color: var(--suave); font-size: 12px; margin-top: 3px; }
+  .rodape { margin-top: 10px; font-size: 12px; color: var(--suave); border-top: 1px solid var(--linha); padding-top: 6px; }
+  @media (max-width: 560px) { .grade { grid-template-columns: 1fr; } main { padding: 12px 16px; } }
+  @media print { body { background: #fff; } main { padding: 0; } @page { size: A4; margin: 10mm; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Tela Hoje — como lançar</h1>
+  <p class="sub">Produção › Hoje. Uma linha por produto. Digite nas colunas e clique em <span class="campo">Gravar</span> uma vez só (ou Ctrl+Enter).</p>
+
+  <div class="regra">Nada é gravado nem encerrado sozinho. A exposição só é encerrada quando você informa as sobras e clica em Gravar. Campo vazio = ainda não contei. 0 = contei e não sobrou nada.</div>
+
+  <div class="grade">
+    <section>
+      <h2>1. Registrar produção</h2>
+      <ol>
+        <li>Confira o <span class="campo">Turno do registro</span> (Tarde a partir das 13h; pode trocar).</li>
+        <li>Digite a quantidade em <span class="campo">Nova produção</span>.</li>
+        <li>Se for ao expositor, deixe <span class="campo">Expor</span> marcado.</li>
+        <li>Clique em <span class="campo">Gravar</span>.</li>
+      </ol>
+      <p class="ex">Pode preencher vários produtos e gravar todos juntos. Enter desce para a linha de baixo.</p>
+    </section>
+
+    <section>
+      <h2>2. Reposição (colocar mais no expositor)</h2>
+      <ol>
+        <li>Digite só a <span class="campo">Nova produção</span>.</li>
+        <li>Deixe <span class="campo">Sobras</span> <b>vazio</b>.</li>
+        <li><span class="campo">Gravar</span>.</li>
+      </ol>
+      <p class="ex">O que já está exposto continua aberto. Ex.: 20 sonhos às 7h + 15 às 11h = 35 em exposição.</p>
+    </section>
+
+    <section>
+      <h2>3. Registrar sobras</h2>
+      <ol>
+        <li>Conte tudo o que sobrou do produto no expositor.</li>
+        <li>Digite o total em <span class="campo">Sobras</span>.</li>
+        <li><span class="campo">Gravar</span>: a exposição é encerrada.</li>
+      </ol>
+      <p class="ex">Pode ser no fim do dia, no dia seguinte ou depois de um feriado: o resultado fica no dia em que o produto foi feito.</p>
+    </section>
+
+    <section>
+      <h2>4. Renovação (sobras + produção nova)</h2>
+      <ol>
+        <li>Digite as <span class="campo">Sobras</span> do que estava exposto.</li>
+        <li>Digite a <span class="campo">Nova produção</span> na mesma linha.</li>
+        <li><span class="campo">Gravar</span> uma vez.</li>
+      </ol>
+      <p class="ex">Ex.: sobraram 4 sonhos de ontem e saíram 25 novos: Sobras 4, Nova produção 25.</p>
+    </section>
+
+    <section>
+      <h2>5. Zero sobras</h2>
+      <ol>
+        <li>Marque a caixinha dos produtos que acabaram.</li>
+        <li>Clique em <span class="campo">Zero sobras</span>: preenche 0 nos marcados que estavam vazios.</li>
+        <li>Confira e clique em <span class="campo">Gravar</span>.</li>
+      </ol>
+      <p class="ex">O botão só preenche. Quem encerra é o Gravar.</p>
+    </section>
+
+    <section>
+      <h2>6. Gravação coletiva</h2>
+      <ul>
+        <li>A barra de baixo mostra o que vai acontecer: registro, reposição, renovação, sobras.</li>
+        <li><b>Toda linha preenchida é gravada</b>, marcada ou não, mesmo fora do filtro. A barra avisa quantas estão escondidas.</li>
+        <li>Se uma linha tiver erro, <b>nada</b> é gravado. Os números continuam na tela: corrija a linha marcada e grave de novo.</li>
+        <li>Para desistir de tudo: <span class="campo">Limpar</span>.</li>
+      </ul>
+    </section>
+  </div>
+
+  <p class="rodape">Dúvida ou correção (sobras erradas, produção lançada a mais): botão ⋯ no fim da linha › Detalhes. Produto com aviso "Dia anterior" está esperando as sobras: informe e grave.</p>
+</main>
+</body>
+</html>

@@ -5,11 +5,12 @@ import FechamentoTurnoForm from './FechamentoTurnoForm';
 import ReaberturaModal from './ReaberturaModal';
 import GerenciarSobrasModal from './GerenciarSobrasModal';
 
-// Regras de UM turno (manhã/tarde) de um produto na Tela Hoje, usadas pelas
-// DUAS apresentações -- o cartão (celular/tablet, CardTurno) e a linha da
-// tabela (desktop, TabelaHoje): mesmas permissões, mesmas ações, mesmos
-// modais e os mesmos callbacks. Nenhuma das duas escreve no banco: quem
-// grava são os modais (as mesmas RPCs/consultas de sempre).
+// Regras de UM turno (manhã/tarde) de um produto. Desde o Ciclo 1 (PRD-05)
+// a rotina da tela Hoje é a central (pages/producao.js, RPC
+// registrar_operacoes_producao); estes modais atendem as operações
+// EXCEPCIONAIS em "⋯ Detalhes" (DetalhesProdutoHoje): fechar com
+// classificação, corrigir e fechar, gerenciar sobras e reabrir -- mesmas
+// permissões e gravações de sempre.
 
 // Permissões de tela do turno (a RLS/RPC continuam sendo a proteção real).
 export function permissoesTurno({ registro, permissoes, perfilUsuario }) {

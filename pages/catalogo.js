@@ -26,6 +26,9 @@ import { buscarIndicadoresCompra, formatarPrecoUnidade } from '../lib/pedidos/in
 import { formatarDataHistorico } from '../lib/pedidos/historicoCompras';
 import { UNIDADES_BASE, situacaoUnidadeBase } from '../lib/produtos/apresentacoes';
 import { useAuth } from '../hooks/useAuth';
+import EditarProdutosLoteModal from '../components/produtos/EditarProdutosLoteModal';
+import estilosLote from '../components/produtos/edicaoLote.module.css';
+import { alcanceSelecao, CAMPOS_LOTE } from '../lib/produtos/edicaoLote';
 
 const AJUDA_MENOR_PRECO = 'Menor preço comparável de todo o histórico de compras (na unidade-base atual), com fornecedor e data';
 const TAMANHOS_PAGINA = ['10', '20', '50', '100'];
@@ -262,6 +265,18 @@ function CatalogoConteudo() {
   // Participação no estoque gerencial (0085): Set de produto_id com controlar=true.
   const [estoquePorProduto, setEstoquePorProduto] = useState(new Map());
   const [estoqueCarregado, setEstoqueCarregado] = useState(false);
+  // Recarrega os mapas de Produção/Estoque depois de uma edição em lote.
+  const [versaoMapas, setVersaoMapas] = useState(0);
+
+  // Edição em lote (Ciclo 1, PRO-05). Seleção por id -> fotografia do
+  // produto no momento da seleção (para continuar editável mesmo fora do
+  // filtro atual). Persiste ao trocar de página/filtro; só muda por ação
+  // explícita (caixa, "selecionar todos", limpar, retirar impedidos).
+  const [selecionados, setSelecionados] = useState(() => new Map());
+  const [todosDoFiltro, setTodosDoFiltro] = useState(null); // { n } quando a seleção veio de "todos os resultados"
+  const [verSoSelecionados, setVerSoSelecionados] = useState(false);
+  const [modalLote, setModalLote] = useState(null); // { escolhas }
+  const [mensagemLote, setMensagemLote] = useState('');
 
   // Busca/Status/Seção/Categoria persistidos durante a sessão de login
   // (lib/filtros). Já nascem com o valor salvo -- a primeira consulta de
@@ -349,7 +364,7 @@ function CatalogoConteudo() {
     return () => {
       efeitoAtivo = false;
     };
-  }, []);
+  }, [versaoMapas]);
 
   // Indicadores de compra de TODOS os produtos -- regra única de
   // lib/pedidos/indicadoresCompra.js (a mesma de Solicitações e do
@@ -400,7 +415,7 @@ function CatalogoConteudo() {
     return () => {
       efeitoAtivo = false;
     };
-  }, [podeVerEstoque]);
+  }, [podeVerEstoque, versaoMapas]);
 
   const secoesPorId = useMemo(() => new Map(secoes.map((s) => [s.id, s])), [secoes]);
   const categoriasPorId = useMemo(() => new Map(categorias.map((c) => [c.id, c])), [categorias]);
@@ -951,6 +966,101 @@ function CatalogoConteudo() {
     ];
   }
 
+  // ---------------- Edição em lote (Ciclo 1, PRO-05) ----------------
+  const podeLote = podeEditar;
+  const podeProducaoLote = hasPermissao(permissoes, PERMISSOES.PRODUTOS_PRODUCAO_EDITAR);
+  const podeEstoqueLote = podeVerEstoque && estoqueCarregado && hasPermissao(permissoes, PERMISSOES.ESTOQUE_CONFIGURAR);
+  const porIdAtual = new Map(produtosComNomes.map((p) => [p.id, p]));
+  // Dados mais recentes de cada selecionado (ou a fotografia, se saiu da lista carregada).
+  const produtosSelecionados = Array.from(selecionados.entries()).map(([id, foto]) => porIdAtual.get(id) || foto);
+  const alcance = alcanceSelecao(new Set(selecionados.keys()), produtosOrdenados.map((p) => p.id), paginacao.itens.map((p) => p.id));
+  const mostrandoSelecionados = verSoSelecionados && selecionados.size > 0;
+  const linhasTabela = mostrandoSelecionados ? produtosSelecionados : paginacao.itens;
+  const paginaToda = paginacao.itens.length > 0 && paginacao.itens.every((p) => selecionados.has(p.id));
+  const filtroTodo = produtosOrdenados.length > 0 && produtosOrdenados.every((p) => selecionados.has(p.id));
+
+  function alternarSelecao(produto) {
+    setSelecionados((atual) => {
+      const novo = new Map(atual);
+      if (novo.has(produto.id)) novo.delete(produto.id);
+      else novo.set(produto.id, produto);
+      return novo;
+    });
+    setTodosDoFiltro(null);
+  }
+
+  const selecaoTabela = podeLote
+    ? {
+        selecionados: new Set(selecionados.keys()),
+        podeSelecionar: () => true,
+        onAlternar: alternarSelecao,
+        rotuloLinha: (p) => p.nome,
+        estadoTodos: (() => {
+          const n = linhasTabela.filter((p) => selecionados.has(p.id)).length;
+          return n === 0 ? 'nenhum' : n === linhasTabela.length ? 'todos' : 'parcial';
+        })(),
+        onAlternarTodos: () => {
+          setSelecionados((atual) => {
+            const novo = new Map(atual);
+            const todos = linhasTabela.every((p) => novo.has(p.id));
+            for (const p of linhasTabela) {
+              if (todos) novo.delete(p.id);
+              else novo.set(p.id, p);
+            }
+            return novo;
+          });
+          setTodosDoFiltro(null);
+        },
+      }
+    : undefined;
+
+  function selecionarTodosDoFiltro() {
+    setSelecionados((atual) => {
+      const novo = new Map(atual);
+      for (const p of produtosOrdenados) novo.set(p.id, p);
+      return novo;
+    });
+    setTodosDoFiltro({ n: produtosOrdenados.length });
+  }
+
+  function limparSelecao() {
+    setSelecionados(new Map());
+    setTodosDoFiltro(null);
+    setVerSoSelecionados(false);
+  }
+
+  function tirarDaSelecao(ids, escolhas) {
+    setSelecionados((atual) => {
+      const novo = new Map(atual);
+      for (const id of ids) novo.delete(id);
+      return novo;
+    });
+    setTodosDoFiltro(null);
+    // Reabre com as mesmas escolhas (nada se perde).
+    setModalLote({ escolhas, chave: Date.now() });
+  }
+
+  function aplicadoEmLote({ alteracoes, resultado }) {
+    const ids = new Set(selecionados.keys());
+    setProdutos((atual) =>
+      atual.map((p) => {
+        if (!ids.has(p.id)) return p;
+        const novo = { ...p };
+        if ('secao_id' in alteracoes) novo.secao_id = alteracoes.secao_id;
+        if ('categoria_id' in alteracoes) novo.categoria_id = alteracoes.categoria_id;
+        if ('ativo' in alteracoes) novo.ativo = alteracoes.ativo;
+        return novo;
+      })
+    );
+    if ('producao' in alteracoes || 'ativo' in alteracoes || 'estoque' in alteracoes) setVersaoMapas((v) => v + 1);
+    const campos = CAMPOS_LOTE.filter((c) => c.chave in alteracoes).map((c) => c.rotulo).join(', ');
+    setMensagemLote(
+      `${resultado.alterados} produto(s) atualizado(s)${resultado.sem_mudanca ? ` (${resultado.sem_mudanca} já estavam assim)` : ''} — ${campos}. Filtros, ordenação e página mantidos; cada alteração ficou registrada na auditoria do produto.`
+    );
+    setModalLote(null);
+    limparSelecao();
+  }
+
   return (
     <PaginaProdutos
       ativo="produtos"
@@ -1060,6 +1170,54 @@ function CatalogoConteudo() {
         <EmptyState>Nenhum resultado para esta busca/filtro.</EmptyState>
       ) : (
         <div className={estilos.superficie}>
+          {mensagemLote && (
+            <Alert tom="success" role="status">
+              {mensagemLote}
+            </Alert>
+          )}
+          {podeLote && selecionados.size > 0 && (
+            <div className={estilosLote.selecao} role="status">
+              <span>
+                <strong>{selecionados.size}</strong> produto{selecionados.size > 1 ? 's' : ''} selecionado{selecionados.size > 1 ? 's' : ''} (
+                {[
+                  alcance.nestaPagina && `${alcance.nestaPagina} nesta página`,
+                  alcance.outrasPaginas && `${alcance.outrasPaginas} em outras páginas`,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+                {alcance.foraDoFiltro > 0 && (
+                  <span className={estilosLote.alerta}>
+                    {alcance.nestaPagina || alcance.outrasPaginas ? ' · ' : ''}
+                    {alcance.foraDoFiltro} fora do filtro atual
+                  </span>
+                )}
+                )
+              </span>
+              <button type="button" className={estilosLote.link} onClick={() => setVerSoSelecionados((v) => !v)}>
+                {mostrandoSelecionados ? 'Voltar à lista' : 'Ver só os selecionados'}
+              </button>
+              <span className={estilosLote.selecaoAcoes}>
+                <button type="button" className={estilosLote.link} onClick={limparSelecao}>
+                  Limpar seleção
+                </button>
+                <Button onClick={() => { setMensagemLote(''); setModalLote({ escolhas: null, chave: Date.now() }); }}>Editar selecionados ({selecionados.size})</Button>
+              </span>
+            </div>
+          )}
+          {podeLote && !mostrandoSelecionados && paginaToda && !filtroTodo && produtosOrdenados.length > paginacao.itens.length && (
+            <p className={estilosLote.ofertaTodos}>
+              Os {paginacao.itens.length} produtos desta página estão selecionados.{' '}
+              <button type="button" className={estilosLote.link} onClick={selecionarTodosDoFiltro}>
+                Selecionar todos os {produtosOrdenados.length} resultados da busca e dos filtros atuais
+              </button>
+            </p>
+          )}
+          {podeLote && !mostrandoSelecionados && todosDoFiltro && filtroTodo && (
+            <p className={estilosLote.ofertaTodos}>
+              Todos os {todosDoFiltro.n} resultados do filtro foram selecionados. A lista ficou fixa no momento do clique: produtos que
+              passarem a atender ao filtro depois não entram.
+            </p>
+          )}
           {podeVerCatalogo && precos.estado === 'erro' && (
             <p className={estilos.avisoPrecos} role="status">
               Não foi possível carregar os preços de compra agora. O restante da lista funciona normalmente.
@@ -1068,8 +1226,9 @@ function CatalogoConteudo() {
           <DataTable
             rotulo="Produtos"
             colunas={colunas}
-            linhas={paginacao.itens}
+            linhas={linhasTabela}
             chaveLinha={(produto) => produto.id}
+            selecao={selecaoTabela}
             destaque={(produto) => (produto.ativo ? null : 'inativo')}
             cartoesAte={1180}
             ordenacao={ordenacao.props}
@@ -1077,6 +1236,10 @@ function CatalogoConteudo() {
             renderAcoes={(produto, { cartao }) => <AcoesLinha acoes={acoesDaLinha(produto)} cartao={cartao} />}
           />
 
+          {mostrandoSelecionados ? (
+            <p className={estilos.resumo}>Mostrando só os {produtosSelecionados.length} produtos selecionados (inclusive os de outras páginas e filtros).</p>
+          ) : (
+          <>
           <p className={estilos.resumo}>
             Mostrando {paginacao.primeiro}–{paginacao.ultimo} de {paginacao.total}{' '}
             {paginacao.total === 1 ? 'produto' : 'produtos'}
@@ -1093,7 +1256,24 @@ function CatalogoConteudo() {
             </label>
             <Paginacao paginaAtual={paginaAtual} totalPaginas={paginacao.totalPaginas} onMudarPagina={setPagina} />
           </div>
+          </>
+          )}
         </div>
+      )}
+
+      {modalLote && (
+        <EditarProdutosLoteModal
+          key={modalLote.chave}
+          produtos={produtosSelecionados}
+          secoes={secoes}
+          categorias={categorias}
+          podeProducao={podeProducaoLote}
+          podeEstoque={podeEstoqueLote}
+          escolhasIniciais={modalLote.escolhas}
+          onTirarDaSelecao={tirarDaSelecao}
+          onAplicado={aplicadoEmLote}
+          onFechar={() => setModalLote(null)}
+        />
       )}
 
       {produtoParaExcluir && (
