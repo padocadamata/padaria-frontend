@@ -144,8 +144,8 @@ await cenario('A01_inicial_computador', async () => {
   await preparar();
   const t = await texto();
   exigir(/produtos têm exposição ou turno de dia anterior/.test(t), 'faixa de dias anteriores ausente');
-  exigir(/12 de 12 produtos exibidos/.test(t), 'lista única com 12 produtos');
-  return 'faixa de dia anterior + 12 produtos';
+  exigir(/13 de 13 produtos exibidos/.test(t), 'lista única com 13 produtos (12 + PÃO BAGUETE da 0088)');
+  return 'faixa de dia anterior + 13 produtos';
 });
 await cenario('A02_registrar_expor_um', async () => {
   await preparar();
@@ -373,6 +373,92 @@ await cenario('A17_dashboard_atencao', async () => {
   await esperar(1500);
   const t = await texto();
   return /Exposição atrasada|Produzido e não exposto|Turno sem sobras/.test(t) ? 'mostra só pendências que exigem ação' : 'sem pendências que exigem ação';
+});
+
+// ------------------------------------------------------------------ 0088: caso PÃO BAGUETE
+// Dados fictícios: hoje-5 manhã 6, hoje-4 tarde 5, hoje-1 tarde 7, nada exposto.
+const BAG = { m5: '00000000-0000-0000-0000-000000000810', t4: '00000000-0000-0000-0000-000000000811', t1: '00000000-0000-0000-0000-000000000812' };
+const SEM_VER = '00000000-0000-0000-0000-00000000000f';
+const dialogo = () => js(`document.querySelector('[role=dialog]')?.innerText || ''`);
+async function detalhesBaguete() {
+  await js(`[...__linha('PÃO BAGUETE').querySelectorAll('button')].pop().click(); true`);
+  await aguardar(`/Produção por turno/.test(document.querySelector('[role=dialog]')?.innerText || '')`);
+  await esperar(800);
+}
+async function exporDe(origem, retroativa) {
+  await js(`__d(document.querySelector('[aria-label="Produção de origem"]'), '${origem}'); true`);
+  await esperar(300);
+  if (retroativa) {
+    await js(`(() => { const d = document.querySelector('[aria-label="Data de entrada no expositor"]'); __d(d, d.min); return true; })()`);
+    await esperar(300);
+    exigir(/Regularização retroativa/.test(await dialogo()), 'aviso de regularização retroativa ausente');
+  }
+  await js(`__botao('Expor sem nova produção').click(); true`);
+  await aguardar(`/já produzidas enviadas ao expositor/.test(document.body.innerText)`, 20000);
+  await esperar(1000);
+}
+const ddmm = (diasAtras) => js(`(() => { const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' })); d.setDate(d.getDate() - ${diasAtras}); return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0'); })()`);
+
+await cenario('C01_baguete_regularizacao_retroativa', async () => {
+  await preparar();
+  exigir(await js(`__linha('PÃO BAGUETE').textContent.includes('18 não expostos')`), 'Baguete com 18 não expostos');
+  const [d5, d4, d1] = [await ddmm(5), await ddmm(4), await ddmm(1)];
+  await detalhesBaguete();
+  await exporDe(BAG.m5, true);
+  let t = await texto();
+  exigir(t.includes(`6 do turno ${d5} · Manhã, entrada em ${d5} (regularização retroativa)`), 'mensagem da 1ª regularização');
+  await detalhesBaguete();
+  await exporDe(BAG.t4, true);
+  t = await texto();
+  exigir(t.includes(`5 do turno ${d4} · Tarde, entrada em ${d4} (regularização retroativa)`), 'mensagem da 2ª regularização');
+  exigir(await js(`__linha('PÃO BAGUETE').textContent.includes('7 não expostos')`), 'restam só as 7 de hoje-1');
+  // Expor não encerra nada: as sobras (0, tudo vendido) encerram.
+  await digitar('PÃO BAGUETE', 'sobras', '0');
+  await gravar();
+  t = await texto();
+  exigir(/PÃO BAGUETE: zero sobras, 2 turnos encerrados/.test(t), `gravação das sobras: ${t.match(/PÃO BAGUETE:[^\n]*/)?.[0]}`);
+  await detalhesBaguete();
+  const plano = (await dialogo()).replace(/\s+/g, ' ');
+  exigir(plano.includes(`${d5} Manhã 6 6 Encerrado 0`), `turno ${d5} manhã: 6 produzidas, 6 expostas, encerrado, 0 sobras`);
+  exigir(plano.includes(`${d4} Tarde 5 5 Encerrado 0`), `turno ${d4} tarde: 5 produzidas, 5 expostas, encerrado, 0 sobras`);
+  exigir(plano.includes(`${d1} Tarde 7 0 Aberto`), `turno ${d1} tarde intacto (7, nada exposto, aberto)`);
+  exigir(plano.includes(`${d5} ${d4} 6 0 6`) && plano.includes(`${d4} ${await ddmm(3)} 5 0 5`), 'entradas nas datas reais, vendidas sem sobras');
+  return `${d5} manhã 6 e ${d4} tarde 5 expostas nas datas reais e vendidas; ${d1} tarde 7 intacta`;
+});
+await cenario('C02_baguete_sem_escolher_origem', async () => {
+  await preparar();
+  const [d5, hoje] = [await ddmm(5), await ddmm(0)];
+  await detalhesBaguete();
+  await js(`__d(document.querySelector('[aria-label="Quantidade a expor"]'), '6'); true`);
+  await js(`__botao('Expor sem nova produção').click(); true`);
+  await aguardar(`/já produzidas enviadas ao expositor/.test(document.body.innerText)`, 20000);
+  await esperar(1000);
+  exigir((await texto()).includes(`6 do turno ${d5} · Manhã, entrada em ${hoje}`), 'mais antigo primeiro, entrada hoje');
+  await detalhesBaguete();
+  exigir((await dialogo()).replace(/\s+/g, ' ').includes(`${d5} Manhã 6 6 Aberto`), 'exposto e ainda aberto: só as sobras encerram');
+  return 'quantidade parcial sai do turno mais antigo (manhã antes da tarde), com entrada hoje; nada encerrado';
+});
+await cenario('C03_sem_ver_expositor', async () => {
+  await preparar(SEM_VER);
+  const linha = await js(`__linha('PÃO BAGUETE').textContent`);
+  exigir(!/não expostos/.test(linha) && /Sem permissão para ver o expositor/.test(linha), `lista não pode afirmar "não expostos": ${linha}`);
+  exigir(await js(`!/não expostos/.test(__linha('SONHO').textContent)`), 'nenhum produto de expositor com quantidade inventada');
+  await detalhesBaguete();
+  const d = await dialogo();
+  exigir(!/Expor sem nova produção/.test(d), 'não deveria oferecer o botão');
+  exigir(/permissão “Ver expositores”/.test(d), 'aviso da permissão que falta');
+  exigir(!/Nenhuma entrada nos últimos 7 dias/.test(d), 'não pode afirmar que não há entradas');
+  return 'sem quantidade "não exposta" inventada; aviso claro de qual permissão falta';
+});
+await cenario('C04_baguete_celular', async () => {
+  await preparar(PRODUCAO, 390);
+  await detalhesBaguete();
+  await js(`__d(document.querySelector('[aria-label="Produção de origem"]'), '${BAG.m5}'); true`);
+  await esperar(300);
+  await js(`(() => { const d = document.querySelector('[aria-label="Data de entrada no expositor"]'); __d(d, d.min); return true; })()`);
+  await esperar(300);
+  exigir(/Regularização retroativa/.test(await dialogo()), 'aviso no celular');
+  return 'origem, quantidade e data cabem no celular';
 });
 
 // ------------------------------------------------------------------ Frente B

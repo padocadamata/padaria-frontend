@@ -25,7 +25,9 @@ function formatarDataExibicao(dataYYYYMMDD) {
 // antigas não somem sozinhas: aparecem até serem resolvidas na tela Hoje. Reaproveita producao.
 // visualizar (RLS já existente) — este componente só é renderizado pelo
 // Dashboard quando o usuário já tem essa permissão.
-export default function AtencaoProducao() {
+// verExpositor: o usuário tem producao_expositores.visualizar (sem ela as
+// entradas não são lidas e a pendência não afirma o que foi exposto).
+export default function AtencaoProducao({ verExpositor = true }) {
   const [pendencias, setPendencias] = useState([]);
   const [receitaNomePorId, setReceitaNomePorId] = useState({});
   const [carregando, setCarregando] = useState(true);
@@ -90,7 +92,7 @@ export default function AtencaoProducao() {
       }
       const hoje = dataLocalHoje();
       const comMotivo = (registrosResp.data || [])
-        .map((r) => ({ ...r, motivo: motivoPendenciaProducao(r, { expositor: expositor.has(r.receita_id), lotesDoRegistro: lotesPor.get(r.id) || [], hoje }) }))
+        .map((r) => ({ ...r, motivo: motivoPendenciaProducao(r, { expositor: expositor.has(r.receita_id), lotesDoRegistro: lotesPor.get(r.id) || [], hoje, verExpositor }) }))
         .filter((r) => r.motivo);
 
       setReceitaNomePorId(mapa);

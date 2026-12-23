@@ -43,15 +43,18 @@ export default function MarcadorFalta({ registro, podeEditar, onAtualizado }) {
 
     const novoValor = !houveFalta;
     const supabase = createClient();
-    const { error } = await supabase
+    // .select('id'): sem producao.editar a RLS esconde a linha e o UPDATE não
+    // grava nada SEM erro -- conferir que a marcação foi gravada (0088).
+    const { data, error } = await supabase
       .from('producao_registros')
       .update({ houve_falta: novoValor, atualizado_em: new Date().toISOString() })
-      .eq('id', registro.id);
+      .eq('id', registro.id)
+      .select('id');
 
-    if (error) {
+    if (error || !data?.length) {
       console.error('Erro ao marcar/desmarcar falta de produto:', error);
       setSalvando(false);
-      setErro('Não foi possível salvar. Tente novamente.');
+      setErro(error ? 'Não foi possível salvar. Tente novamente.' : 'Nada foi gravado: marcar falta exige a permissão producao.editar.');
       return;
     }
 

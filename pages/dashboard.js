@@ -65,7 +65,7 @@ function DashboardConteudo() {
   // exibição e as mesmas props de antes.
   const widgets = {
     agenda_hoje: podeVerAgenda && <AgendaDeHoje incluirAniversarios={podeVerFuncionarios} incluirEncomendas={podeVerEncomendas} />,
-    atencao_producao: podeVerProducao && <AtencaoProducao />,
+    atencao_producao: podeVerProducao && <AtencaoProducao verExpositor={hasPermissao(permissoes, PERMISSOES.PRODUCAO_EXPOSITORES_VISUALIZAR)} />,
     recebimentos_previstos: podeVerPedidos && <RecebimentosPrevistos />,
     lembretes: <LembretesRapidos />,
     aniversariantes: podeVerFuncionarios && <AniversariantesFuncionarios excluirHoje={podeVerAgenda} />,

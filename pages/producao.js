@@ -35,6 +35,7 @@ import {
   ordenarLinhasCentral,
   turnoSugerido,
   rotuloTurno,
+  fmtDia,
 } from '../lib/producao/operacoesCentral';
 
 // Produção > Hoje -- CENTRAL OPERACIONAL (Ciclo 1, PRD-05).
@@ -67,7 +68,9 @@ function ProducaoConteudo() {
   const [detalhe, setDetalhe] = useState(null);
 
   const podeVerExpositores = hasPermissao(permissoes, PERMISSOES.PRODUCAO_EXPOSITORES_VISUALIZAR);
-  const podeOperar = hasPermissao(permissoes, PERMISSOES.PRODUCAO_EXPOSITORES_OPERAR);
+  // Operar o expositor exige também vê-lo (0088): sem .visualizar a tela não
+  // carrega as entradas e o banco recusa a gravação.
+  const podeOperar = podeVerExpositores && hasPermissao(permissoes, PERMISSOES.PRODUCAO_EXPOSITORES_OPERAR);
   const podeEditar = hasPermissao(permissoes, PERMISSOES.PRODUCAO_EDITAR);
   const podeInserir = hasPermissao(permissoes, PERMISSOES.PRODUCAO_INSERIR);
 
@@ -116,7 +119,7 @@ function ProducaoConteudo() {
     const receitas = ordenarOpcoes(
       (rec.data || []).map((r) => ({ id: r.id, nome: r.produtos?.nome || '', tipo: r.tipo || null, controlar_expositor: !!r.controlar_expositor, prazo_expositor_dias: r.prazo_expositor_dias }))
     );
-    const novo = { receitas, registros, lotes: [...(lotAbertos.data || []), ...lotesDosTurnos], planejamento: plan.data || [], hoje };
+    const novo = { receitas, registros, lotes: [...(lotAbertos.data || []), ...lotesDosTurnos], planejamento: plan.data || [], hoje, verExpositor: podeVerExpositores };
     setDados(novo);
     setCarregando(false);
     return novo;
@@ -229,15 +232,23 @@ function ProducaoConteudo() {
     await carregar();
   }
 
-  async function exporPendente(linha, quantidade) {
-    const { error } = await chamarRpc([{ receita_id: linha.receitaId, estado: linha.estado, expor_pendente: quantidade }]);
+  // item: montado por montarItemExporPendente (Detalhes).
+  async function exporPendente(linha, item) {
+    const { data, error } = await chamarRpc([item]);
     if (error) {
       const t = traduzirErroOperacao(error);
       if (t.concorrencia) await carregar();
       return t.porReceita[linha.receitaId] || t.geral;
     }
+    const exposicoes = data?.itens?.[0]?.exposicoes || [];
     setDetalhe(null);
-    setMensagem({ tom: 'success', texto: `${linha.nome}: ${quantidade} unidade(s) já produzidas enviadas ao expositor. Nenhuma produção nova foi criada.` });
+    setMensagem({
+      tom: 'success',
+      texto: `${linha.nome}: ${item.expor_pendente} unidade(s) já produzidas enviadas ao expositor. Nenhuma produção nova foi criada.`,
+      itens: exposicoes.map(
+        (e) => `${e.quantidade} do turno ${fmtDia(e.data)} · ${rotuloTurno(e.turno)}, entrada em ${fmtDia(e.data_entrada)}${e.data_entrada < dados.hoje ? ' (regularização retroativa)' : ''}`
+      ),
+    });
     await carregar();
     return '';
   }
@@ -334,6 +345,7 @@ function ProducaoConteudo() {
             <span className={styles.sub}>Não vai ao expositor</span>
           );
         }
+        if (l.expositorOculto) return <small className={styles.sub}>Sem permissão para ver o expositor</small>;
         return (
           <span className={styles.expo}>
             {l.enviadoAberto ? (

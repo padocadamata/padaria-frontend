@@ -60,6 +60,17 @@ Cada frente é conduzida em quatro grandes blocos, sem microcomandos nem autoriz
 
 Origem: revisão final do Bloco 2 do ciclo 1 (seção 17; PROPOSTA do ciclo 1, §24).
 
+### 2.3 Diretriz permanente: testes de permissão e RLS com usuário autenticado (2026-12-22)
+
+**Testes de permissão e de RLS são feitos com usuários autenticados e permissões efetivas, não só como superusuário.**
+
+- Nos testes de banco (PGlite), as operações rodam com `set role authenticated` (ou `anon`) e o `auth.uid()` do usuário de teste. Como superusuário, a RLS não vale, e os defeitos de permissão não aparecem.
+- As exceções individuais (`usuario_permissoes`) são testadas uma a uma, além dos perfis padrão.
+- Toda operação de gravação **grava ou falha com erro claro**. **Sucesso sem gravação** (RLS escondendo a linha sem erro) é defeito.
+- Quando o frontend grava direto numa tabela, ele confere a linha devolvida.
+
+Origem: manutenção corretiva do ciclo 1, migration `0088` (caso PÃO BAGUETE, `docs/operacoes-producao-produtos/manutencao-0088/LEIA-ME.md`). Modelo: `supabase/tests/0088_expor_producao_existente.test.mjs`.
+
 ## 3. Módulos existentes
 
 | Área | Telas / recursos | Situação |

@@ -45,6 +45,7 @@ const A = '00000000-0000-0000-0000-00000000000a';
 const G = '00000000-0000-0000-0000-00000000000c';
 const P = '00000000-0000-0000-0000-00000000000d';
 const L = '00000000-0000-0000-0000-00000000000e';
+const V = '00000000-0000-0000-0000-00000000000f'; // 0088: operar sem visualizar expositor
 const u = (n) => `'00000000-0000-0000-0000-${String(n).padStart(12, '0')}'`;
 // Datas relativas ao "hoje" de São Paulo (mesmo critério de producao_operacao_hoje()).
 const H = "((now() at time zone 'America/Sao_Paulo')::date)";
@@ -70,25 +71,29 @@ const produtos = [
   [174, 'COPO DESCARTÁVEL 200ML', 906, 920, 'UN', true], [175, 'GUARDANAPO', 906, 920, 'UN', true], [176, 'FORMINHA Nº 5', 906, 920, 'UN', true],
   [181, 'PÃO DOCE', 901, 911, 'UN', true], [182, 'PÃO DE MILHO', 901, 911, 'UN', true], [183, 'BAGUETE', 901, 911, 'UN', false],
   [184, 'CUCA DE BANANA', 902, 912, 'UN', true], [185, 'PUDIM', 902, 913, 'UN', true], [186, 'TORTA HOLANDESA', 902, 913, 'UN', false],
+  [187, 'PÃO BAGUETE', 901, 911, 'UN', true],
 ];
 // [id, produto, tipo, expositor, prazo]
 const receitas = [
   [201, 101, 'salgada', false, null], [202, 102, 'salgada', false, null], [203, 103, 'doce', true, 1], [204, 104, 'doce', true, 3],
   [205, 105, 'doce', true, 3], [206, 106, 'salgada', true, 1], [207, 107, 'salgada', true, 1], [208, 108, 'salgada', true, 1],
   [209, 109, 'salgada', true, 1], [210, 110, 'doce', true, 2], [211, 111, 'salgada', true, 2], [212, 112, 'doce', true, 2],
+  [213, 187, 'salgada', true, 1],
 ];
 const nome = (id) => produtos.find((p) => p[0] === id)[1].replace(/'/g, "''");
 
 await db.exec(`
 set session_replication_role = replica;
-insert into auth.users (id, email) values ('${A}','admin@homologacao.invalid'),('${G}','gestao@homologacao.invalid'),('${P}','producao@homologacao.invalid'),('${L}','limitada@homologacao.invalid');
+insert into auth.users (id, email) values ('${A}','admin@homologacao.invalid'),('${G}','gestao@homologacao.invalid'),('${P}','producao@homologacao.invalid'),('${L}','limitada@homologacao.invalid'),('${V}','semver@homologacao.invalid');
 insert into public.usuarios (id, nome, email, perfil, ativo) values
   ('${A}','Admin Teste','admin@homologacao.invalid','proprietario_admin',true),
   ('${G}','Gestão Teste','gestao@homologacao.invalid','gestao',true),
   ('${P}','Produção Teste','producao@homologacao.invalid','operacional',true),
-  ('${L}','Produção Limitada','limitada@homologacao.invalid','operacional',true);
+  ('${L}','Produção Limitada','limitada@homologacao.invalid','operacional',true),
+  ('${V}','Produção sem Ver Expositor','semver@homologacao.invalid','operacional',true);
 insert into public.usuario_permissoes (usuario_id, permissao, efeito) values
-  ('${L}','producao_expositores.operar','nega'),('${L}','producao.cancelar','nega');
+  ('${L}','producao_expositores.operar','nega'),('${L}','producao.cancelar','nega'),
+  ('${V}','producao_expositores.visualizar','nega');
 insert into public.catalogo_secoes (id, nome) values ${secoes.map(([i, n]) => `(${u(i)},'${n}')`).join(',')} on conflict do nothing;
 insert into public.catalogo_categorias (id, nome) values ${cats.map(([i, n]) => `(${u(i)},'${n}')`).join(',')} on conflict do nothing;
 insert into public.producao_tipos (valor, ativo) values ('doce', true), ('salgada', true) on conflict do nothing;
@@ -109,7 +114,11 @@ insert into public.producao_registros (id, data, turno, receita_id, origem, stat
   (${u(806)}, ${H} - 1, 'tarde', ${u(206)}, 'manual', 'aberto', 15),
   (${u(807)}, ${H}, 'manha', ${u(207)}, 'manual', 'aberto', 24),
   (${u(808)}, ${H}, 'manha', ${u(210)}, 'manual', 'aberto', 12),
-  (${u(809)}, ${H} - 1, 'tarde', ${u(212)}, 'manual', 'aberto', 40);
+  (${u(809)}, ${H} - 1, 'tarde', ${u(212)}, 'manual', 'aberto', 40),
+  -- 0088, caso PÃO BAGUETE (22/12 = hoje): 17/12 manhã 6, 18/12 tarde 5, 21/12 tarde 7, nada exposto
+  (${u(810)}, ${H} - 5, 'manha', ${u(213)}, 'manual', 'aberto', 6),
+  (${u(811)}, ${H} - 4, 'tarde', ${u(213)}, 'manual', 'aberto', 5),
+  (${u(812)}, ${H} - 1, 'tarde', ${u(213)}, 'manual', 'aberto', 7);
 insert into public.producao_expositor_lotes (producao_registro_id, quantidade_enviada, data_entrada, prazo_dias_snapshot, data_prevista_retirada, criado_em) values
   (${u(802)}, 20, ${H}, 1, ${H} + 1, now() - interval '3 hours'),
   (${u(803)}, 5, ${H} - 2, 3, ${H} + 1, now() - interval '2 days'),
@@ -132,4 +141,4 @@ set session_replication_role = origin;
 const retrato = await db.dumpDataDir('none');
 writeFileSync(path.join(aqui, 'banco.retrato'), Buffer.from(await retrato.arrayBuffer()));
 await db.close();
-console.log(`[homologação Ciclo 1] banco montado: migrations 0001..0087 (${avisos.length} com guardas de dados neutralizadas), ${produtos.length} produtos, ${receitas.length} produtos de Produção (${Math.round((Date.now() - t0) / 1000)} s).`);
+console.log(`[homologação Ciclo 1] banco montado: migrations 0001..0088 (${avisos.length} com guardas de dados neutralizadas), ${produtos.length} produtos, ${receitas.length} produtos de Produção (${Math.round((Date.now() - t0) / 1000)} s).`);
