@@ -3,6 +3,10 @@
 - **Ocorrência:** PÃO BAGUETE, 22/12/2026, na tela Hoje.
 - **Escopo:** ajuste pontual do Ciclo 1, sem reabrir o ciclo. O Ciclo 2 não é afetado: o trabalho foi feito num worktree isolado, a partir do main publicado (`b6d1128`).
 - **Solução:** aprovada pelos proprietários em 22/12/2026, inclusive os campos **Produção de origem** e **Entrada no expositor**.
+- **Situação: CONCLUÍDA em 23/12/2026.**
+  - `0088` aplicada pelos proprietários: PRE sem FALHA, auditoria complementar sem ocorrências, zero envios fantasmas, POS 5/5 OK ou INFO, linhas 3 e 4 idênticas.
+  - Publicada em `fdf14c0` (Vercel Production buildId `FbalOGn-4tct7J8LP2IeX`).
+  - **Não executar a 0088 de novo.** Próxima migration livre: `0089`.
 
 ## Diagnóstico
 
@@ -103,19 +107,54 @@ No repositório, os mesmos arquivos são:
 
 **Registros inconsistentes encontrados pela pré-auditoria** (linha 7, envios fantasmas) não são corrigidos automaticamente. Cada um recebe uma análise individual antes de qualquer regularização.
 
-## Regularização do PÃO BAGUETE (depois da 0088 e da publicação, pela tela)
+## Regularização do PÃO BAGUETE pela interface publicada (passo a passo definitivo)
 
-Antes de começar, confira na linha 8 da PRE que a situação ainda é esta: 17/12 manhã 6/0, 18/12 tarde 5/0 e 21/12 tarde 7/0.
+Quem faz precisa ter, no perfil, **Ver expositores**, **Operar expositores** e **Editar produção**. O perfil de administrador tem as três.
 
-1. **Hoje → PÃO BAGUETE → ⋯ Detalhes → Expor o que já foi produzido:** origem **17/12 · Manhã**, quantidade **6**, entrada **17/12**. Clique em **Expor sem nova produção**.
-2. Repita com **18/12 · Tarde**, quantidade **5** e entrada **18/12**.
-3. Na lista, em PÃO BAGUETE, digite **0** em Sobras e clique em **Gravar**. A mensagem esperada é "zero sobras, 2 turnos encerrados".
+**Antes de começar**
+1. Recarregue a página (F5) e entre de novo se for pedido. Isso evita a sessão vencida de 22/12.
+2. Abra **Produção → Hoje**. Na linha do **PÃO BAGUETE**, a coluna de exposição deve mostrar **18 não expostos** (6 + 5 + 7).
 
-**Resultado:** 17/12 manhã e 18/12 tarde ficam encerrados com 6 e 5 vendidas e 0 sobras. O turno de **21/12 tarde (7) fica inalterado** e nenhuma produção nova é criada.
+**Passo 1: 17/12, manhã**
+1. Clique em **⋯** (Detalhes de PÃO BAGUETE).
+2. Em **Expor o que já foi produzido**, campo **Produção de origem**, escolha **17/12 · Manhã — 6 não exposta(s)**.
+3. Em **Quantidade**, digite **6**.
+4. Em **Entrada no expositor**, informe **17/12/2026**. Aparece o aviso "Regularização retroativa…".
+5. Clique em **Expor sem nova produção**.
 
-**Atenção ao passo 3:** as sobras encerram todas as entradas abertas da Baguete. Antes de gravar, confira em Detalhes que só existem as duas entradas regularizadas.
+Confirmação esperada: "PÃO BAGUETE: 6 unidade(s) já produzidas enviadas ao expositor. Nenhuma produção nova foi criada", com "6 do turno 17/12 · Manhã, entrada em 17/12 (regularização retroativa)".
 
-**Pré-requisito:** quem for fazer precisa ter `producao_expositores.visualizar`. A linha 5 da PRE mostra quem não tem.
+**Passo 2: 18/12, tarde**
+
+Repita o passo 1 com **18/12 · Tarde — 5 não exposta(s)**, quantidade **5** e entrada **18/12/2026**.
+
+Confirmação esperada: "5 do turno 18/12 · Tarde, entrada em 18/12 (regularização retroativa)". A linha passa a mostrar **7 não expostos**, que são os de 21/12.
+
+**Passo 3: conferência antes das sobras**
+
+Abra **⋯** de novo e veja **Entradas no expositor**. Devem estar abertas **apenas** as duas entradas regularizadas: 17/12 com 6 e 18/12 com 5.
+
+**Se houver outra entrada aberta** (por exemplo, baguetes expostas hoje), **não grave zero**. As sobras encerram todas as entradas abertas do produto, então nesse caso informe as sobras reais do expositor ou faça o passo 4 só depois de conferir o expositor.
+
+**Passo 4: sobras zero, já que tudo foi vendido**
+1. Na lista, na coluna **Sobras** do PÃO BAGUETE, digite **0**.
+2. Clique em **Gravar**.
+
+Confirmação esperada: "PÃO BAGUETE: zero sobras, 2 turnos encerrados".
+
+**Resultado esperado** (confira em Detalhes ou no Histórico):
+
+| Turno | Produzidas | Expostas | Situação | Vendidas | Sobras |
+|---|---|---|---|---|---|
+| 17/12 manhã | 6 | 6 (entrada 17/12) | encerrado | 6 | 0 |
+| 18/12 tarde | 5 | 5 (entrada 18/12) | encerrado | 5 | 0 |
+| 21/12 tarde | 7 | 0 | **aberto, inalterado** | | |
+
+Nenhuma produção nova é criada. Na auditoria, cada exposição fica registrada com quem fez, quando, o turno de origem e a marcação "regularização retroativa registrada em 23/12/2026" (ou na data em que for feita).
+
+**Se aparecer alguma mensagem de erro:** nada foi gravado. Anote o texto exato e não repita mais de uma vez.
+- "sua sessão expirou…": recarregue a página, entre de novo e repita.
+- Qualquer outra mensagem: envie o texto antes de tentar outra vez.
 
 ## Testes
 
