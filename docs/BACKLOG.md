@@ -10,10 +10,10 @@
 | Campo | Valor |
 |---|---|
 | Sistema | Padoca da Mata — gestão interna (Next.js 14 + Supabase, publicado na Vercel) |
-| Produção | `main` com a **manutenção corretiva 0088 publicada em `fdf14c0`** (23/12/2026; Vercel Production buildId `FbalOGn-4tct7J8LP2IeX`), sobre o ciclo 1 (`d7961a2`) e o ciclo 0 (`01449a4`, `e174ccc`). Domínio: padaria-frontend-mauve.vercel.app |
-| Banco | migrations `0001`–`0088` aplicadas (`0088`, manutenção corretiva do ciclo 1, em 23/12/2026 pelos proprietários: PRE sem FALHA, auditoria complementar sem ocorrências, POS 5/5 OK ou INFO, linhas 3 e 4 idênticas; `0087` do ciclo 1 em 16/12/2026); próxima livre: `0089` |
-| Versão deste documento | **2.5** — **manutenção corretiva do ciclo 1 (0088) concluída** (23/12/2026): "Expor o que já foi produzido" com origem e data de entrada, permissões coerentes, fim do sucesso sem gravação, mensagem de sessão vencida; `0088` aplicada e publicada em `fdf14c0`; nova diretriz permanente 2.3 (testes de RLS com usuário autenticado); o ciclo 1 não foi reaberto · 2.4 — **ciclo 1 ENCERRADO** (16/12/2026): Bloco 3 aprovado (0087 aplicada), Bloco 4 publicado em `d7961a2`; PRD-05 e PRO-05 movidos para G; 37 itens ativos · 2.3 — **ciclo 1: revisão final do Bloco 2**: nova regra permanente (seção 2.2: encerramento só pelas sobras confirmadas), fechamento automático removido, nova fornada no mesmo turno depois de encerramento sem "Corrigir", `0087` definitiva e roteiro das funcionárias preparado · 2.2 — **ciclo 1: Bloco 1 aprovado** (6 decisões de negócio) e **Bloco 2 concluído** (desenvolvimento, testes e homologação local de PRD-05 e PRO-05; ajuste das novas produções em turnos encerrados; migration `0087` preparada, não aplicada); nova sugestão PRO-06 · **2.1** — **ciclo 1 (Otimizações Operacionais de Produção, Expositores e Produtos) em Bloco 1**: PRD-05 e PRO-05 incluídos, ciclos seguintes renumerados (2 Segurança/infraestrutura/cadastros, 3 Sacos, 4 Relatórios, 5 Folha), correção do palito preto registrada e retirada de OPE-01 · **2.0** — **ciclo 0 encerrado** (15/12/2026): Bloco 4 concluído, itens do ciclo 0 movidos para G, pendências operacionais em OPE-01, R4/R5 em PRO-04 e revisão integral · 1.9 — ciclo 0 publicado (`01449a4`); Bloco 4 em andamento (conferência operacional, R2 e ajustes pelas telas) · 1.8 — ciclo 0: **Bloco 3 encerrado** (0085/0086 aplicadas, R3 com 9 compras, validação final 18/18; PROPOSTA §27); aguarda autorização do Bloco 4 · 1.7 — rodada final de homologação (PROPOSTA §26) · 1.6 — ajustes consolidados da 1ª rodada de homologação (PROPOSTA §25) · 1.5 — ciclo 0 em homologação operacional (Scala: 130 liberado; EANs inativos de OVO/PASSATEMPO no R5; consultas 10–15 sem transferência de arquivos) · 1.4 — conclusão do Bloco 2 (conversão comprovada só com evidência; roteiro de homologação operacional) · 1.3 — validação final do Bloco 2 · 1.2 — ciclo 0 (Produtos, Ficha Técnica, Estoque, Unidades e Compras) **desenvolvido e homologado localmente (Bloco 2)**; aguarda Bloco 3 (migrations manuais, scripts de dados e publicação) |
-| Atualizado em | 23/12/2026 (v2.5) · 16/12/2026 (v2.4) · 15/12/2026 (v2.3, v2.2, v2.1 e v2.0) · 08/12/2026 (v1.9) · 07/12/2026 (v1.8) · 06/12/2026 (v1.7 e v1.6) · 05/12/2026 (v1.5) · 04/12/2026 (v1.4 e v1.3) · 03/12/2026 (v1.2 e v1.1) · 25/11/2026 (v1.0) |
+| Produção | `main` com a **manutenção 0089 publicada em `ce4328d`** (26/12/2026; Vercel Production buildId `HiMQynLjH0ZGfFoyMOFhx`), sobre a manutenção corretiva 0088 (`fdf14c0`, 23/12/2026), o ciclo 1 (`d7961a2`) e o ciclo 0 (`01449a4`, `e174ccc`). Domínio: padaria-frontend-mauve.vercel.app |
+| Banco | migrations `0001`–`0089` aplicadas (`0089`, manutenção do ciclo 1, em 26/12/2026 pelos proprietários: PRE sem FALHA, linha 6 com 17 turnos legados (OPE-02), POS 5/5 OK ou INFO sem FALHA, linhas 3 e 4 idênticas à PRE, inclusive quantitativos e MD5; **não executar de novo**; `0088`, manutenção corretiva do ciclo 1, em 23/12/2026 pelos proprietários: PRE sem FALHA, auditoria complementar sem ocorrências, POS 5/5 OK ou INFO, linhas 3 e 4 idênticas; `0087` do ciclo 1 em 16/12/2026). **Próxima migration livre: `0090`** (nenhum trabalho em andamento, inclusive o ciclo 2, reservou outro número) |
+| Versão deste documento | **2.8** — **manutenção 0089 concluída** (26/12/2026): `0089` aplicada pelos proprietários (PRE sem FALHA; POS 5/5 OK ou INFO; linhas 3 e 4 idênticas), homologação final 40/40 sobre a versão publicada e publicação em `ce4328d`; regularização das baguetes e dos 17 legados pela tela Hoje, pelos proprietários (OPE-02); INF-06 segue no ciclo 2 · 2.7 — 0089: PRE executada e legado analisado (26/12/2026): a PRE real não teve FALHA; a linha 6 mostrou 17 turnos já fechados com entrada aberta (11/12 a 15/12), que não impedem a 0089 e serão conferidos pela tela (OPE-02); trava ajustada para não barrar a correção desses turnos; falhas antigas das suítes 0085/0086 registradas para o ciclo 2 (INF-06) · 2.6 — **manutenção 0089 do ciclo 1 preparada** (26/12/2026): sobras e encerramento por entrada do expositor no ⋯ Detalhes (cartões por produção, computador e celular) e na tela Expositores; data real da retirada opcional, só na auditoria; trava de integridade (turno não fecha com entrada aberta); homologada localmente, aguardando o Bloco 3 e a publicação · 2.5 — **manutenção corretiva do ciclo 1 (0088) concluída** (23/12/2026): "Expor o que já foi produzido" com origem e data de entrada, permissões coerentes, fim do sucesso sem gravação, mensagem de sessão vencida; `0088` aplicada e publicada em `fdf14c0`; nova diretriz permanente 2.3 (testes de RLS com usuário autenticado); o ciclo 1 não foi reaberto · 2.4 — **ciclo 1 ENCERRADO** (16/12/2026): Bloco 3 aprovado (0087 aplicada), Bloco 4 publicado em `d7961a2`; PRD-05 e PRO-05 movidos para G; 37 itens ativos · 2.3 — **ciclo 1: revisão final do Bloco 2**: nova regra permanente (seção 2.2: encerramento só pelas sobras confirmadas), fechamento automático removido, nova fornada no mesmo turno depois de encerramento sem "Corrigir", `0087` definitiva e roteiro das funcionárias preparado · 2.2 — **ciclo 1: Bloco 1 aprovado** (6 decisões de negócio) e **Bloco 2 concluído** (desenvolvimento, testes e homologação local de PRD-05 e PRO-05; ajuste das novas produções em turnos encerrados; migration `0087` preparada, não aplicada); nova sugestão PRO-06 · **2.1** — **ciclo 1 (Otimizações Operacionais de Produção, Expositores e Produtos) em Bloco 1**: PRD-05 e PRO-05 incluídos, ciclos seguintes renumerados (2 Segurança/infraestrutura/cadastros, 3 Sacos, 4 Relatórios, 5 Folha), correção do palito preto registrada e retirada de OPE-01 · **2.0** — **ciclo 0 encerrado** (15/12/2026): Bloco 4 concluído, itens do ciclo 0 movidos para G, pendências operacionais em OPE-01, R4/R5 em PRO-04 e revisão integral · 1.9 — ciclo 0 publicado (`01449a4`); Bloco 4 em andamento (conferência operacional, R2 e ajustes pelas telas) · 1.8 — ciclo 0: **Bloco 3 encerrado** (0085/0086 aplicadas, R3 com 9 compras, validação final 18/18; PROPOSTA §27); aguarda autorização do Bloco 4 · 1.7 — rodada final de homologação (PROPOSTA §26) · 1.6 — ajustes consolidados da 1ª rodada de homologação (PROPOSTA §25) · 1.5 — ciclo 0 em homologação operacional (Scala: 130 liberado; EANs inativos de OVO/PASSATEMPO no R5; consultas 10–15 sem transferência de arquivos) · 1.4 — conclusão do Bloco 2 (conversão comprovada só com evidência; roteiro de homologação operacional) · 1.3 — validação final do Bloco 2 · 1.2 — ciclo 0 (Produtos, Ficha Técnica, Estoque, Unidades e Compras) **desenvolvido e homologado localmente (Bloco 2)**; aguarda Bloco 3 (migrations manuais, scripts de dados e publicação) |
+| Atualizado em | 26/12/2026 (v2.8, v2.7 e v2.6) · 23/12/2026 (v2.5) · 16/12/2026 (v2.4) · 15/12/2026 (v2.3, v2.2, v2.1 e v2.0) · 08/12/2026 (v1.9) · 07/12/2026 (v1.8) · 06/12/2026 (v1.7 e v1.6) · 05/12/2026 (v1.5) · 04/12/2026 (v1.4 e v1.3) · 03/12/2026 (v1.2 e v1.1) · 25/11/2026 (v1.0) |
 | Base do levantamento | memória do projeto (40 registros), código-fonte, 84 migrations, 148 commits, documentação em `docs/` e `homologacao/`, relatórios de homologação |
 
 ## 2. Diretriz permanente: simplicidade, desempenho e eficiência
@@ -144,6 +144,18 @@ usuário ativo.
 - **Módulo:** Escalas · **Categoria:** B · **Status:** correção publicada (a0846e5); falta o teste da funcionária no celular (fechar/reabrir o app) · **Prioridade:** P3 · **Necessidade:** Opcional
 - **Origem / evidência:** memória escala_permissao_0079. · **Complexidade:** Baixa. · **Recomendação:** conferir quando oportuno. · **Conclusão:** funcionária vê a escala no celular após reabrir o app.
 
+### OPE-02 — Conferência das entradas legadas do expositor (PRE 0089, linha 6)
+- **Módulo:** Produção / Expositores · **Categoria:** B · **Status:** aberto: 0089 aplicada e publicada em 26/12/2026 (`ce4328d`); falta a conferência dos 17 pelos proprietários, pela tela Hoje · **Prioridade:** P3 · **Necessidade:** Recomendável
+- **Descrição:** a PRE real da 0089 (26/12/2026) encontrou **17 turnos já fechados com entrada ainda aberta no expositor**, todos de 11/12 a 15/12, anteriores à publicação do ciclo 1. Os turnos estão corretos e encerrados; só as entradas ficaram abertas. Cada entrada é conferida e lançada pela tela, por quem sabe o que aconteceu com ela. Nada é corrigido por SQL nem automaticamente.
+- **Como:** Produção → Hoje → ⋯ Detalhes do produto. O cartão do turno aparece como "Encerrado · entrada aberta". Em **Lançar sobras**, informe as sobras da entrada e, se for conhecida, a data real da retirada. Também é possível pela tela Expositores. Passo a passo e cuidados no LEIA-ME da 0089, seção "Regularização dos turnos legados".
+- **Efeito comprovado em teste:** só a entrada encerra. Produzido, vendidas, sobras, classificação e situação do turno não mudam, e Histórico, Planejamento e BI também não. Nenhuma produção é criada.
+- **Cuidados:**
+  - lançar antes das próximas sobras do mesmo produto na lista (PEPS), senão as entradas legadas são encerradas com o resto, normalmente 0;
+  - não reabrir o turno antes de lançar a entrada;
+  - se as sobras da entrada divergirem das do turno, o sistema não ajusta nada sozinho. Se o turno precisar mudar, use **Corrigir produção**, que continua disponível.
+- **Origem / evidência:** PRE 0089, linha 6 (26/12/2026); testes E11–E13 da 0089 e cenário D12 da homologação. · **Desempenho/Complexidade:** — / Baixa (só operação). **Migration:** não.
+- **Conclusão:** linha 6 da PRE, rodada de novo como consulta, mostra `0`.
+
 ### OPE-01 — Regularizações cadastrais e comerciais remanescentes do ciclo 0
 - **Módulo:** Produtos / Estoque / Compras · **Categoria:** B · **Status:** aberto, tratamento gradual durante a operação (definição dos proprietários, 13/12/2026) · **Prioridade:** P3 · **Necessidade:** Recomendável
 - **Descrição:** configurações e revisões feitas pelas telas, sem SQL e sem regularização em massa:
@@ -201,6 +213,16 @@ usuário ativo.
 - **Origem / evidência:** memórias (contas_pagar, central_notificacoes, cartao_ponto). · **Complexidade:** Baixa.
 - **Migration:** não. · **Alternativa:** pular o teste quando o arquivo não existe (como já faz `0084_validacao_producao`) e fixar `eol=lf` em `supabase/migrations` via `.gitattributes`.
 - **Recomendação:** fazer junto de INF-02. · **Conclusão:** suíte completa verde numa cópia limpa.
+
+### INF-06 — Falhas antigas nas suítes de teste 0085/0086
+- **Módulo:** Testes · **Categoria:** C · **Status:** a investigar no **ciclo 2** · **Prioridade:** P3 · **Necessidade:** Recomendável
+- **Descrição:**
+  - `supabase/tests/0085_0086_produtos_estoque.test.mjs`: 2 de 13 falham ("fotografia da apresentação no INSERT…" e "compra de pedido continua imutável…");
+  - `supabase/tests/0086_regularizacao_historico.test.mjs` não carrega: `lib/pedidos/indicadoresCompra.js` importa `lib/supabase/lerEmLotes` sem extensão (`ERR_MODULE_NOT_FOUND`).
+- **Origem / evidência:** regressão da 0089 (26/12/2026). As mesmas falhas aparecem na base publicada `ca323cc`, sem a 0089: não vêm dela.
+- **Hipóteses a conferir:** a suíte nova roda sem o carregador de imports da lib (`resolverImports.mjs`); as 2 falhas podem vir de migrations posteriores à 0086 (0087–0089) aplicadas por cima no ambiente de teste, ou de dados de teste. Nada indica defeito em produção.
+- **Desempenho/Complexidade:** — / Baixa. **Migration:** não (provavelmente só testes).
+- **Recomendação:** tratar com INF-04, no ciclo 2. · **Conclusão:** as duas suítes verdes numa cópia limpa.
 
 ### PRD-03 — Expositores lê no máximo 1.000 lotes
 - **Módulo:** Expositores · **Categoria:** C · **Status:** dívida registrada no redesign; a investigar se o volume real se aproxima do limite · **Prioridade:** P3 · **Necessidade:** Opcional
@@ -404,11 +426,11 @@ Módulos inteiros concluídos e estáveis: ver seção 3.
 | **3 — Sacos Fechados (remanescente)** (antigo ciclo 2) | SAC-02 (+ SAC-03 se confirmado); PED-03 e SAC-01 foram concluídos no ciclo 0 | benefício operacional direto usando dados que já existem | SAC-03, se aprovado | baixo/médio |
 | **4 — Relatórios e exportações** (antigo ciclo 3) | REL-01 (Fornecedores, Histórico e Planejamento); PRD-01 foi concluído no ciclo 0 | pedido antigo; reaproveita a exportação existente | não | baixo/médio |
 | **5 — Folha de pagamento e documentos (somente se confirmada a necessidade)** (antigo ciclo 4) | FOL-01, FOL-02, DOC-02 | depende da prática real de pagamento e de documentos | 1 migration | médio |
-| Manutenção (a qualquer momento, sem desenvolvimento) | INF-03 (com autorização), VAL-01, VAL-02, VAL-03, OPE-01 | organização e encerramento formal | não | baixo |
+| Manutenção (a qualquer momento, sem desenvolvimento) | INF-03 (com autorização), VAL-01, VAL-02, VAL-03, OPE-01, OPE-02 (0089 publicada; conferência pela tela) | organização e encerramento formal | não | baixo |
 
 - **Ciclo 0:** encerrado em 15/12/2026. As regularizações remanescentes seguem na operação (OPE-01).
 - **Ciclo 1:** encerrado em 16/12/2026 (publicado em `d7961a2`). A avaliação de usabilidade pelos proprietários acontece no uso prático e não impede o encerramento técnico. Regra permanente da seção 2.2 vale para todos os ciclos seguintes.
-- **Ciclo 2 (próximo):** segurança, infraestrutura e cadastros (CAD-01 e SEG-01 em especial). **Não iniciado**: aguarda orientação dos proprietários.
+- **Ciclo 2 (próximo):** segurança, infraestrutura e cadastros (CAD-01 e SEG-01 em especial), incluindo a investigação das falhas antigas das suítes 0085/0086 (INF-06). **Não iniciado**: aguarda orientação dos proprietários.
 - **Ciclo 3:** reduzido a SAC-02 e SAC-03 (PED-03 e SAC-01 concluídos no ciclo 0), sem benefício comprovado agora.
 - **Ciclo 4:** do REL-01 ficam Fornecedores, Histórico e Planejamento (PRD-01 concluído no ciclo 0).
 - **Vale a pena:** ciclos 2, 3 e 4.
@@ -425,21 +447,25 @@ Módulos inteiros concluídos e estáveis: ver seção 3.
 
 **Ciclo 1 (v2.4, encerrado em 16/12/2026):** PRD-05 e PRO-05 foram para G.
 
-**Por categoria:** A 2 · B 4 · C 6 · D 18 · E 7 → **37 itens ativos**. Além deles: 10 adiados ou excluídos em F; 1 dispensável fora das categorias ativas (DSH-01); e, em G, 18 registros antigos confirmados como concluídos, mais os 8 do ciclo 0 e os 2 do ciclo 1.
+**Manutenção 0089 (v2.7):** entraram OPE-02 (B, conferência das 17 entradas legadas) e INF-06 (C, falhas antigas das suítes 0085/0086, ciclo 2).
 
-**Por prioridade (A–E):** P1 0 · P2 4 (CAD-01, SEG-01, INF-01, FOL-01*) · P3 18 · P4 13 · sem prioridade 2 (dispensáveis SEG-02 e INF-05). *FOL-01 é P2 só se houver pagamento quinzenal hoje.
+**Manutenção 0089 (v2.8, concluída em 26/12/2026):** nenhum item entrou ou saiu. OPE-02 e INF-06 seguem ativos.
+
+**Por categoria:** A 2 · B 5 · C 7 · D 18 · E 7 → **39 itens ativos**. Além deles: 10 adiados ou excluídos em F; 1 dispensável fora das categorias ativas (DSH-01); e, em G, 18 registros antigos confirmados como concluídos, mais os 8 do ciclo 0 e os 2 do ciclo 1.
+
+**Por prioridade (A–E):** P1 0 · P2 4 (CAD-01, SEG-01, INF-01, FOL-01*) · P3 20 · P4 13 · sem prioridade 2 (dispensáveis SEG-02 e INF-05). *FOL-01 é P2 só se houver pagamento quinzenal hoje.
 
 **Por módulo (A–E):**
 
 | Módulo | Itens |
 |---|---|
-| Segurança / Infraestrutura / Testes | SEG-01, SEG-02, SEG-03, INF-01, INF-02, INF-03, INF-04, INF-05 (8) |
+| Segurança / Infraestrutura / Testes | SEG-01, SEG-02, SEG-03, INF-01, INF-02, INF-03, INF-04, INF-05, INF-06 (9) |
 | Cadastros (Fornecedores, Funcionários) | CAD-01 (1) |
 | Escalas / Ponto | ESC-01, VAL-01, VAL-03 (3) |
 | Folha / Documentos | FOL-01, FOL-02, FOL-03, FOL-05, DOC-01, DOC-02 (6) |
 | Compras / Catálogo / Financeiro | PED-01, PED-02, CAT-01, CAT-02, FIN-01 (5) |
 | Produtos / Estoque / Compras (remanescentes do ciclo 0 e ciclo 1) | OPE-01, PRO-04, PRO-06 (3) |
-| Produção / Expositores / Sacos | PRD-02, PRD-03, PRD-04, SAC-02, SAC-03 (5) |
+| Produção / Expositores / Sacos | OPE-02, PRD-02, PRD-03, PRD-04, SAC-02, SAC-03 (6) |
 | Exportações | REL-01 (1) |
 | Notificações | VAL-02, NOT-01 (2) |
 | Importações G3 / BI | G3-01, G3-02, G3-03 (3) |
@@ -456,10 +482,12 @@ Módulos inteiros concluídos e estáveis: ver seção 3.
 | INF-01 | C | P2 | a conferir (usuária) | 2 | | |
 | INF-02 | C | P3 | aberto | 2 | | |
 | INF-04 | C | P3 | aberto | 2 | | |
+| INF-06 | C | P3 | a investigar (falhas antigas das suítes 0085/0086) | 2 | | |
 | PRO-01, PRO-02, PRO-03, EST-02, PED-04 | ciclo 0 → G | P2 | **concluído** (homologado em produção, auditoria final 27/27) | 0 | 15/12/2026 | `01449a4` (+ `e174ccc`) |
 | PED-03 | D → G | P2 | **concluído** no ciclo 0 | 0 | 15/12/2026 | `01449a4` |
 | SAC-01 | D → G | P2 | **concluído** no ciclo 0 | 0 | 15/12/2026 | `01449a4` |
 | OPE-01 | B | P3 | aberto (operação gradual; palito preto resolvido em 15/12/2026) | manutenção | | |
+| OPE-02 | B | P3 | aberto: 0089 publicada; conferência pela tela (17 entradas legadas, 11/12 a 15/12) | manutenção | | |
 | PRO-04 | D | P4 | aguardando evidência ou decisão | — | | |
 | SAC-02 | D | P3 | aberto | 3 | | |
 | SAC-03 | D | P3 | depende de confirmação | 3 | | |
@@ -630,3 +658,45 @@ Ajuste pontual do ciclo 1, sem reabrir o ciclo. Detalhes: `docs/operacoes-produc
 - **Publicação:** `fdf14c0` (Vercel Production buildId `FbalOGn-4tct7J8LP2IeX`).
 - **Testes:** 0088 13/13 e 0087 23/23, com RLS e usuário autenticado; lib 26/26; homologação local 28/28; build de produção sem erros.
 - **Regularização do PÃO BAGUETE:** a cargo dos proprietários, pela interface publicada, sem alteração direta no banco (passo a passo no LEIA-ME da manutenção). O turno de 21/12 (7) permanece inalterado.
+
+### 17.2 Manutenção 0089: sobras e encerramento por entrada (26/12/2026, CONCLUÍDA: aplicada e publicada)
+
+Ajuste do ciclo 1, sem reabrir o ciclo. Detalhes: `docs/operacoes-producao-produtos/sobras-por-entrada-0089/LEIA-ME.md`.
+
+- **Necessidade:** depois da 0088, o PÃO BAGUETE ficou com 4 produções abertas e todas expostas (17/12 manhã 6, 20/12 manhã 14, 21/12 tarde 7, 23/12 manhã 6; 33 unidades). As sobras da lista da tela Hoje encerram todas as entradas abertas do produto (PEPS); faltava regularizar cada produção sem mexer nas outras.
+- **Tela Hoje:** a lista principal não mudou (produção, exposição e sobras consolidadas com PEPS).
+- **⋯ Detalhes:** um cartão por produção (dia e turno), igual no computador e no celular, com produzido, exposto, não exposto e as entradas no expositor. Em cada cartão:
+  - **Lançar sobras** de uma entrada, com venda estimada e aviso antes de confirmar se o turno vai encerrar; data real da retirada opcional;
+  - **Expor N não expostas**, parcial ou retroativo, sem criar produção;
+  - Editar, Corrigir e Excluir a entrada; falta; Classificar sobras; Corrigir produção; Reabrir, conforme as permissões de sempre.
+- **Expositores:** ação **Lançar sobras** nas entradas abertas, com o mesmo formulário e a mesma gravação.
+- **Regras:**
+  - o turno só encerra quando toda a produção dele está exposta e todas as suas entradas estão encerradas;
+  - vazio ≠ zero;
+  - nenhum encerramento automático;
+  - uma entrada não interfere nas outras;
+  - datas de produção e de entrada preservadas;
+  - a data real da retirada, quando informada, fica na auditoria, separada da data efetiva do lançamento; quando não informada, fica "não informada".
+- **Banco (`0089`):**
+  - troca `registrar_operacoes_producao` (campo `sobras_entradas`), com os mesmos acessos;
+  - cria a trava `producao_registros_fechar_sem_entrada_aberta`, que impede fechar turno com entrada aberta por qualquer caminho, inclusive por quem não vê o expositor. Exceção estreita: um turno que já estava fechado e é reaberto e fechado de novo na mesma operação ("Corrigir produção") passa, para que os turnos legados continuem corrigíveis;
+  - o resultado das sobras por entrada informa `turno_ja_encerrado`, para a tela dizer que o turno legado não muda;
+  - sem tabela, coluna, permissão ou RPC nova.
+- **PRE real (26/12/2026):** sem FALHA; PÃO BAGUETE conforme esperado; linha 6 com **17 turnos já fechados com entrada aberta** (11/12 a 15/12, anteriores ao ciclo 1). Eles não impedem a 0089. Na análise:
+  - lançar as sobras de uma entrada legada encerra só a entrada; o turno, o Histórico, o Planejamento e o BI não mudam;
+  - "Corrigir produção" desses turnos era barrada pela trava, porque reabre e fecha na mesma operação. Corrigido com a exceção acima;
+  - a tela dizia "o turno continua aberto" para um turno já encerrado. Corrigido: o cartão mostra "Encerrado · entrada aberta" com orientação, a confirmação avisa que vendidas e sobras do turno não mudam, e "Reabrir" só aparece depois de lançar a entrada. Reabrir antes faria a consolidação recalcular o turno;
+  - a conferência dos 17 virou OPE-02. A PRE não mudou (mesmo MD5); mudaram a 02 e a 03.
+- **Testes (versão final, a publicada):**
+  - banco, com RLS e usuário autenticado: 0089 14/14 (E11–E13 do legado), 0088 13/13, 0087 23/23, 0074 17/17, 0083 31/31, 0084 21/21. O teste do dado legado da 0087 passou a montar o turno antigo como já existente, porque a trava recusa criar esse estado;
+  - lib 38/38 (operacoesCentral, linhasHoje e operacoesTurno), numa cópia limpa;
+  - homologação nas telas reais: **40/40**, em 4 lotes seguidos no mesmo servidor (mesma ordem e mesmo estado da rodada completa), com D12 do legado;
+  - build de produção sem erros;
+  - as falhas de 0085/0086 já existiam na base `ca323cc` e não têm relação com a 0089 (INF-06, ciclo 2).
+- **Banco aplicado (Bloco 3, 26/12/2026):** os proprietários executaram 01, 02 e 03. PRE sem FALHA; POS 5/5 OK ou INFO, sem FALHA; linhas 3 e 4 idênticas às da PRE, inclusive quantitativos e MD5. Scripts em `G:\Meu Drive\Sistema\Bloco 3 - Banco de Dados\Ciclo 1 - 0089 sobras por entrada\`. **Não executar de novo**; o 04 só com orientação.
+- **Publicação (Bloco 4):** `ce4328d` em `main` (Vercel Production buildId `HiMQynLjH0ZGfFoyMOFhx`).
+- **Regularização operacional, pelos proprietários, na tela Hoje (nada pelo banco):**
+  - PÃO BAGUETE: ⋯ Detalhes → **Lançar sobras** em cada entrada, uma produção por vez (passo a passo no LEIA-ME);
+  - 17 turnos legados (OPE-02): cartões "Encerrado · entrada aberta"; lançar antes das próximas sobras do mesmo produto na lista e sem reabrir o turno antes;
+  - roteiro das funcionárias atualizado (itens 7 e 8).
+- **Próxima migration livre:** `0090`.
