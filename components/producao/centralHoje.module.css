@@ -195,32 +195,6 @@
   opacity: 0.8;
 }
 
-.detalhes table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--ds-fs-label);
-  margin: var(--ds-sp-2) 0 var(--ds-sp-4);
-}
-
-.detalhes th,
-.detalhes td {
-  text-align: left;
-  padding: 6px;
-  border-bottom: 1px solid var(--ds-border);
-  vertical-align: middle;
-}
-
-.detalhes th {
-  font-size: var(--ds-fs-th);
-  color: var(--ds-text-muted);
-  font-weight: var(--ds-fw-semibold);
-}
-
-.detalhes .num {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-
 .detalhes h4 {
   margin: var(--ds-sp-3) 0 var(--ds-sp-1);
   font-size: var(--ds-fs-body);
@@ -232,11 +206,93 @@
   gap: 4px;
 }
 
-.exporPendente {
+/* Detalhes (0089): um cartão por produção, com as suas entradas. Mesmo
+   desenho no computador e no celular (empilha; nada passa da largura). */
+.producoes,
+.entradas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-sp-2);
+}
+
+.producao {
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-md);
+  padding: var(--ds-sp-2) var(--ds-sp-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-sp-2);
+  min-width: 0;
+}
+
+.producaoTopo {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--ds-sp-2);
+}
+
+.producaoFalta {
+  margin-left: auto;
+}
+
+.producaoNumeros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px var(--ds-sp-3);
+  margin: 0;
+  font-size: var(--ds-fs-label);
+  color: var(--ds-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.producaoNumeros b {
+  color: var(--ds-text);
+}
+
+.entrada {
+  border-top: 1px dashed var(--ds-border);
+  padding-top: var(--ds-sp-2);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-sp-2);
+  font-size: var(--ds-fs-label);
+}
+
+.entradaInfo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px var(--ds-sp-2);
+  min-width: 0;
+}
+
+.sobrasEntrada {
+  flex-basis: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-sp-2);
+  background: var(--ds-surface-muted);
+  border-radius: var(--ds-radius-sm);
+  padding: var(--ds-sp-2);
+}
+
+.sobrasLinha {
+  display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
+  gap: var(--ds-sp-2) var(--ds-sp-3);
+}
+
+.vendaPrevia {
+  font-size: var(--ds-fs-label);
+  font-weight: var(--ds-fw-semibold);
+  padding-bottom: 6px;
 }
 
 .nota {

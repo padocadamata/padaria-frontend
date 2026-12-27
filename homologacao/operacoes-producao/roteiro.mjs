@@ -139,13 +139,48 @@ async function gravar() {
   await esperar(1200);
 }
 
+// ------------------------------------------------------------------ auxiliares do modal Detalhes (cartões por produção, 0089)
+const SEM_VER = '00000000-0000-0000-0000-00000000000f';
+const dialogo = () => js(`document.querySelector('[role=dialog]')?.innerText || ''`);
+// Cartão de uma produção no modal Detalhes (0089): "Produção DD/MM Turno".
+const cartao = (dia, turno) => `document.querySelector('[role=dialog] li[aria-label="Produção ${dia} ${turno}"]')`;
+const textoCartao = (dia, turno) => js(`(${cartao(dia, turno)}?.innerText || '').replace(/\\s+/g, ' ')`);
+async function clicarNoCartao(dia, turno, rotulo) {
+  const ok = await js(`(() => { const b = [...(${cartao(dia, turno)}?.querySelectorAll('button') || [])].find((x) => x.textContent.trim().startsWith(${JSON.stringify(rotulo)})); if (!b) return false; b.click(); return true; })()`);
+  exigir(ok, `botão "${rotulo}" ausente no cartão ${dia} ${turno}`);
+  await esperar(400);
+}
+async function detalhes(nome) {
+  await js(`[...__linha(${JSON.stringify(nome)}).querySelectorAll('button')].pop().click(); true`);
+  await aguardar(`/Produções \\(pendentes/.test(document.querySelector('[role=dialog]')?.innerText || '')`);
+  await aguardar(`!!document.querySelector('[role=dialog] li[aria-label^="Produção"]')`);
+  await esperar(1000);
+}
+async function exporDoCartao(dia, turno, { quantidade, retroativa } = {}) {
+  await clicarNoCartao(dia, turno, 'Expor');
+  if (quantidade) await js(`__d(document.querySelector('[aria-label="Quantidade a expor"]'), '${quantidade}'); true`);
+  if (retroativa) {
+    await js(`(() => { const d = document.querySelector('[aria-label="Data de entrada no expositor"]'); __d(d, d.min); return true; })()`);
+    await esperar(300);
+    exigir(/Regularização retroativa/.test(await dialogo()), 'aviso de regularização retroativa ausente');
+  }
+  await js(`__botao('Expor sem nova produção').click(); true`);
+  await aguardar(`/já produzidas enviadas ao expositor/.test(document.querySelector('[role=dialog]')?.innerText || '')`, 20000);
+  await esperar(1500);
+}
+async function fecharDialogo() {
+  await js(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); true`);
+  await esperar(600);
+}
+const ddmm = (diasAtras) => js(`(() => { const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' })); d.setDate(d.getDate() - ${diasAtras}); return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0'); })()`);
+
 // ------------------------------------------------------------------ Frente A
 await cenario('A01_inicial_computador', async () => {
   await preparar();
   const t = await texto();
   exigir(/produtos têm exposição ou turno de dia anterior/.test(t), 'faixa de dias anteriores ausente');
-  exigir(/13 de 13 produtos exibidos/.test(t), 'lista única com 13 produtos (12 + PÃO BAGUETE da 0088)');
-  return 'faixa de dia anterior + 13 produtos';
+  exigir(/15 de 15 produtos exibidos/.test(t), 'lista única com 15 produtos (12 + PÃO ITALIANO da 0088 + PÃO BAGUETE e PÃO SOVADO legado da 0089)');
+  return 'faixa de dia anterior + 15 produtos';
 });
 await cenario('A02_registrar_expor_um', async () => {
   await preparar();
@@ -225,24 +260,21 @@ await cenario('A08_dia_anterior_peps', async () => {
   // Encerrada, a coxinha sai do filtro "Pendente de dia anterior": volta para Todas.
   await js(`__d([...document.querySelectorAll('select')].find((s) => [...s.options].some((o) => o.value === 'anterior')), ''); true`);
   await esperar(500);
-  await js(`[...__linha('COXINHA').querySelectorAll('button')].pop().click(); true`);
-  await aguardar(`/Encerrado/.test(document.querySelector('[role=dialog]')?.innerText || '')`);
-  await esperar(500);
-  const t = await js(`document.querySelector('[role=dialog]').innerText`);
-  exigir(/Tarde\s+15\s+15\s+Encerrado\s+3/.test(t) && /Manhã\s+20\s+20\s+Encerrado\s+0/.test(t), 'os 2 turnos de ontem encerrados (sobras 3 na tarde, 0 na manhã)');
-  const plano = t.replace(/\s+/g, ' ');
-  exigir(plano.includes('20 0 20') && plano.includes('15 3 12'), 'PEPS 20/0/20 e 15/3/12 nas entradas');
+  await detalhes('COXINHA');
+  const ontem = await ddmm(1);
+  const tarde = await textoCartao(ontem, 'Tarde');
+  const manha = await textoCartao(ontem, 'Manhã');
+  exigir(/Encerrado/.test(tarde) && /Sobras 3/.test(tarde) && /Encerrada: sobras 3 · vendidas 12/.test(tarde), `tarde de ontem: ${tarde}`);
+  exigir(/Encerrado/.test(manha) && /Sobras 0/.test(manha) && /Encerrada: sobras 0 · vendidas 20/.test(manha), `manhã de ontem: ${manha}`);
   await js(`window.scrollTo(0, 0); true`);
   return 'PEPS: manhã 20 vendidas; tarde 12 vendidas e 3 sobras (ver Detalhes)';
 });
 await cenario('A09_nao_exposto_envio_posterior', async () => {
   await preparar();
   exigir(await js(`__linha('ROSCA DOCE').textContent.includes('4 não expostos')`), 'selo não exposto');
-  await js(`[...__linha('ROSCA DOCE').querySelectorAll('button')].pop().click(); true`);
-  await aguardar(`!!__botao('Expor sem nova produção')`);
-  await js(`__botao('Expor sem nova produção').click(); true`);
-  await aguardar(`/já produzidas enviadas ao expositor/.test(document.body.innerText)`, 20000);
-  await esperar(800);
+  await detalhes('ROSCA DOCE');
+  await exporDoCartao(await ddmm(0), 'Manhã');
+  await fecharDialogo();
   exigir(await js(`__linha('ROSCA DOCE').textContent.includes('12 enviados') && !__linha('ROSCA DOCE').textContent.includes('não expostos')`), 'envio posterior');
   return 'sem criar produção nova';
 });
@@ -375,90 +407,338 @@ await cenario('A17_dashboard_atencao', async () => {
   return /Exposição atrasada|Produzido e não exposto|Turno sem sobras/.test(t) ? 'mostra só pendências que exigem ação' : 'sem pendências que exigem ação';
 });
 
-// ------------------------------------------------------------------ 0088: caso PÃO BAGUETE
+// ------------------------------------------------------------------ 0088: expor o já produzido (PÃO ITALIANO)
 // Dados fictícios: hoje-5 manhã 6, hoje-4 tarde 5, hoje-1 tarde 7, nada exposto.
-const BAG = { m5: '00000000-0000-0000-0000-000000000810', t4: '00000000-0000-0000-0000-000000000811', t1: '00000000-0000-0000-0000-000000000812' };
-const SEM_VER = '00000000-0000-0000-0000-00000000000f';
-const dialogo = () => js(`document.querySelector('[role=dialog]')?.innerText || ''`);
-async function detalhesBaguete() {
-  await js(`[...__linha('PÃO BAGUETE').querySelectorAll('button')].pop().click(); true`);
-  await aguardar(`/Produção por turno/.test(document.querySelector('[role=dialog]')?.innerText || '')`);
-  await esperar(800);
-}
-async function exporDe(origem, retroativa) {
-  await js(`__d(document.querySelector('[aria-label="Produção de origem"]'), '${origem}'); true`);
-  await esperar(300);
-  if (retroativa) {
-    await js(`(() => { const d = document.querySelector('[aria-label="Data de entrada no expositor"]'); __d(d, d.min); return true; })()`);
-    await esperar(300);
-    exigir(/Regularização retroativa/.test(await dialogo()), 'aviso de regularização retroativa ausente');
-  }
-  await js(`__botao('Expor sem nova produção').click(); true`);
-  await aguardar(`/já produzidas enviadas ao expositor/.test(document.body.innerText)`, 20000);
-  await esperar(1000);
-}
-const ddmm = (diasAtras) => js(`(() => { const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' })); d.setDate(d.getDate() - ${diasAtras}); return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0'); })()`);
-
-await cenario('C01_baguete_regularizacao_retroativa', async () => {
+await cenario('C01_italiano_regularizacao_retroativa', async () => {
   await preparar();
-  exigir(await js(`__linha('PÃO BAGUETE').textContent.includes('18 não expostos')`), 'Baguete com 18 não expostos');
+  exigir(await js(`__linha('PÃO ITALIANO').textContent.includes('18 não expostos')`), 'PÃO ITALIANO com 18 não expostos');
   const [d5, d4, d1] = [await ddmm(5), await ddmm(4), await ddmm(1)];
-  await detalhesBaguete();
-  await exporDe(BAG.m5, true);
-  let t = await texto();
-  exigir(t.includes(`6 do turno ${d5} · Manhã, entrada em ${d5} (regularização retroativa)`), 'mensagem da 1ª regularização');
-  await detalhesBaguete();
-  await exporDe(BAG.t4, true);
-  t = await texto();
+  await detalhes('PÃO ITALIANO');
+  await exporDoCartao(d5, 'Manhã', { retroativa: true });
+  let t = await dialogo();
+  exigir(t.includes(`6 do turno ${d5} · Manhã, entrada em ${d5} (regularização retroativa)`), 'mensagem da 1ª regularização (no próprio modal)');
+  // O modal continua aberto: a 2ª regularização segue sem reabrir.
+  await exporDoCartao(d4, 'Tarde', { retroativa: true });
+  t = await dialogo();
   exigir(t.includes(`5 do turno ${d4} · Tarde, entrada em ${d4} (regularização retroativa)`), 'mensagem da 2ª regularização');
-  exigir(await js(`__linha('PÃO BAGUETE').textContent.includes('7 não expostos')`), 'restam só as 7 de hoje-1');
+  await fecharDialogo();
+  exigir(await js(`__linha('PÃO ITALIANO').textContent.includes('7 não expostos')`), 'restam só as 7 de hoje-1');
   // Expor não encerra nada: as sobras (0, tudo vendido) encerram.
-  await digitar('PÃO BAGUETE', 'sobras', '0');
+  await digitar('PÃO ITALIANO', 'sobras', '0');
   await gravar();
   t = await texto();
-  exigir(/PÃO BAGUETE: zero sobras, 2 turnos encerrados/.test(t), `gravação das sobras: ${t.match(/PÃO BAGUETE:[^\n]*/)?.[0]}`);
-  await detalhesBaguete();
-  const plano = (await dialogo()).replace(/\s+/g, ' ');
-  exigir(plano.includes(`${d5} Manhã 6 6 Encerrado 0`), `turno ${d5} manhã: 6 produzidas, 6 expostas, encerrado, 0 sobras`);
-  exigir(plano.includes(`${d4} Tarde 5 5 Encerrado 0`), `turno ${d4} tarde: 5 produzidas, 5 expostas, encerrado, 0 sobras`);
-  exigir(plano.includes(`${d1} Tarde 7 0 Aberto`), `turno ${d1} tarde intacto (7, nada exposto, aberto)`);
-  exigir(plano.includes(`${d5} ${d4} 6 0 6`) && plano.includes(`${d4} ${await ddmm(3)} 5 0 5`), 'entradas nas datas reais, vendidas sem sobras');
+  exigir(/PÃO ITALIANO: zero sobras, 2 turnos encerrados/.test(t), `gravação das sobras: ${t.match(/PÃO ITALIANO:[^\n]*/)?.[0]}`);
+  await detalhes('PÃO ITALIANO');
+  const c5 = await textoCartao(d5, 'Manhã');
+  exigir(/Encerrado/.test(c5) && /Produzido 6/.test(c5) && /Vendidas 6/.test(c5) && /Sobras 0/.test(c5) && c5.includes(`Entrada ${d5} · 6 enviadas`), `cartão ${d5} manhã: ${c5}`);
+  const c4 = await textoCartao(d4, 'Tarde');
+  exigir(/Encerrado/.test(c4) && c4.includes(`Entrada ${d4} · 5 enviadas`) && /Encerrada: sobras 0 · vendidas 5/.test(c4), `cartão ${d4} tarde: ${c4}`);
+  const c1 = await textoCartao(d1, 'Tarde');
+  exigir(/Aberto/.test(c1) && /Exposto 0/.test(c1) && /Não exposto 7/.test(c1), `turno ${d1} tarde intacto: ${c1}`);
   return `${d5} manhã 6 e ${d4} tarde 5 expostas nas datas reais e vendidas; ${d1} tarde 7 intacta`;
 });
-await cenario('C02_baguete_sem_escolher_origem', async () => {
+await cenario('C02_italiano_exposicao_parcial', async () => {
   await preparar();
   const [d5, hoje] = [await ddmm(5), await ddmm(0)];
-  await detalhesBaguete();
-  await js(`__d(document.querySelector('[aria-label="Quantidade a expor"]'), '6'); true`);
-  await js(`__botao('Expor sem nova produção').click(); true`);
-  await aguardar(`/já produzidas enviadas ao expositor/.test(document.body.innerText)`, 20000);
-  await esperar(1000);
-  exigir((await texto()).includes(`6 do turno ${d5} · Manhã, entrada em ${hoje}`), 'mais antigo primeiro, entrada hoje');
-  await detalhesBaguete();
-  exigir((await dialogo()).replace(/\s+/g, ' ').includes(`${d5} Manhã 6 6 Aberto`), 'exposto e ainda aberto: só as sobras encerram');
-  return 'quantidade parcial sai do turno mais antigo (manhã antes da tarde), com entrada hoje; nada encerrado';
+  await detalhes('PÃO ITALIANO');
+  await exporDoCartao(d5, 'Manhã', { quantidade: 4 });
+  exigir((await dialogo()).includes(`4 do turno ${d5} · Manhã, entrada em ${hoje}`), 'exposição parcial com entrada hoje');
+  const c = await textoCartao(d5, 'Manhã');
+  exigir(/Aberto/.test(c) && /Exposto 4/.test(c) && /Não exposto 2/.test(c) && /Expor 2 não expostas/.test(c), `parcial: ${c}`);
+  // Lançar as sobras da entrada parcial não encerra o turno (faltam expor 2).
+  await clicarNoCartao(d5, 'Manhã', 'Lançar sobras');
+  exigir(/faltam expor 2 para encerrá-lo/.test(await dialogo()), 'prévia: turno continua aberto');
+  return 'parcial: 4 expostas hoje, 2 continuam não expostas; prévia avisa que o turno segue aberto';
 });
 await cenario('C03_sem_ver_expositor', async () => {
   await preparar(SEM_VER);
-  const linha = await js(`__linha('PÃO BAGUETE').textContent`);
+  const linha = await js(`__linha('PÃO ITALIANO').textContent`);
   exigir(!/não expostos/.test(linha) && /Sem permissão para ver o expositor/.test(linha), `lista não pode afirmar "não expostos": ${linha}`);
   exigir(await js(`!/não expostos/.test(__linha('SONHO').textContent)`), 'nenhum produto de expositor com quantidade inventada');
-  await detalhesBaguete();
+  await detalhes('PÃO ITALIANO');
   const d = await dialogo();
-  exigir(!/Expor sem nova produção/.test(d), 'não deveria oferecer o botão');
+  exigir(!/Expor sem nova produção|Expor \d+ não exposta|Lançar sobras/.test(d), 'não deveria oferecer exposição nem sobras');
   exigir(/permissão “Ver expositores”/.test(d), 'aviso da permissão que falta');
-  exigir(!/Nenhuma entrada nos últimos 7 dias/.test(d), 'não pode afirmar que não há entradas');
+  exigir(!/Não exposto/.test(d), 'não pode afirmar quantidade não exposta');
   return 'sem quantidade "não exposta" inventada; aviso claro de qual permissão falta';
 });
-await cenario('C04_baguete_celular', async () => {
+await cenario('C04_italiano_celular', async () => {
   await preparar(PRODUCAO, 390);
-  await detalhesBaguete();
-  await js(`__d(document.querySelector('[aria-label="Produção de origem"]'), '${BAG.m5}'); true`);
-  await esperar(300);
+  const d5 = await ddmm(5);
+  await detalhes('PÃO ITALIANO');
+  await clicarNoCartao(d5, 'Manhã', 'Expor');
   await js(`(() => { const d = document.querySelector('[aria-label="Data de entrada no expositor"]'); __d(d, d.min); return true; })()`);
   await esperar(300);
   exigir(/Regularização retroativa/.test(await dialogo()), 'aviso no celular');
-  return 'origem, quantidade e data cabem no celular';
+  exigir(await js(`(() => { const m = document.querySelector('[role=dialog]'); return [...m.querySelectorAll('*')].every((e) => e.scrollWidth <= e.clientWidth + 1 || getComputedStyle(e).overflowX !== 'visible' || e.getBoundingClientRect().right <= window.innerWidth + 1); })()`), 'algo do modal passa da largura do celular');
+  return 'quantidade e data cabem no cartão, no celular';
+});
+
+// ------------------------------------------------------------------ 0089: sobras por entrada (caso real PÃO BAGUETE, 26/12)
+// Dados fictícios (hoje = 26/12): 17/12 manhã 6, 20/12 manhã 14 (entradas 20/12 8 e 21/12 6),
+// 21/12 tarde 7, 23/12 manhã 6 -- 33 unidades em 5 entradas abertas, tudo exposto.
+async function sobrasNaEntrada(dia, turno, entrada, valor) {
+  // Botão "Lançar sobras" da ENTRADA (um turno pode ter várias).
+  const ok = await js(`(() => { const e = [...(${cartao(dia, turno)}?.querySelectorAll('li') || [])].find((x) => x.textContent.trim().startsWith('Entrada ${entrada}') && [...x.querySelectorAll('button')].some((y) => y.textContent.trim() === 'Lançar sobras')); const b = [...(e?.querySelectorAll('button') || [])].find((x) => x.textContent.trim() === 'Lançar sobras'); if (!b) return false; b.click(); return true; })()`);
+  exigir(ok, `botão "Lançar sobras" da entrada ${entrada} no cartão ${dia} ${turno}`);
+  await esperar(400);
+  const sel = `[role=dialog] input[aria-label="Sobras da entrada de ${entrada}"]`;
+  exigir(await js(`!!document.querySelector('${sel}')`), `campo de sobras da entrada ${entrada}`);
+  if (valor !== '') await js(`__d(document.querySelector('${sel}'), '${valor}'); true`);
+  await esperar(300);
+}
+const confirmarSobras = () => js(`__botao('Confirmar sobras e encerrar entrada').click(); true`);
+
+await cenario('D01_baguete_33_encerra_so_1712', async () => {
+  await preparar();
+  const [d9, d6, d5, d3] = [await ddmm(9), await ddmm(6), await ddmm(5), await ddmm(3)];
+  const antes = await js(`__linha('PÃO BAGUETE').textContent`);
+  exigir(/33 enviados/.test(antes) && /5 entradas/.test(antes), `lista: 33 enviados em 5 entradas (${antes})`);
+  await detalhes('PÃO BAGUETE');
+  exigir(/5 entradas no expositor · 0 não expostas/.test(await dialogo()), 'cabeçalho com 5 entradas e 0 não expostas');
+  const outrosAntes = [await textoCartao(d6, 'Manhã'), await textoCartao(d5, 'Tarde'), await textoCartao(d3, 'Manhã')];
+  await sobrasNaEntrada(d9, 'Manhã', d9, '0');
+  const previa = await dialogo();
+  exigir(/Venda estimada: 6/.test(previa) && new RegExp(`Encerra também o turno ${d9} · Manhã`).test(previa), 'prévia: venda estimada 6 e encerra o turno de 17/12');
+  gravacoesRpc.length = 0;
+  await confirmarSobras();
+  await aguardar(`/entrada encerrada/.test(document.querySelector('[role=dialog]')?.innerText || '')`, 20000);
+  await esperar(1500);
+  const d = await dialogo();
+  exigir(/PÃO BAGUETE: entrada encerrada\. Turno encerrado/.test(d), 'mensagem de sucesso no modal');
+  exigir(d.includes(`Entrada de ${d9} (produção ${d9} · Manhã): zero sobras, 6 vendidas (estimadas)`), 'detalhe da entrada encerrada');
+  exigir(gravacoesRpc.length === 1, `uma única gravação (vistas ${gravacoesRpc.length})`);
+  const outrosDepois = [await textoCartao(d6, 'Manhã'), await textoCartao(d5, 'Tarde'), await textoCartao(d3, 'Manhã')];
+  exigir(JSON.stringify(outrosDepois) === JSON.stringify(outrosAntes), `as outras 3 produções (27 unidades) não mudaram: ${outrosDepois.join(' || ')}`);
+  exigir(/4 entradas no expositor/.test(d), 'restam 4 entradas');
+  await fecharDialogo();
+  const depois = await js(`__linha('PÃO BAGUETE').textContent`);
+  exigir(/27 enviados/.test(depois) && /4 entradas/.test(depois), `lista: 27 enviados em 4 entradas (${depois})`);
+  return `${d9} manhã encerrada (zero sobras, 6 vendidas); 27 unidades das outras 3 produções intactas; 1 gravação`;
+});
+await cenario('D02_baguete_duas_entradas_mesmo_turno', async () => {
+  await preparar();
+  const [d6, d5] = [await ddmm(6), await ddmm(5)];
+  await detalhes('PÃO BAGUETE');
+  await sobrasNaEntrada(d6, 'Manhã', d5, '2');
+  exigir(/1 outra entrada ainda no expositor/.test(await dialogo()), 'prévia: turno continua aberto pela outra entrada');
+  await confirmarSobras();
+  await aguardar(`/entrada encerrada/.test(document.querySelector('[role=dialog]')?.innerText || '')`, 20000);
+  await esperar(1500);
+  let c = await textoCartao(d6, 'Manhã');
+  exigir(/Aberto/.test(c) && /Encerrada: sobras 2 · vendidas 4/.test(c) && /No expositor/.test(c), `uma encerrada, a outra no expositor: ${c}`);
+  exigir(/O turno continua aberto/.test(await dialogo()), 'mensagem: turno continua aberto');
+  // A última entrada do turno encerra o turno.
+  await sobrasNaEntrada(d6, 'Manhã', d6, '1');
+  exigir(new RegExp(`Encerra também o turno ${d6} · Manhã`).test(await dialogo()), 'prévia: a última entrada encerra o turno');
+  await confirmarSobras();
+  await aguardar(`/Turno encerrado/.test(document.querySelector('[role=dialog]')?.innerText || '')`, 20000);
+  await esperar(1500);
+  c = await textoCartao(d6, 'Manhã');
+  exigir(/Encerrado/.test(c) && /Vendidas 11/.test(c) && /Sobras 3/.test(c), `turno encerrado com 11 vendidas e 3 sobras: ${c}`);
+  return `${d6} manhã: entrada de ${d5} (2 sobras) e depois a de ${d6} (1 sobra); o turno só encerrou com a última`;
+});
+await cenario('D03_vazio_nao_encerra_zero_encerra', async () => {
+  await preparar();
+  const d3 = await ddmm(3);
+  await detalhes('PÃO BAGUETE');
+  await sobrasNaEntrada(d3, 'Manhã', d3, '');
+  gravacoesRpc.length = 0;
+  await confirmarSobras();
+  await esperar(1000);
+  exigir(/campo vazio não encerra/.test(await dialogo()), 'aviso: vazio não é zero');
+  exigir(gravacoesRpc.length === 0, 'vazio não chama o banco');
+  exigir(/No expositor/.test(await textoCartao(d3, 'Manhã')), 'entrada continua no expositor');
+  return 'campo vazio: aviso e nenhuma gravação';
+});
+await cenario('D04_sem_operar_sem_lancar', async () => {
+  await preparar(LIMITADA);
+  await detalhes('PÃO BAGUETE');
+  const d = await dialogo();
+  exigir(!/Lançar sobras|Expor \d+ não exposta/.test(d), 'sem operar o expositor: sem lançar sobras nem expor');
+  exigir(/No expositor/.test(d), 'mas as entradas continuam visíveis');
+  return 'sem producao_expositores.operar: só consulta';
+});
+await cenario('D05_celular_cartoes', async () => {
+  await preparar(PRODUCAO, 390);
+  const d9 = await ddmm(9);
+  await detalhes('PÃO BAGUETE');
+  await sobrasNaEntrada(d9, 'Manhã', d9, '1');
+  const larguraOk = await js(`(() => { const m = document.querySelector('[role=dialog]'); const fora = [...m.querySelectorAll('li, button, input, p, span')].filter((e) => e.getBoundingClientRect().right > window.innerWidth + 1); return fora.length === 0; })()`);
+  exigir(larguraOk, 'algum elemento do modal passa da largura de 390 px');
+  return 'cartões por produção e formulário de sobras cabem em 390 px, sem rolagem horizontal';
+});
+await cenario('D06_expositores_lancar_sobras', async () => {
+  await largura(1440);
+  await abrir(PRODUCAO, '/producao');
+  await recriar();
+  await abrir(PRODUCAO, '/producao/expositores');
+  const d9 = await ddmm(9);
+  await aguardar(`/PÃO BAGUETE/.test(document.body.innerText)`, 20000);
+  await esperar(800);
+  const ok = await js(`(() => { const l = [...document.querySelectorAll('tr')].find((x) => x.textContent.includes('PÃO BAGUETE') && x.textContent.includes('${d9}') && x.querySelector('button[aria-label="Lançar sobras"]')); if (!l) return false; l.querySelector('button[aria-label="Lançar sobras"]').click(); return true; })()`);
+  exigir(ok, `linha da entrada de ${d9} com "Lançar sobras"`);
+  await aguardar(`!!document.querySelector('[role=dialog] input[aria-label="Sobras da entrada de ${d9}"]')`);
+  await esperar(500);
+  await js(`__d(document.querySelector('[role=dialog] input[aria-label="Sobras da entrada de ${d9}"]'), '1'); true`);
+  await esperar(300);
+  exigir(/Venda estimada: 5/.test(await dialogo()), 'venda estimada no modal da tela Expositores');
+  await confirmarSobras();
+  await aguardar(`/entrada encerrada/.test(document.body.innerText)`, 20000);
+  await esperar(1200);
+  exigir(/PÃO BAGUETE: entrada encerrada\. Turno encerrado/.test(await texto()), 'mensagem de sucesso na tela Expositores');
+  return 'mesma regra e mesma gravação na tela Expositores (gerencial)';
+});
+await cenario('D07_regressao_lista_peps', async () => {
+  await preparar();
+  const d9 = await ddmm(9);
+  await detalhes('PÃO BAGUETE');
+  await sobrasNaEntrada(d9, 'Manhã', d9, '0');
+  await confirmarSobras();
+  await aguardar(`/entrada encerrada/.test(document.querySelector('[role=dialog]')?.innerText || '')`, 20000);
+  await esperar(1000);
+  await fecharDialogo();
+  // Sobras consolidadas do produto na lista (PEPS) sobre as 4 entradas que restaram.
+  await digitar('PÃO BAGUETE', 'sobras', '5');
+  await gravar();
+  const t = await texto();
+  exigir(/PÃO BAGUETE: [^\n]*3 turnos encerrados/.test(t), `PEPS encerra os 3 turnos restantes: ${t.match(/PÃO BAGUETE:[^\n]*/)?.[0]}`);
+  await detalhes('PÃO BAGUETE');
+  const c3 = await textoCartao(await ddmm(3), 'Manhã');
+  exigir(/Encerrado/.test(c3) && /Sobras 5/.test(c3), `PEPS: as 5 sobras ficam na produção mais nova: ${c3}`);
+  return 'sobras do produto na lista continuam pelo PEPS (5 sobras na produção mais nova)';
+});
+
+// Revisão final (26/12): data real da retirada, atualização dos cartões
+// após cada operação, concorrência e quem não vê o expositor.
+const BAGUETE = '00000000-0000-0000-0000-000000000213';
+await cenario('D08_data_real_retirada_cartao_fica', async () => {
+  await preparar();
+  const d9 = await ddmm(9);
+  await detalhes('PÃO BAGUETE');
+  await sobrasNaEntrada(d9, 'Manhã', d9, '0');
+  const sel = `[role=dialog] input[aria-label="Data real da retirada da entrada de ${d9}"]`;
+  exigir(/fica “não informada”/.test(await dialogo()), 'em branco = não informada');
+  await js(`(() => { const d = document.querySelector('${sel}'); __d(d, d.min); return true; })()`);
+  await esperar(300);
+  exigir(new RegExp(`Retirada em ${d9}; o lançamento de hoje fica registrado à parte`).test(await dialogo()), 'retirada real distinta do lançamento');
+  await confirmarSobras();
+  await aguardar(`/entrada encerrada/.test(document.querySelector('[role=dialog]')?.innerText || '')`, 20000);
+  await esperar(2000);
+  exigir((await dialogo()).includes(`zero sobras, 6 vendidas (estimadas), retirada em ${d9}`), 'mensagem com a retirada real');
+  // 17/12 está fora da janela de 7 dias: o cartão continua visível, já encerrado.
+  const c = await textoCartao(d9, 'Manhã');
+  exigir(/Encerrado/.test(c) && /Vendidas 6/.test(c) && /Encerrada: sobras 0 · vendidas 6/.test(c), `cartão de ${d9} depois do encerramento: ${c}`);
+  return `retirada real ${d9} registrada à parte do lançamento; cartão de ${d9} passou a Encerrado sem fechar o modal`;
+});
+await cenario('D09_encerramentos_seguidos_e_correcao', async () => {
+  await preparar();
+  const [d5, d3] = [await ddmm(5), await ddmm(3)];
+  await detalhes('PÃO BAGUETE');
+  // Dois encerramentos seguidos sem fechar o modal (estado novo a cada gravação).
+  await sobrasNaEntrada(d3, 'Manhã', d3, '2');
+  await confirmarSobras();
+  await aguardar(`/entrada encerrada/.test(document.querySelector('[role=dialog]')?.innerText || '')`, 20000);
+  await esperar(2000);
+  await sobrasNaEntrada(d5, 'Tarde', d5, '1');
+  await confirmarSobras();
+  await aguardar(`(document.querySelector('[role=dialog]')?.innerText || '').includes('Entrada de ${d5} (produção ${d5} · Tarde)')`, 20000);
+  await esperar(2000);
+  let c3 = await textoCartao(d3, 'Manhã');
+  const c5 = await textoCartao(d5, 'Tarde');
+  exigir(/Encerrado/.test(c3) && /Sobras 2/.test(c3), `1º encerramento: ${c3}`);
+  exigir(/Encerrado/.test(c5) && /Sobras 1/.test(c5), `2º encerramento (sem concorrência falsa): ${c5}`);
+  // Correção da entrada encerrada (sobras 2 -> 1): o cartão atualiza sem reabrir o modal.
+  await clicarNoCartao(d3, 'Manhã', 'Corrigir');
+  await aguardar(`[...document.querySelectorAll('[role=dialog]')].some((d) => /Motivo da correção/.test(d.innerText))`);
+  await js(`(() => { const m = [...document.querySelectorAll('[role=dialog]')].find((d) => /Motivo da correção/.test(d.innerText));
+    const ins = [...m.querySelectorAll('input')]; __d(ins[1], '1');
+    const t = m.querySelectorAll('textarea'); const p = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value');
+    p.set.call(t[t.length - 1], 'Contagem refeita'); t[t.length - 1].dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
+  await esperar(300);
+  await js(`(() => { const m = [...document.querySelectorAll('[role=dialog]')].find((d) => /Motivo da correção/.test(d.innerText)); const b = [...m.querySelectorAll('button')].pop(); b.click(); return true; })()`);
+  await aguardar(`![...document.querySelectorAll('[role=dialog]')].some((d) => /Motivo da correção/.test(d.innerText))`, 20000);
+  await esperar(2500);
+  c3 = await textoCartao(d3, 'Manhã');
+  exigir(/Encerrada: sobras 1 · vendidas 5/.test(c3), `correção refletida no cartão: ${c3}`);
+  return 'dois encerramentos seguidos e a correção de uma entrada encerrada atualizam os cartões sem fechar o modal';
+});
+await cenario('D10_concorrencia_outro_usuario', async () => {
+  await preparar();
+  const d3 = await ddmm(3);
+  await detalhes('PÃO BAGUETE');
+  // Outro usuário (administrador) grava uma produção nova de PÃO BAGUETE enquanto o modal está aberto.
+  const ok = await js(`(async () => {
+    const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' }));
+    const hoje = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const chamar = (nome, args) => fetch('/api/homologacao', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tipo: 'rpc', usuario: '${ADMIN}', nome, args }) }).then((r) => r.json());
+    const est = await chamar('producao_estado_produto', { p_receita_id: '${BAGUETE}', p_hoje: hoje });
+    const r = await chamar('registrar_operacoes_producao', { p_turno: 'manha', p_itens: [{ receita_id: '${BAGUETE}', estado: est.data, producao: 3, expor: false }] });
+    return !r.error;
+  })()`);
+  exigir(ok, 'gravação do outro usuário');
+  gravacoesRpc.length = 0;
+  await sobrasNaEntrada(d3, 'Manhã', d3, '0');
+  await confirmarSobras();
+  await aguardar(`/atualizado por outra pessoa/.test(document.querySelector('[role=dialog]')?.innerText || '')`, 20000);
+  await esperar(2500);
+  exigir(/No expositor/.test(await textoCartao(d3, 'Manhã')), 'nada gravado: a entrada continua aberta');
+  const hoje = await ddmm(0);
+  const novo = await textoCartao(hoje, 'Manhã');
+  exigir(/Produzido 3/.test(novo) && /Não exposto 3/.test(novo), `cartões recarregados com a produção do outro usuário: ${novo}`);
+  // O formulário continua aberto com o valor digitado; confirmar de novo grava (estado já atualizado).
+  exigir(await js(`document.querySelector('[role=dialog] input[aria-label="Sobras da entrada de ${d3}"]')?.value === '0'`), 'valor digitado mantido');
+  await confirmarSobras();
+  await aguardar(`/entrada encerrada/.test(document.querySelector('[role=dialog]')?.innerText || '')`, 20000);
+  return 'concorrência: recusa clara, nada gravado, cartões recarregados; nova tentativa grava';
+});
+await cenario('D11_sem_ver_expositor_nao_encerra', async () => {
+  await preparar(SEM_VER);
+  await detalhes('PÃO BAGUETE');
+  const d = await dialogo();
+  exigir(!/Encerrar sem expor o restante|Corrigir e fechar|Lançar sobras/.test(d), 'sem ver o expositor: nenhum caminho de encerramento oferecido');
+  exigir(/lançar sobras e encerrar turnos deste produto também não ficam disponíveis/.test(d), 'aviso explica o motivo');
+  return 'sem producao_expositores.visualizar: nada para encerrar no Detalhes (e o banco recusa desde a 0089)';
+});
+
+await cenario('D12_legado_turno_fechado_entrada_aberta', async () => {
+  // PRE linha 6 (dados fictícios equivalentes): PÃO SOVADO com dois turnos
+  // encerrados antes do Ciclo 1 e entradas ainda abertas.
+  await preparar(ADMIN);
+  const [d14, d11] = [await ddmm(14), await ddmm(11)];
+  exigir(/PÃO SOVADO/.test(await texto()), 'legado aparece na lista da tela Hoje');
+  await detalhes('PÃO SOVADO');
+  const botoes = (dia, turno) => js(`[...(${cartao(dia, turno)}?.querySelectorAll('button') || [])].map((b) => b.textContent.trim())`);
+  let c = await textoCartao(d14, 'Manhã');
+  exigir(/Encerrado · entrada aberta/.test(c) && /Vendidas 7/.test(c) && /Sobras 3/.test(c), `cartão legado antes: ${c}`);
+  exigir(/Turno encerrado antes do lançamento das sobras do expositor/.test(c), 'orientação no cartão legado');
+  exigir(!(await botoes(d14, 'Manhã')).includes('Reabrir'), 'Reabrir não é oferecido com a entrada aberta');
+  await captura('D12a_legado_antes');
+  // Divergência: o turno registrou 3 sobras; a entrada informa 5.
+  await sobrasNaEntrada(d14, 'Manhã', d14, '5');
+  exigir(/já está encerrado \(vendidas 7, sobras 3\): esses números não mudam/.test(await dialogo()), 'prévia: o turno não muda');
+  await confirmarSobras();
+  await aguardar(`/entrada encerrada/.test(document.querySelector('[role=dialog]')?.innerText || '')`, 20000);
+  await esperar(2000);
+  exigir(/O turno já estava encerrado: vendidas, sobras e classificação do turno não mudam/.test(await dialogo()), 'mensagem do resultado (legado)');
+  c = await textoCartao(d14, 'Manhã');
+  exigir(/Encerrado/.test(c) && !/entrada aberta/.test(c) && /Vendidas 7/.test(c) && /Sobras 3/.test(c) && /Encerrada: sobras 5 · vendidas 5/.test(c), `cartão legado depois: ${c}`);
+  exigir((await botoes(d14, 'Manhã')).includes('Reabrir'), 'Reabrir volta depois de encerrar a entrada');
+  // Turno com duas entradas: uma de cada vez; o turno continua com 12 vendidas e 0 sobras.
+  await sobrasNaEntrada(d11, 'Tarde', d11, '0');
+  await confirmarSobras();
+  await aguardar(`/entrada encerrada/.test(document.querySelector('[role=dialog]')?.innerText || '')`, 20000);
+  await esperar(2000);
+  c = await textoCartao(d11, 'Tarde');
+  exigir(/Encerrado · entrada aberta/.test(c), `a segunda entrada continua aberta: ${c}`);
+  await sobrasNaEntrada(d11, 'Tarde', d11, '1');
+  await confirmarSobras();
+  await aguardar(`(${cartao(d11, 'Tarde')}?.innerText || '').split('Encerrada:').length === 3`, 20000);
+  await esperar(1500);
+  c = await textoCartao(d11, 'Tarde');
+  exigir(!/entrada aberta/.test(c) && /Vendidas 12/.test(c) && /Sobras 0/.test(c), `turno de ${d11} depois: ${c}`);
+  await captura('D12b_legado_depois');
+  return `legado ${d14} (3 sobras no turno, 5 na entrada) e ${d11} (2 entradas) regularizados por entrada; vendidas/sobras dos turnos intactas; Reabrir só depois`;
 });
 
 // ------------------------------------------------------------------ Frente B

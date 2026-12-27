@@ -6,6 +6,9 @@ function mensagemErro(error) {
   if (!error) return '';
   const msg = error.message || '';
 
+  // (0089) Trava: turno reaberto com entrada aberta no expositor não volta a fechar.
+  const trava = /TURNO_COM_ENTRADA_ABERTA: (.*)/.exec(msg);
+  if (trava) return trava[1].charAt(0).toUpperCase() + trava[1].slice(1);
   if (msg.includes('motivo e obrigatorio')) {
     return 'Informe o motivo da correção.';
   }

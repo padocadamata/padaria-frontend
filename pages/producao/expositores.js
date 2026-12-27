@@ -4,6 +4,7 @@ import PaginaProducao from '../../components/producao/PaginaProducao';
 import EditarLoteExpositorModal from '../../components/producao/EditarLoteExpositorModal';
 import CorrigirLoteExpositorConcluidoModal from '../../components/producao/CorrigirLoteExpositorConcluidoModal';
 import ExcluirLoteExpositorModal from '../../components/producao/ExcluirLoteExpositorModal';
+import SobrasEntradaModal from '../../components/producao/SobrasEntradaModal';
 import BotaoObservacao from '../../components/producao/BotaoObservacao';
 import Alert from '../../components/ui/Alert';
 import Badge from '../../components/ui/Badge';
@@ -87,6 +88,8 @@ function ExpositoresConteudo() {
   const podeOperar = hasPermissao(permissoes, PERMISSOES.PRODUCAO_EXPOSITORES_OPERAR);
   const podeEditarConcluido = hasPermissao(permissoes, PERMISSOES.PRODUCAO_EXPOSITORES_EDITAR);
   const podeExcluir = hasPermissao(permissoes, PERMISSOES.PRODUCAO_EXPOSITORES_EXCLUIR);
+  // Sobras de uma entrada (0089): mesmas permissões das sobras na tela Hoje.
+  const podeLancarSobras = podeOperar && hasPermissao(permissoes, PERMISSOES.PRODUCAO_EDITAR);
 
   const aparencia = APARENCIA_FIXA;
 
@@ -272,6 +275,7 @@ function ExpositoresConteudo() {
   const [loteParaEditar, setLoteParaEditar] = useState(null);
   const [loteParaCorrigir, setLoteParaCorrigir] = useState(null);
   const [loteParaExcluir, setLoteParaExcluir] = useState(null);
+  const [loteParaSobras, setLoteParaSobras] = useState(null);
 
   // --- Definições de colunas (UMA para tabela e cartão) ---------------
 
@@ -342,10 +346,12 @@ function ExpositoresConteudo() {
     { chave: 'aproveitamento', rotulo: 'Aproveitamento', alinhar: 'direita', ordenavel: { tipo: 'numero', valor: (r) => r.aproveitamento }, render: (r) => (r.aproveitamento == null ? '—' : `${r.aproveitamento.toFixed(0)}%`) },
   ];
 
-  // Lista "Produtos nos Expositores": editar (antes do encerramento),
-  // corrigir (depois) e excluir -- a retirada/sobras é registrada na tela Hoje.
+  // Lista "Produtos nos Expositores": sobras de uma entrada (0089, a mesma
+  // operação do Detalhes da tela Hoje -- a rotina continua na tela Hoje),
+  // editar (antes do encerramento), corrigir (depois) e excluir.
   function acoesLote(lote, { cartao }) {
     const outras = [
+      !lote.concluido_em && podeLancarSobras && { chave: 'sobras', rotulo: 'Lançar sobras', icone: 'check', onClick: () => setLoteParaSobras(lote) },
       !lote.concluido_em && podeOperar && { chave: 'editar', rotulo: 'Editar', icone: 'pencil', onClick: () => setLoteParaEditar(lote) },
       !!lote.concluido_em && podeEditarConcluido && { chave: 'corrigir', rotulo: 'Corrigir', icone: 'pencil', onClick: () => setLoteParaCorrigir(lote) },
       podeExcluir && { chave: 'excluir', rotulo: 'Excluir', icone: 'trash', destrutivo: true, onClick: () => setLoteParaExcluir(lote) },
@@ -357,7 +363,7 @@ function ExpositoresConteudo() {
   }
 
   return (
-    <PaginaProducao ativo="expositores" titulo="Expositores" subtitulo="Consulta, desempenho e correções. O envio, as reposições e as sobras são registrados na tela Hoje.">
+    <PaginaProducao ativo="expositores" titulo="Expositores" subtitulo="Consulta, desempenho e correções. A rotina (envio, reposições e sobras) é feita na tela Hoje; aqui também é possível lançar as sobras de uma entrada.">
       {mensagemSucesso && <Alert tom="success" className={estilos.mensagem}>{mensagemSucesso}</Alert>}
 
       {carregando ? (
@@ -477,6 +483,17 @@ function ExpositoresConteudo() {
             recarregar('Correção salva.');
           }}
           onCancelar={() => setLoteParaCorrigir(null)}
+        />
+      )}
+
+      {loteParaSobras && (
+        <SobrasEntradaModal
+          lote={loteParaSobras}
+          onConcluido={(texto) => {
+            setLoteParaSobras(null);
+            recarregar(texto);
+          }}
+          onCancelar={() => setLoteParaSobras(null)}
         />
       )}
 

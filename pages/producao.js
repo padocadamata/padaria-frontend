@@ -36,6 +36,7 @@ import {
   turnoSugerido,
   rotuloTurno,
   fmtDia,
+  descreverSobrasEntradas,
 } from '../lib/producao/operacoesCentral';
 
 // Produção > Hoje -- CENTRAL OPERACIONAL (Ciclo 1, PRD-05).
@@ -79,7 +80,7 @@ function ProducaoConteudo() {
     setErroCarga('');
     const hoje = dataLocalHoje();
     const supabase = createClient();
-    const camposLote = 'lote_id, producao_registro_id, receita_id, quantidade_enviada, quantidade_retirada, concluido_em, data_entrada, data_prevista_retirada, criado_em';
+    const camposLote = 'lote_id, producao_registro_id, receita_id, quantidade_enviada, quantidade_retirada, concluido_em, data_entrada, data_prevista_retirada, criado_em, observacao';
     const [rec, regHoje, regPend, lotAbertos, plan] = await Promise.all([
       supabase
         .from('receitas')
@@ -232,25 +233,31 @@ function ProducaoConteudo() {
     await carregar();
   }
 
-  // item: montado por montarItemExporPendente (Detalhes).
-  async function exporPendente(linha, item) {
+  // Operações do Detalhes (expor o já produzido e sobras por entrada): mesma
+  // RPC da central. O Detalhes continua aberto (regularizar uma produção
+  // depois da outra) e mostra o resultado; a lista é recarregada.
+  async function operarDetalhe(linha, item) {
     const { data, error } = await chamarRpc([item]);
     if (error) {
       const t = traduzirErroOperacao(error);
       if (t.concorrencia) await carregar();
-      return t.porReceita[linha.receitaId] || t.geral;
+      return { erro: t.porReceita[linha.receitaId] || t.geral };
     }
-    const exposicoes = data?.itens?.[0]?.exposicoes || [];
-    setDetalhe(null);
-    setMensagem({
-      tom: 'success',
-      texto: `${linha.nome}: ${item.expor_pendente} unidade(s) já produzidas enviadas ao expositor. Nenhuma produção nova foi criada.`,
-      itens: exposicoes.map(
-        (e) => `${e.quantidade} do turno ${fmtDia(e.data)} · ${rotuloTurno(e.turno)}, entrada em ${fmtDia(e.data_entrada)}${e.data_entrada < dados.hoje ? ' (regularização retroativa)' : ''}`
-      ),
-    });
+    const it = data?.itens?.[0] || {};
+    const d = data?.hoje || dados.hoje;
+    let texto;
+    let itens;
+    if (it.sobras_entradas) {
+      ({ texto, itens } = descreverSobrasEntradas(linha.nome, it));
+    } else {
+      itens = (it.exposicoes || []).map(
+        (e) => `${e.quantidade} do turno ${fmtDia(e.data)} · ${rotuloTurno(e.turno)}, entrada em ${fmtDia(e.data_entrada)}${e.data_entrada < d ? ' (regularização retroativa)' : ''}`
+      );
+      texto = `${linha.nome}: ${item.expor_pendente} unidade(s) já produzidas enviadas ao expositor. Nenhuma produção nova foi criada.`;
+    }
+    setMensagem({ tom: 'success', texto, itens });
     await carregar();
-    return '';
+    return { texto, itens };
   }
 
   // Teclado: Enter desce na mesma coluna, Shift+Enter sobe, Ctrl+Enter grava.
@@ -582,7 +589,7 @@ function ProducaoConteudo() {
             permissoes={permissoes}
             perfilUsuario={perfilUsuario}
             corPrimaria={aparencia.corPrimaria}
-            onExporPendente={exporPendente}
+            onOperar={operarDetalhe}
             onAtualizado={carregar}
             onFechar={() => setDetalhe(null)}
           />

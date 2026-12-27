@@ -444,8 +444,12 @@ test('Legado: exposição aberta em turno já fechado pelo fluxo antigo -- conti
   const db = await banco(ADMIN, ONTEM);
   await op(db, 'manha', [{ receita_id: R.sonho, producao: 30 }]);
   const [reg] = await regs(db, R.sonho);
-  // Fluxo antigo: turno fechado à mão com a entrada ainda aberta
+  // Fluxo antigo: turno fechado à mão com a entrada ainda aberta. Desde a
+  // 0089 o banco recusa esse fechamento (trava); o dado legado é montado
+  // como já existente, sem gatilhos.
+  await db.exec('set session_replication_role = replica');
   await db.query("update public.producao_registros set status='fechado', sobra_total=5, quantidade_vendida=25 where id=$1", [reg.id]);
+  await db.exec('set session_replication_role = origin');
   await como(db, ADMIN, { hoje: HOJE });
   // Nada muda sozinho, e a nova rotina funciona normalmente ao lado
   await db.query("select public.registrar_operacoes_producao('manha', '[]'::jsonb)");

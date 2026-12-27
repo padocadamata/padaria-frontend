@@ -2,7 +2,7 @@
 // HOMOLOGAÇÃO LOCAL -- Ciclo 1 (PRD-05 central da tela Hoje e PRO-05 edição
 // em lote de Produtos). Prepara uma CÓPIA TEMPORÁRIA do sistema que roda as
 // telas reais contra um banco PGlite em memória (TODAS as migrations reais
-// até a 0087 + dados fictícios), com gravação (RLS/gatilhos/RPCs reais).
+// até a 0089 + dados fictícios), com gravação (RLS/gatilhos/RPCs reais).
 // Nenhuma conexão com o Supabase. O repositório de origem NÃO é alterado.
 //
 // Reaproveita o overlay da homologação do ciclo 0
@@ -68,11 +68,11 @@ writeFileSync(cliente, textoCliente.slice(0, inicio) + `export const USUARIOS_HO
   { id: '00000000-0000-0000-0000-00000000000d', nome: 'Produção Teste', descricao: 'perfil operacional (a funcionária): central da tela Hoje com todas as permissões de Produção', entrada: '/producao' },
   { id: '00000000-0000-0000-0000-00000000000a', nome: 'Admin Teste', descricao: 'proprietario_admin: tela Hoje e edição em lote de Produtos (todos os campos)', entrada: '/catalogo' },
   { id: '00000000-0000-0000-0000-00000000000e', nome: 'Produção Limitada', descricao: 'operacional SEM producao_expositores.operar e SEM producao.cancelar: confere os bloqueios de permissão', entrada: '/producao' },
-  { id: '00000000-0000-0000-0000-00000000000f', nome: 'Produção sem Ver Expositor', descricao: 'operacional SEM producao_expositores.visualizar (0088): confere o aviso de permissão em Expor o que já foi produzido', entrada: '/producao' },
+  { id: '00000000-0000-0000-0000-00000000000f', nome: 'Produção sem Ver Expositor', descricao: 'operacional SEM producao_expositores.visualizar (0088): confere o aviso de permissão no Detalhes (expor e sobras por entrada)', entrada: '/producao' },
   { id: '00000000-0000-0000-0000-00000000000c', nome: 'Gestão Teste', descricao: 'perfil gestao: Produtos sem edição em lote de Produção/Estoque; sem a tela Hoje', entrada: '/catalogo' },
 ];` + textoCliente.slice(fim));
 const painel = path.join(destino, 'pages', 'homologacao.js');
-writeFileSync(painel, readFileSync(painel, 'utf8').replace('Homologação local — Produtos, Estoque e Compras', 'Homologação local — Ciclo 1 (tela Hoje e Produtos em lote)').replace('até a 0086', 'até a 0088'));
+writeFileSync(painel, readFileSync(painel, 'utf8').replace('Homologação local — Produtos, Estoque e Compras', 'Homologação local — Ciclo 1 (tela Hoje e Produtos em lote)').replace('até a 0086', 'até a 0089'));
 writeFileSync(path.join(destino, 'iniciar-homologacao.cmd'), readFileSync(path.join(destino, 'iniciar-homologacao.cmd'), 'utf8').replace(/3920/g, porta).replace('Produtos/Estoque/Compras', 'Ciclo 1'));
 
 const caminhoApp = path.join(destino, 'pages', '_app.js');

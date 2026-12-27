@@ -71,14 +71,14 @@ const produtos = [
   [174, 'COPO DESCARTÁVEL 200ML', 906, 920, 'UN', true], [175, 'GUARDANAPO', 906, 920, 'UN', true], [176, 'FORMINHA Nº 5', 906, 920, 'UN', true],
   [181, 'PÃO DOCE', 901, 911, 'UN', true], [182, 'PÃO DE MILHO', 901, 911, 'UN', true], [183, 'BAGUETE', 901, 911, 'UN', false],
   [184, 'CUCA DE BANANA', 902, 912, 'UN', true], [185, 'PUDIM', 902, 913, 'UN', true], [186, 'TORTA HOLANDESA', 902, 913, 'UN', false],
-  [187, 'PÃO BAGUETE', 901, 911, 'UN', true],
+  [187, 'PÃO BAGUETE', 901, 911, 'UN', true], [188, 'PÃO ITALIANO', 901, 911, 'UN', true], [189, 'PÃO SOVADO', 901, 911, 'UN', true],
 ];
 // [id, produto, tipo, expositor, prazo]
 const receitas = [
   [201, 101, 'salgada', false, null], [202, 102, 'salgada', false, null], [203, 103, 'doce', true, 1], [204, 104, 'doce', true, 3],
   [205, 105, 'doce', true, 3], [206, 106, 'salgada', true, 1], [207, 107, 'salgada', true, 1], [208, 108, 'salgada', true, 1],
   [209, 109, 'salgada', true, 1], [210, 110, 'doce', true, 2], [211, 111, 'salgada', true, 2], [212, 112, 'doce', true, 2],
-  [213, 187, 'salgada', true, 1],
+  [213, 187, 'salgada', true, 1], [214, 188, 'salgada', true, 1], [215, 189, 'salgada', true, 1],
 ];
 const nome = (id) => produtos.find((p) => p[0] === id)[1].replace(/'/g, "''");
 
@@ -115,10 +115,22 @@ insert into public.producao_registros (id, data, turno, receita_id, origem, stat
   (${u(807)}, ${H}, 'manha', ${u(207)}, 'manual', 'aberto', 24),
   (${u(808)}, ${H}, 'manha', ${u(210)}, 'manual', 'aberto', 12),
   (${u(809)}, ${H} - 1, 'tarde', ${u(212)}, 'manual', 'aberto', 40),
-  -- 0088, caso PÃO BAGUETE (22/12 = hoje): 17/12 manhã 6, 18/12 tarde 5, 21/12 tarde 7, nada exposto
-  (${u(810)}, ${H} - 5, 'manha', ${u(213)}, 'manual', 'aberto', 6),
-  (${u(811)}, ${H} - 4, 'tarde', ${u(213)}, 'manual', 'aberto', 5),
-  (${u(812)}, ${H} - 1, 'tarde', ${u(213)}, 'manual', 'aberto', 7);
+  -- 0089, caso real PÃO BAGUETE (26/12 = hoje): 4 produções abertas e todas expostas, 33 unidades:
+  -- 17/12 manhã 6, 20/12 manhã 14 (duas entradas: 8 e 6), 21/12 tarde 7, 23/12 manhã 6
+  (${u(810)}, ${H} - 9, 'manha', ${u(213)}, 'manual', 'aberto', 6),
+  (${u(811)}, ${H} - 6, 'manha', ${u(213)}, 'manual', 'aberto', 14),
+  (${u(812)}, ${H} - 5, 'tarde', ${u(213)}, 'manual', 'aberto', 7),
+  (${u(813)}, ${H} - 3, 'manha', ${u(213)}, 'manual', 'aberto', 6),
+  -- 0088, exposição do já produzido (antigo caso Baguete, agora PÃO ITALIANO): hoje-5 manhã 6, hoje-4 tarde 5, hoje-1 tarde 7, nada exposto
+  (${u(820)}, ${H} - 5, 'manha', ${u(214)}, 'manual', 'aberto', 6),
+  (${u(821)}, ${H} - 4, 'tarde', ${u(214)}, 'manual', 'aberto', 5),
+  (${u(822)}, ${H} - 1, 'tarde', ${u(214)}, 'manual', 'aberto', 7);
+-- 0089, legado da PRE linha 6 (PÃO SOVADO): turnos encerrados antes do Ciclo 1 com entrada ainda aberta.
+-- hoje-14 manhã 10 (fechado: 7 vendidas, 3 sobras = 2 aproveitáveis + 1 perda; 1 entrada aberta de 10);
+-- hoje-11 tarde 12 (fechado: 12 vendidas, 0 sobras; 2 entradas abertas, 8 e 4).
+insert into public.producao_registros (id, data, turno, receita_id, origem, status, quantidade_produzida, quantidade_vendida, sobra_total, sobra_aproveitavel, perda_descarte) values
+  (${u(830)}, ${H} - 14, 'manha', ${u(215)}, 'manual', 'fechado', 10, 7, 3, 2, 1),
+  (${u(831)}, ${H} - 11, 'tarde', ${u(215)}, 'manual', 'fechado', 12, 12, 0, null, null);
 insert into public.producao_expositor_lotes (producao_registro_id, quantidade_enviada, data_entrada, prazo_dias_snapshot, data_prevista_retirada, criado_em) values
   (${u(802)}, 20, ${H}, 1, ${H} + 1, now() - interval '3 hours'),
   (${u(803)}, 5, ${H} - 2, 3, ${H} + 1, now() - interval '2 days'),
@@ -127,7 +139,15 @@ insert into public.producao_expositor_lotes (producao_registro_id, quantidade_en
   (${u(806)}, 15, ${H} - 1, 1, ${H}, now() - interval '24 hours'),
   (${u(807)}, 24, ${H}, 1, ${H} + 1, now() - interval '2 hours'),
   (${u(808)}, 8, ${H}, 2, ${H} + 2, now() - interval '2 hours'),
-  (${u(809)}, 40, ${H} - 1, 2, ${H} + 1, now() - interval '20 hours');
+  (${u(809)}, 40, ${H} - 1, 2, ${H} + 1, now() - interval '20 hours'),
+  (${u(810)}, 6, ${H} - 9, 1, ${H} - 8, now() - interval '9 days'),
+  (${u(811)}, 8, ${H} - 6, 1, ${H} - 5, now() - interval '6 days'),
+  (${u(811)}, 6, ${H} - 5, 1, ${H} - 4, now() - interval '5 days'),
+  (${u(812)}, 7, ${H} - 5, 1, ${H} - 4, now() - interval '5 days' + interval '6 hours'),
+  (${u(813)}, 6, ${H} - 3, 1, ${H} - 2, now() - interval '3 days'),
+  (${u(830)}, 10, ${H} - 14, 1, ${H} - 13, now() - interval '14 days'),
+  (${u(831)}, 8, ${H} - 11, 1, ${H} - 10, now() - interval '11 days'),
+  (${u(831)}, 4, ${H} - 11, 1, ${H} - 10, now() - interval '11 days' + interval '1 hour');
 insert into public.planejamento_producao (data, turno, receita_id, quantidade_planejada) values
   (${H}, 'manha', ${u(201)}, 300), (${H}, 'tarde', ${u(201)}, 250), (${H}, 'manha', ${u(203)}, 20), (${H}, 'manha', ${u(208)}, 40),
   (${H}, 'manha', ${u(209)}, 15), (${H}, 'manha', ${u(204)}, 4), (${H}, 'manha', ${u(205)}, 4), (${H}, 'manha', ${u(212)}, 40);
@@ -141,4 +161,4 @@ set session_replication_role = origin;
 const retrato = await db.dumpDataDir('none');
 writeFileSync(path.join(aqui, 'banco.retrato'), Buffer.from(await retrato.arrayBuffer()));
 await db.close();
-console.log(`[homologação Ciclo 1] banco montado: migrations 0001..0088 (${avisos.length} com guardas de dados neutralizadas), ${produtos.length} produtos, ${receitas.length} produtos de Produção (${Math.round((Date.now() - t0) / 1000)} s).`);
+console.log(`[homologação Ciclo 1] banco montado: migrations 0001..0089 (${avisos.length} com guardas de dados neutralizadas), ${produtos.length} produtos, ${receitas.length} produtos de Produção (${Math.round((Date.now() - t0) / 1000)} s).`);
